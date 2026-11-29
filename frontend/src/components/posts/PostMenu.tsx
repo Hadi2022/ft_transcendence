@@ -2,10 +2,27 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { deletePost } from "../../services/posts"
 import ConfirmDialog from "../ConfirmDialog"
+import { ApiError } from "../../services/api"
 
 type PostMenuProps = {
     postId: string
     onDeleted: () => void
+}
+
+function getDeleteErrorKey(err: unknown): string {
+    if (err instanceof TypeError)
+        return "posts.delete.network"
+    if (!(err instanceof ApiError))
+        return "posts.delete.error"
+    if (err.status === 401)
+        return "posts.delete.sessionExpired"
+    if (err.status === 403)
+        return "posts.delete.forbidden"
+    if (err.status === 404)
+        return "posts.delete.notFound"
+    if (err.status === 409)
+        return "posts.delete.inProgress"
+    return "posts.delete.error"
 }
 
 export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
@@ -38,7 +55,7 @@ export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
             onDeleted()
         } catch (err) {
             if (controller.signal.aborted) return
-            setError(err instanceof TypeError ? "posts.delete.network": "posts.delete.error")
+            setError(getDeleteErrorKey(err))
             setIsDeleting(false)
         }
     }

@@ -126,7 +126,11 @@
             "confirm": "Are you sure you want to delete it? This can't be undone",
             "deleting": "Deleting...",
             "network": "It was not possible to connect the server",
-            "error": "It was not possible to delete the post. Try again"
+            "error": "It was not possible to delete the post. Try again",
+            "sessionExpired": "Your session has expired. Please log in again",
+            "forbidden": "Only the author can delete this post",
+            "notFound": "This post no longer exists",
+            "inProgress": "This post is already being deleted"
         },
 		"list": {
 			"loadError": "Could not load posts.",
