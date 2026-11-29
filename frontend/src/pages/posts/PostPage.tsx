@@ -158,7 +158,7 @@ export default function PostPage() {
                             </time>
                         </div>
                         { post.user.username === myUsername && (
-                            <PostMenu postId={post.id}
+                            <PostMenu postId={post.id} caption={post.caption}
                                         onDeleted={() => navigate(`/users/${post.user.username}`, { replace: true })} />
                         )}
                     </header>

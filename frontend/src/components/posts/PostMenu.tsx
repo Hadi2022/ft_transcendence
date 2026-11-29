@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next"
 import { deletePost } from "../../services/posts"
 import ConfirmDialog from "../ConfirmDialog"
 import { ApiError } from "../../services/api"
+import EditCaptionDialog from "./EditCaptionDialog"
 
 type PostMenuProps = {
     postId: string
+    caption: string | null
     onDeleted: () => void
 }
 
@@ -25,10 +27,11 @@ function getDeleteErrorKey(err: unknown): string {
     return "posts.delete.error"
 }
 
-export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
+export default function PostMenu({ postId, caption, onDeleted }: PostMenuProps) {
     const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+    const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
     const [error, setError] = useState<string|null>(null)
     const abortRef = useRef<AbortController|null>(null)
@@ -41,6 +44,15 @@ export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
         setIsOpen(false)
         setError(null)
         setIsConfirmOpen(true)
+    }
+
+    function openEdit() {
+        setIsOpen(false)
+        setIsEditOpen(true)
+    }
+
+    async function handleSaveCaption() {
+        // TODO: integrate PATCH /api/posts/:id
     }
 
     async function handleDelete() {
@@ -84,6 +96,11 @@ export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
 
                     <div className="absolute right-0 z-20 mt-1 w-36 rounded-md border
                                     border-soft-text/20 bg-surface py-1 shadow-lg">
+                        <button type="button" onClick={openEdit}
+                                className="block w-full px-4 py-2 text-left text-sm
+                                            hover:bg-soft-text/20 cursor-pointer">
+                            { t("posts.edit.button") }
+                        </button>
                         <button type="button" onClick={openConfirm}
                                 className="block w-full px-4 py-2 text-left text-sm
                                             text-danger hover:bg-danger/10 cursor-pointer">
@@ -101,6 +118,12 @@ export default function PostMenu({ postId, onDeleted }: PostMenuProps) {
                             error={error ? t(error) : null}
                             onConfirm={handleDelete}
                             onCancel={() => setIsConfirmOpen(false)} />
+
+            { isEditOpen && (
+                <EditCaptionDialog initialCaption={caption}
+                                    onSave={handleSaveCaption}
+                                    onClose={() => setIsEditOpen(false)} />
+            )}
 
         </div>
     )

@@ -46,7 +46,7 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onDe
                     { post.user.username }
                 </Link>
                 { isOwner && onDeleted && (
-                    <PostMenu postId={post.id} onDeleted={onDeleted} />
+                    <PostMenu postId={post.id} caption={post.caption} onDeleted={onDeleted} />
                 )}
             </header>
 
