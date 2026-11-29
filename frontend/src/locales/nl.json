@@ -132,6 +132,14 @@
             "notFound": "This post no longer exists",
             "inProgress": "This post is already being deleted"
         },
+        "edit": {
+            "button": "Edit",
+            "title": "Edit post",
+            "save": "Save",
+            "saving": "Saving...",
+            "invalidCaption": "The caption is not valid (max. 400 characters)",
+            "saveError": "Couldn't save the changes. Try again"
+        },
 		"list": {
 			"loadError": "Could not load posts.",
 			"empty": "No posts yet.",

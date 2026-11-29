@@ -132,6 +132,14 @@
             "notFound": "Esta publicación ya no existe",
             "inProgress": "Ya se está eliminando esta publicación"
         },
+        "edit": {
+            "button": "Editar",
+            "title": "Editar publicación",
+            "save": "Guardar",
+            "saving": "Guardando...",
+            "invalidCaption": "La descripción no es válida (máx. 400 caracteres)",
+            "saveError": "No se han podido guardar los cambios. Inténtalo de nuevo"
+        },
 		"list": {
 			"loadError": "No se pudieron cargar las publicaciones.",
 			"empty": "Todavía no hay publicaciones.",
