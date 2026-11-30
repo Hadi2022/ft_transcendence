@@ -25,15 +25,9 @@ const deletePost = async (
 		await postService.deletePost(parsedIdPost.data.id, req.user.id);
 		return res.status(204).send();
 	} catch (error) {
-		if (error instanceof ForbiddenAccessPostError)
-			throw new ForbiddenError({ message: error.message })
-		else if (error instanceof PostNotFoundError)
+		if (error instanceof PostNotFoundError)
 			throw new NotFoundError({ message: error.message })
-		else if (error instanceof ConflictPostError)
-			throw new ConflictError({
-				message: error.message,
-				code: ErrorCodes.CONFLICT
-			})
+
 		throw error;
 	}
 
