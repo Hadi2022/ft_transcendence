@@ -2412,6 +2412,95 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /friends:
+    get:
+      tags:
+        - Friends
+      summary: List friends of the authenticated user
+      description: >-
+        Returns a paginated list of friends of the authenticated user.
+        A friend is defined as a user who has accepted a friend request from the authenticated user, or vice versa.
+      operationId: listFriends
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of friends to return (between 1 and 100).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - name: offset
+          in: query
+          required: false
+          description: Number of friends to skip before starting to return results.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          example: 0
+
+      responses:
+        '200':
+          description: List of friends returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowListResponse'
+              examples:
+                withFriends:
+                  summary: List of friends with pagination
+                  value:
+                    data:
+                      - id: "550e8400-e29b-41d4-a716-446655440001"
+                        username: "friend_user"
+                        name: "Friend User"
+                        biography: null
+                        avatarUrl: null
+                        isVerified: true
+                        createdAt: "2026-11-09T18:00:00.000Z"
+                    pagination:
+                      total: 5
+                emptyList:
+                  summary: No friends found
+                  value:
+                    data: []
+                    pagination:
+                      total: 0
+
+        '400':
+          description: Invalid query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidLimitParam:
+                  summary: Invalid limit parameter
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid friend query parameters
+                      details:
+                        limit: INVALID
+                invalidOffsetParam:
+                  summary: Invalid offset parameter
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid friend query parameters
+                      details:
+                        offset: INVALID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   securitySchemes:
     sessionCookie:
