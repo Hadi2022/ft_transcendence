@@ -138,7 +138,11 @@
             "save": "Save",
             "saving": "Saving...",
             "invalidCaption": "The caption is not valid (max. 400 characters)",
-            "saveError": "Couldn't save the changes. Try again"
+            "saveError": "Couldn't save the changes. Try again",
+            "network": "Couldn't connect to the server",
+            "sessionExpired": "Your session has expired. Please log in again",
+            "forbidden": "Only the author can edit this post",
+            "notFound": "This post no longer exists"
         },
 		"list": {
 			"loadError": "Could not load posts.",

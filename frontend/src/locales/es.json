@@ -138,7 +138,11 @@
             "save": "Guardar",
             "saving": "Guardando...",
             "invalidCaption": "La descripción no es válida (máx. 400 caracteres)",
-            "saveError": "No se han podido guardar los cambios. Inténtalo de nuevo"
+            "saveError": "No se han podido guardar los cambios. Inténtalo de nuevo",
+            "network": "No se ha podido conectar con el servidor",
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
+            "forbidden": "Solo el autor puede editar esta publicación",
+            "notFound": "Esta publicación ya no existe"
         },
 		"list": {
 			"loadError": "No se pudieron cargar las publicaciones.",
