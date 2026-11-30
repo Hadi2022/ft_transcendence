@@ -25,6 +25,10 @@ export function useFollow(
 ) {
     const [result, setResult] = useState<FollowResult | null>(null)
 
+    const [retryCount, setRetryCount] = useState(0)
+
+    const [syncing, setSyncing] = useState(false)
+
     const [mutation, setMutation] =
         useState<FollowMutation | null>(null)
 
@@ -73,6 +77,9 @@ export function useFollow(
                         state: { status: "error" }
                     }
                 })
+            } finally {
+                if (!controller.signal.aborted)
+                    setSyncing(false)
             }
         }
 
@@ -82,7 +89,7 @@ export function useFollow(
             controller.abort()
         }
 
-    }, [userId, viewerUsername, pending])
+    }, [userId, viewerUsername, pending, retryCount])
 
     const state: FollowState =
         result &&
@@ -91,13 +98,22 @@ export function useFollow(
             ? result.state
             : { status: "loading" }
 
+    function retry() {
+        if (!userId || mutationLock.current || syncing)
+            return
+
+        setResult(null)
+        setRetryCount(previous => previous + 1)
+    }
+
     async function toggleFollow() {
         if (
             !userId ||
             !viewerUsername ||
             state.status !== "ready" ||
             state.info.isFollowing === null ||
-            mutationLock.current
+            mutationLock.current ||
+            syncing
         ) {
             return
         }
@@ -146,6 +162,7 @@ export function useFollow(
                 }
             })
 
+            setSyncing(true)
             setMutation(null)
 
         } catch {
@@ -164,10 +181,12 @@ export function useFollow(
     return {
         state,
         pending,
+        syncing,
         mutationError:
             mutation?.error === true &&
             mutation.userId === userId &&
             mutation.viewerUsername === viewerUsername,
-        toggleFollow
+        toggleFollow,
+        retry
     }
 }

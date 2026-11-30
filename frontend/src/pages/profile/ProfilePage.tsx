@@ -33,8 +33,10 @@ export default function ProfilePage() {
     const {
         state: followState,
         pending: followPending,
+        syncing: followSyncing,
         mutationError: followError,
-        toggleFollow
+        toggleFollow,
+        retry: retryFollow
     } = useFollow(profileId, myUsername)
 
     function loadProfile(profileUsername: string) {
@@ -104,8 +106,10 @@ export default function ProfilePage() {
                     relation={relation}
                     followState={followState}
                     followPending={followPending}
+                    followSyncing={followSyncing}
                     followError={followError}
                     onToggleFollow={toggleFollow}
+                    onRetryFollow={retryFollow}
                 />
                 {relation !== "guest" && (
                     <ProfilePosts key={result.profile.id} userId={result.profile.id} />
@@ -113,4 +117,4 @@ export default function ProfilePage() {
             </div>
         </>
     )
-    }
+}
