@@ -1,8 +1,25 @@
 import { updatePostSchema } from "@transcendence/shared/schemas/post"
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react"
 import { useTranslation } from "react-i18next"
+import { ApiError } from "../../services/api"
 
 const CAPTION_MAX_LENGTH = 400
+
+function getEditErrorKey(err: unknown) : string {
+    if (err instanceof TypeError)
+        return "posts.edit.network"
+    if (!(err instanceof ApiError))
+        return "posts.edit.saveError"
+    if (err.status === 401)
+        return "posts.edit.sessionExpired"
+    if (err.status === 403)
+        return "posts.edit.forbidden"
+    if (err.status === 404)
+        return "posts.edit.notFound"
+    if (err.details.caption)
+        return "posts.edit.invalidCaption"
+    return "posts.edit.saveError"
+}
 
 type EditCaptionDialogProps = {
     initialCaption: string | null
@@ -45,8 +62,8 @@ export default function EditCaptionDialog({ initialCaption, onSave, onClose }:
         try {
             await onSave(newCaption)
             onClose()
-        } catch {
-            setError("posts.edit.saveError")
+        } catch (err) {
+            setError(getEditErrorKey(err))
             setIsSaving(false)
         }
     }

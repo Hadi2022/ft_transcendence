@@ -85,6 +85,21 @@ export async function getPosts(
     return body
 }
 
+export async function updatePostCaption(id:  string, caption: string | null): Promise<Post> {
+    const res = await fetch(`/api/posts/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ caption })
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+
+    return (body.data)
+}
+
 export async function deletePost(id: string, signal?: AbortSignal): Promise<void> {
     const res = await fetch(`/api/posts/${encodeURIComponent(id)}`, {
         method: "DELETE",
