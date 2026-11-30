@@ -19,8 +19,6 @@ interface queryParamsPosts {
 	userId?: string | undefined
 }
 
-const activeDeletions = new Set<string>();
-
 export const getPostById = async (postId: string) => {
 	return postRepository.getPostById(postId);
 }
