@@ -1,13 +1,13 @@
 
 import type { Response } from 'express'
-import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest } from '../services/friendService.ts'
+import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest, getFriends as getFriendsFromService } from '../services/friendService.ts'
 import type { AuthenticatedRequest } from '../types/express/Request.js'
 import { openFriendRequestSchema, acceptFriendRequestSchema } from '@transcendence/shared/schemas/friend'
 import { formatZodErrors } from '../utils/zod.ts'
 import { BadRequestError, ConflictError, InternalError, NotFoundError } from '../errors/HttpErrors.ts'
 import { AlreadyFriendsError, FriendError, FriendRequestExistsError, FriendSelfError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
-import { idParamSchema } from '@transcendence/shared/schemas/common'
+import { idParamSchema, queryParamsPaginationSchema, } from '@transcendence/shared/schemas/common'
 import { ErrorCodes } from '@transcendence/shared/errors/error-codes'
 import { ErrorDetails } from '@transcendence/shared/errors/error-details'
 
@@ -138,9 +138,21 @@ export const patchFriendRequest = async (
     res.status(200).json({ data: friendRequest })
 }
 
-export const getFriends = async (
-    req: AuthenticatedRequest,
-    res: Response
-) => {
-    res.status(200).json({});
+
+export const getFriends = async (req: AuthenticatedRequest, res: Response) => {
+
+    const parsed = queryParamsPaginationSchema.safeParse(req.query)
+    if (!parsed.success)
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: 'Invalid friend query parameters',
+            details: formatZodErrors(parsed.error),
+        })
+    try {
+        const { data, pagination } = await getFriendsFromService(req.user.id, parsed.data)
+        return res.status(200).json({data,pagination})
+    } catch (error) {
+        throw error
+    }
+
 }
