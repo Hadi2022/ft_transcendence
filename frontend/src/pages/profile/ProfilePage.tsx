@@ -30,7 +30,12 @@ export default function ProfilePage() {
             ? result.profile.id
             : null
 
-    const followState = useFollow(profileId, myUsername)
+    const {
+        state: followState,
+        pending: followPending,
+        mutationError: followError,
+        toggleFollow
+    } = useFollow(profileId, myUsername)
 
     function loadProfile(profileUsername: string) {
         lastRequest.current += 1
@@ -93,12 +98,19 @@ export default function ProfilePage() {
                                         : "other"
     return (
         <>
-			<div className="flex flex-col gap-10">
-				<ProfileHeader profile={result.profile} relation={relation} followState={followState}/>
-				{relation !== "guest" && (
-					<ProfilePosts key={result.profile.id} userId={result.profile.id} />
-				)}
-			</div>
+            <div className="flex flex-col gap-10">
+                <ProfileHeader
+                    profile={result.profile}
+                    relation={relation}
+                    followState={followState}
+                    followPending={followPending}
+                    followError={followError}
+                    onToggleFollow={toggleFollow}
+                />
+                {relation !== "guest" && (
+                    <ProfilePosts key={result.profile.id} userId={result.profile.id} />
+                )}
+            </div>
         </>
     )
-}
+    }

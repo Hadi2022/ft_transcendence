@@ -11,9 +11,20 @@ type ProfileHeaderProps = {
     profile: UserProfile
     relation: ProfileRelation
     followState: FollowState
+    followPending: boolean
+    followError: boolean
+    onToggleFollow: () => Promise<void>
 }
 
-export default function ProfileHeader({profile, relation, followState} : ProfileHeaderProps) {
+export default function ProfileHeader({
+    profile,
+    relation,
+    followState,
+    followPending,
+    followError,
+    onToggleFollow
+}: ProfileHeaderProps) 
+{
 
     const { t, i18n } = useTranslation()
 
@@ -25,7 +36,8 @@ export default function ProfileHeader({profile, relation, followState} : Profile
     const canFollow =
         relation === "other" &&
         followState.status === "ready" &&
-        isFollowing !== null
+        isFollowing !== null &&
+        !followPending
 
     const joinedDate = new Date(profile.createdAt).toLocaleDateString(i18n.language, {
         month: "long",
@@ -74,21 +86,32 @@ export default function ProfileHeader({profile, relation, followState} : Profile
 
                 {
                     relation === "other" && (
-                        <button type="button"
-                                disabled={!canFollow}
-                                className=" rounded-md bg-cyan-400 px-6 py-2 text-sm 
-                                            font-medium text-white hover:bg-cyan-300
-                                            transition-colors cursor-pointer
-                                            disabled:opacity-50
-                                            disabled:cursor-not-allowed">
+                        <>
+                            <button type="button"
+                                    disabled={!canFollow}
+                                    onClick={() => void onToggleFollow()}
+                                    className=" rounded-md bg-cyan-400 px-6 py-2 text-sm 
+                                                font-medium text-white hover:bg-cyan-300
+                                                transition-colors cursor-pointer
+                                                disabled:opacity-50
+                                                disabled:cursor-not-allowed">
+                                {
+                                    followState.status === "loading" || followPending
+                                        ? "Loading..."
+                                        : isFollowing === true
+                                            ? "Unfollow"
+                                            : t("profile.follow")
+                                }
+                            </button>
+                            
                             {
-                                followState.status === "loading"
-                                    ? "Loading..."
-                                    : isFollowing === true
-                                        ? "Unfollow"
-                                        : t("profile.follow")
+                                followError && (
+                                    <p role="alert" className="text-sm text-red-500">
+                                        Unable to update follow status.
+                                    </p>
+                                )
                             }
-                        </button>
+                        </>
                     )
                 }
             </div>

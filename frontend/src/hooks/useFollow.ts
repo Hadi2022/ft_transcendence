@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { getFollowInfo, type FollowInfo } from "../services/users"
+import { useEffect, useRef, useState } from "react"
+import { getFollowInfo, followUser, unfollowUser, type FollowInfo } from "../services/users"
 
 export type FollowState =
     | { status: "loading" }
@@ -12,14 +12,28 @@ type FollowResult = {
     state: FollowState
 }
 
+type FollowMutation = {
+    userId: string
+    viewerUsername: string
+    pending: boolean
+    error: boolean
+}
+
 export function useFollow(
     userId: string | null,
     viewerUsername: string | null
 ) {
     const [result, setResult] = useState<FollowResult | null>(null)
 
+    const [mutation, setMutation] =
+        useState<FollowMutation | null>(null)
+
+    const mutationLock = useRef(false)
+
+    const pending = mutation?.pending ?? false
+
     useEffect(() => {
-        if (!userId) return
+        if (!userId || pending) return
 
         const controller = new AbortController()
 
@@ -43,10 +57,21 @@ export function useFollow(
                 if (controller.signal.aborted)
                     return
 
-                setResult({
-                    userId: targetId,
-                    viewerUsername,
-                    state: { status: "error" }
+                setResult(previous => {
+                    if (
+                        previous &&
+                        previous.userId === targetId &&
+                        previous.viewerUsername === viewerUsername &&
+                        previous.state.status === "ready"
+                    ) {
+                        return previous
+                    }
+
+                    return {
+                        userId: targetId,
+                        viewerUsername,
+                        state: { status: "error" }
+                    }
                 })
             }
         }
@@ -57,7 +82,7 @@ export function useFollow(
             controller.abort()
         }
 
-    }, [userId, viewerUsername])
+    }, [userId, viewerUsername, pending])
 
     const state: FollowState =
         result &&
@@ -66,5 +91,83 @@ export function useFollow(
             ? result.state
             : { status: "loading" }
 
-    return state
+    async function toggleFollow() {
+        if (
+            !userId ||
+            !viewerUsername ||
+            state.status !== "ready" ||
+            state.info.isFollowing === null ||
+            mutationLock.current
+        ) {
+            return
+        }
+
+        const targetId = userId
+        const viewer = viewerUsername
+        const wasFollowing = state.info.isFollowing
+
+        mutationLock.current = true
+
+        setMutation({
+            userId: targetId,
+            viewerUsername: viewer,
+            pending: true,
+            error: false
+        })
+
+        try {
+            if (wasFollowing)
+                await unfollowUser(targetId)
+            else
+                await followUser(targetId)
+
+            setResult(previous => {
+                if (
+                    !previous ||
+                    previous.userId !== targetId ||
+                    previous.viewerUsername !== viewer ||
+                    previous.state.status !== "ready"
+                ) {
+                    return previous
+                }
+
+                return {
+                    ...previous,
+                    state: {
+                        status: "ready",
+                        info: {
+                            ...previous.state.info,
+                            isFollowing: !wasFollowing,
+                            followersCount:
+                                previous.state.info.followersCount +
+                                (wasFollowing ? -1 : 1)
+                        }
+                    }
+                }
+            })
+
+            setMutation(null)
+
+        } catch {
+            setMutation({
+                userId: targetId,
+                viewerUsername: viewer,
+                pending: false,
+                error: true
+            })
+
+        } finally {
+            mutationLock.current = false
+        }
+    }
+
+    return {
+        state,
+        pending,
+        mutationError:
+            mutation?.error === true &&
+            mutation.userId === userId &&
+            mutation.viewerUsername === viewerUsername,
+        toggleFollow
+    }
 }
