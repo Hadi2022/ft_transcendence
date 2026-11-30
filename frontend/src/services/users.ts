@@ -1,6 +1,18 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
 
+export type FollowInfo = {
+    followersCount: number
+    followingCount: number
+    isFollowing: boolean | null
+}
+
+export type Follow = {
+    followerId: string
+    followingId: string
+    createdAt: string
+}
+
 export async function getUserByUsername(username: string) : Promise<UserProfile> {
     const res = await fetch(`/api/users/by-username/${encodeURIComponent(username)}`, {
         credentials: "include"
@@ -56,6 +68,40 @@ export async function removeAvatar(signal?: AbortSignal): Promise<void> {
         method: "DELETE",
         credentials: "include",
         signal
+    })
+
+    if (!res.ok) await throwApiError(res)
+}
+
+export async function getFollowInfo(userId: string): Promise<FollowInfo> {
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/follow-info`, {
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+
+    return (body.data)
+}
+
+export async function followUser(userId: string): Promise<Follow> {
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/followers`, {
+        method: "POST",
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+
+    return (body.data)
+}
+
+export async function unfollowUser(userId: string): Promise<void> {
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/followers`, {
+        method: "DELETE",
+        credentials: "include"
     })
 
     if (!res.ok) await throwApiError(res)
