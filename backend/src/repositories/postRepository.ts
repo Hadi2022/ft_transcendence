@@ -34,11 +34,12 @@ export async function createPost(
 }
 
 export async function deletePost(
-    _idPost: string
+    _idPost: string,
+    _idUser: string
 ): Promise<PostDelete> {
     try {
         const deletedPost = await prisma.post.delete({
-            where: { id: _idPost },
+            where: { id: _idPost, userId: _idUser },
             select: {
                 id: true,
                 userId: true,
