@@ -137,3 +137,10 @@ export const patchFriendRequest = async (
 
     res.status(200).json({ data: friendRequest })
 }
+
+export const getFriends = async (
+    req: AuthenticatedRequest,
+    res: Response
+) => {
+    res.status(200).json({});
+}
