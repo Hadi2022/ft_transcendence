@@ -97,9 +97,9 @@ export default function ProfileHeader({
                                                 disabled:cursor-not-allowed">
                                 {
                                     followState.status === "loading" || followPending
-                                        ? "Loading..."
+                                        ? t("profile.followLoading")
                                         : isFollowing === true
-                                            ? "Unfollow"
+                                            ? t("profile.unfollow")
                                             : t("profile.follow")
                                 }
                             </button>
@@ -107,7 +107,7 @@ export default function ProfileHeader({
                             {
                                 followError && (
                                     <p role="alert" className="text-sm text-red-500">
-                                        Unable to update follow status.
+                                        { t("profile.followError") }
                                     </p>
                                 )
                             }
