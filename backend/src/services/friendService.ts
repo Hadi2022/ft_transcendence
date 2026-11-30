@@ -109,10 +109,5 @@ export const getFriends = async (
     userId: string, params: { limit: number, offset: number }): 
     Promise<ListFriendsResult> => {
 
-        return {
-            data: [],
-            pagination: {
-                total: 0
-            }
-        };
+        return await friendRepository.findManyAcceptedById(userId, params);
 }
