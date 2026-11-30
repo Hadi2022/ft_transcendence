@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { deletePost, updatePostCaption } from "../../services/posts"
+import { deletePost, updatePostCaption, type Post } from "../../services/posts"
 import ConfirmDialog from "../ConfirmDialog"
 import { ApiError } from "../../services/api"
 import EditCaptionDialog from "./EditCaptionDialog"
@@ -8,7 +8,7 @@ import EditCaptionDialog from "./EditCaptionDialog"
 type PostMenuProps = {
     postId: string
     caption: string | null
-    onCaptionUpdated: (caption: string|null) => void
+    onPostUpdated: (post: Post) => void
     onDeleted: () => void
 }
 
@@ -28,7 +28,7 @@ function getDeleteErrorKey(err: unknown): string {
     return "posts.delete.error"
 }
 
-export default function PostMenu({ postId, caption, onCaptionUpdated, onDeleted }: PostMenuProps) {
+export default function PostMenu({ postId, caption, onPostUpdated, onDeleted }: PostMenuProps) {
     const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
@@ -54,7 +54,7 @@ export default function PostMenu({ postId, caption, onCaptionUpdated, onDeleted 
 
     async function handleSaveCaption(newCaption: string|null) {
         const updated = await updatePostCaption(postId, newCaption)
-        onCaptionUpdated(updated.caption)
+        onPostUpdated(updated)
     }
 
     async function handleDelete() {

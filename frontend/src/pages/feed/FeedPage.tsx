@@ -20,7 +20,7 @@ export default function FeedPage() {
 		isLoading,
 		handleRetry,
 		handlePageChange,
-		updateCaption,
+		updatePost,
 	} = usePaginatedPosts({
 		pageSize: PAGE_SIZE
 	})
@@ -85,7 +85,7 @@ export default function FeedPage() {
 						post={post}
 						variant="feed"
 						isOwner={post.user.username === myUsername}
-						onCaptionUpdated={(caption) => updateCaption(post.id, caption)}
+						onPostUpdated={updatePost}
 						onDeleted={handleRetry}
 					/>
 				))}

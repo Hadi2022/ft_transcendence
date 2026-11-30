@@ -104,11 +104,11 @@ export function usePaginatedPosts({
         })
     }
 
-    function updateCaption(postId: string, caption: string|null) {
+    function updatePost(updated: Post) {
         setResult(prev => prev.status !== "ready" ? prev : {
             ...prev,
             posts: prev.posts.map(post => 
-                post.id === postId ? { ...post, caption } : post
+                post.id === updated.id ? updated : post
             )
         })
     }
@@ -127,6 +127,6 @@ export function usePaginatedPosts({
         isLoading,
         handleRetry,
         handlePageChange,
-        updateCaption
+        updatePost
     }
 }
