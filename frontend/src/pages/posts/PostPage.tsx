@@ -159,6 +159,7 @@ export default function PostPage() {
                         </div>
                         { post.user.username === myUsername && (
                             <PostMenu postId={post.id} caption={post.caption}
+                                        onCaptionUpdated={(caption) => setResult(prev => prev?.status === "ready" ? {...prev, post: {...prev.post, caption} } : prev )}
                                         onDeleted={() => navigate(`/users/${post.user.username}`, { replace: true })} />
                         )}
                     </header>
