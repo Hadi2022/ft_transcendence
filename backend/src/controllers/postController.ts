@@ -1,11 +1,11 @@
 import { idParamSchema, queryParamsSchema } from "@transcendence/shared/schemas/common";
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../types/express/Request.js";
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../errors/HttpErrors.ts";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../errors/HttpErrors.ts";
 import { ErrorCodes } from "@transcendence/shared/errors/error-codes";
 import { formatZodErrors } from "../utils/zod.ts";
 import * as postService from '../services/postService.ts'
-import { ConflictPostError, ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
+import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
 import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 
 

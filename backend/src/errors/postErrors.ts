@@ -38,18 +38,3 @@ export class InternalPostError extends Error {
 
 }
 
-export class ConflictPostError extends Error {
-
-    constructor(message = 'Conflict') {
-        super(message)
-    }
-
-}
-
-export class BadRequestPostsError extends Error {
-
-    constructor(message = 'Invalid request') {
-        super(message)
-    }
-
-}
