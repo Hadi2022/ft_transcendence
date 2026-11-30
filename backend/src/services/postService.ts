@@ -80,10 +80,13 @@ export const deletePost = async (postId: string, userId: string) => {
 	}
 
 	try {
-		deleteImage(deletedPost.multimediaUrl, 'posts')
+		await deleteImage(deletedPost.multimediaUrl, 'posts')
 	}
 	catch (err) {
-		console.log(err)
+		console.log('Deletion failed for image: ', {
+			multimediaUrl: deletedPost.multimediaUrl, 
+			postId,
+		})
 	}
 
 }
