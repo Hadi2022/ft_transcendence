@@ -73,9 +73,13 @@ export async function removeAvatar(signal?: AbortSignal): Promise<void> {
     if (!res.ok) await throwApiError(res)
 }
 
-export async function getFollowInfo(userId: string): Promise<FollowInfo> {
+export async function getFollowInfo(
+    userId: string,
+    signal?: AbortSignal
+): Promise<FollowInfo> {
     const res = await fetch(`/api/users/${encodeURIComponent(userId)}/follow-info`, {
-        credentials: "include"
+        credentials: "include",
+        signal
     })
 
     if (!res.ok) await throwApiError(res)

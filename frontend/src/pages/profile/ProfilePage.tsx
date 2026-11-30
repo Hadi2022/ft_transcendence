@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next"
 import ProfileHeader, { type ProfileRelation } from "./components/ProfileHeader"
 import ProfilePosts from "./components/ProfilePosts"
 import type { MainLayoutContext } from "../../layouts/MainLayout"
+import { useFollow } from "../../hooks/useFollow"
 
 type ProfileResult =
     | { username: string, status: "ready", profile: UserProfile }
@@ -23,6 +24,13 @@ export default function ProfilePage() {
 
     const [result, setResult] = useState<ProfileResult|null>(null)
     const lastRequest = useRef(0)
+
+    const profileId =
+        result?.status === "ready" && result.username === username
+            ? result.profile.id
+            : null
+
+    const followState = useFollow(profileId, myUsername)
 
     function loadProfile(profileUsername: string) {
         lastRequest.current += 1
@@ -86,7 +94,7 @@ export default function ProfilePage() {
     return (
         <>
 			<div className="flex flex-col gap-10">
-				<ProfileHeader profile={result.profile} relation={relation} />
+				<ProfileHeader profile={result.profile} relation={relation} followState={followState}/>
 				{relation !== "guest" && (
 					<ProfilePosts key={result.profile.id} userId={result.profile.id} />
 				)}
