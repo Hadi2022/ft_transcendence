@@ -2185,7 +2185,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: Publication UUID
+          description: Publication UUIDpost
           schema:
             type: string
             format: uuid
@@ -2206,10 +2206,8 @@ paths:
                     id: INVALID_UUID
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Post not found
+          description: The users post could not be found
           content:
             application/json:
               schema:
@@ -2218,17 +2216,6 @@ paths:
                 error:
                   code: NOT_FOUND
                   message: Post not found
-                  details: {}
-        '409':
-          description: Conflict. A deletion operation is already underway for this same post.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-              example:
-                error:
-                  code: CONFLICT
-                  message: "A deletion for this post is already in progress."
                   details: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
