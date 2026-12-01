@@ -1,3 +1,4 @@
+	import type { UserProfile } from "./user.ts"
 
 export type FriendshipStatus = 'pending' | 'accepted'
 
@@ -22,4 +23,15 @@ export type Friend = {
 	receiverId: string,
 	status: FriendshipStatus,
 	createdAt: Date,
+}
+
+export type ListFriendsResult = {
+	data: {
+		friendshipId : string,
+		user: UserProfile,
+	}[]
+	pagination:{
+		total: number;
+	}
+
 }

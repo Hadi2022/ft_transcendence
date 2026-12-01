@@ -11,9 +11,10 @@ type PostCardProps = {
     isOwner?: boolean
     onPostUpdated?: (post: Post) => void
     onDeleted?: () => void
+    onRefresh?: () => void
 }
 
-export default function PostCard({ post, variant = "feed", isOwner = false, onPostUpdated, onDeleted }: PostCardProps) {
+export default function PostCard({ post, variant = "feed", isOwner = false, onPostUpdated, onDeleted, onRefresh }: PostCardProps) {
 
     const { t, i18n } = useTranslation()
     const imageAlt = t("posts.view.imageAlt", { username: post.user.username })
@@ -46,10 +47,11 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
                     className="min-w-0 truncate font-semibold hover:underline">
                     { post.user.username }
                 </Link>
-                { isOwner && onDeleted && onPostUpdated && (
+                { isOwner && onDeleted && onPostUpdated && onRefresh && (
                     <PostMenu postId={post.id} caption={post.caption} 
                                 onPostUpdated={onPostUpdated}
-                                onDeleted={onDeleted} />
+                                onDeleted={onDeleted}
+                                onRefresh={onRefresh} />
                 )}
             </header>
 

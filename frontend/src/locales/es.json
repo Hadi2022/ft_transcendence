@@ -82,7 +82,14 @@
         "avatarAlt": "Avatar de {{username}}",
         "joined": "Se unió en {{date}}",
         "editProfile": "Editar perfil",
-        "follow": "Seguir"
+        "follow": "Seguir",
+        "unfollow": "Dejar de seguir",
+        "followLoading": "Cargando...",
+        "followError": "No se ha podido actualizar el estado de seguimiento.",
+        "followLoadError": "No se ha podido cargar el estado de seguimiento.",
+        "followers_one": "seguidor",
+        "followers_other": "seguidores",
+        "following": "siguiendo"
     },
     "posts": {
         "create": {
@@ -127,10 +134,7 @@
             "deleting": "Eliminando...",
             "network": "No se ha podido conectar con el servidor",
             "error": "No se ha podido eliminar la publicación. Inténtalo de nuevo",
-            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
-            "forbidden": "Solo el autor puede eliminar esta publicación",
-            "notFound": "Esta publicación ya no existe",
-            "inProgress": "Ya se está eliminando esta publicación"
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión"
         },
         "edit": {
             "button": "Editar",

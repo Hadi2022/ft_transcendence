@@ -82,7 +82,14 @@
         "avatarAlt": "{{username}}'s avatar",
         "joined": "Joined {{date}}",
         "editProfile": "Edit profile",
-        "follow": "Follow"
+        "follow": "Follow",
+        "unfollow": "Unfollow",
+        "followLoading": "Loading...",
+        "followError": "Unable to update follow status.",
+        "followLoadError": "Unable to load follow status.",
+        "followers_one": "follower",
+        "followers_other": "followers",
+        "following": "following"
     },
     "posts": {
         "create": {
@@ -127,10 +134,7 @@
             "deleting": "Deleting...",
             "network": "It was not possible to connect the server",
             "error": "It was not possible to delete the post. Try again",
-            "sessionExpired": "Your session has expired. Please log in again",
-            "forbidden": "Only the author can delete this post",
-            "notFound": "This post no longer exists",
-            "inProgress": "This post is already being deleted"
+            "sessionExpired": "Your session has expired. Please log in again"
         },
         "edit": {
             "button": "Edit",
