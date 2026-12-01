@@ -1,8 +1,8 @@
 import { prisma } from '../db/prisma/prisma.ts';
-import type { Friend, FriendRelation, FriendshipStatus } from '../types/friend.ts';
+import type { Friend, FriendRelation, FriendshipStatus, ListFriendsResult } from '../types/friend.ts';
 import { UniqueConstraintError, GenericConstraintError } from '../errors/RepositoryErrors.ts';
 import { Prisma } from '@prisma/client';
-import type { Order } from '../types/query.ts';
+import type { ListParams, Order } from '../types/query.ts';
 import { userProfileOmit } from './userRepository.ts';
 
 export const create = async (data: FriendRelation) => {
@@ -58,6 +58,52 @@ export const findManyAcceptedById = async (userId: string) => {
         },
         orderBy: [{ createdAt: order }],
     });
+};
+
+export const getFriends = async (
+    userId: string,
+    { limit, offset }: ListParams,
+): Promise<ListFriendsResult> => {
+    const order: Order = 'desc';
+
+    const where = {
+        status: 'accepted',
+        OR: [
+            { senderId: userId },
+            { receiverId: userId },
+        ],
+    } satisfies Prisma.FriendWhereInput;
+
+    const [rows, total] = await Promise.all([
+        prisma.friend.findMany({
+            where,
+            orderBy: [
+                { createdAt: order },
+                { id: order },
+            ],
+            include: {
+                sender: {
+                    omit: userProfileOmit,
+                },
+                receiver: {
+                    omit: userProfileOmit,
+                },
+            },
+            take: limit,
+            skip: offset,
+        }),
+        prisma.friend.count({ where }),
+    ]);
+
+    const data: ListFriendsResult['data'] = rows.map((row) => ({
+        friendshipId : row.id,
+        user: row.senderId === userId ? row.receiver : row.sender,
+    }));
+
+    return {
+        data,
+        pagination: { total },
+    };
 };
 
 export const findOpenRequest = async (data: FriendRelation) => {

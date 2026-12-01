@@ -6,6 +6,7 @@ import sessionRoutes from './api/sessions.ts'
 import googleAuthRoutes from './api/googleAuth.ts'
 import friendRequestRoutes from './api/friendRequests.ts'
 import postRoutes from './api/post.ts'
+import friendRoutes from './api/friends.ts'
 
 const router = express.Router()
 
@@ -16,5 +17,6 @@ router.use('/sessions', sessionRoutes)
 router.use('/auth/google', googleAuthRoutes)
 router.use('/friend-requests', friendRequestRoutes)
 router.use('/posts', postRoutes)
+router.use('/friends', friendRoutes)
 
 export default router

@@ -2,7 +2,7 @@
 import { GenericConstraintError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
 import * as friendRepository from '../repositories/friendRepository.ts'
 import * as userRepository from '../repositories/userRepository.ts'
-import type { Friend, FriendRelation } from '../types/friend.ts'
+import type { Friend, FriendRelation, ListFriendsResult } from '../types/friend.ts'
 
 import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
@@ -103,4 +103,11 @@ const resolveExistingRequest = async (
     }
 
     throw new FriendRequestExistsError('Friend request already open')
+}
+
+export const getFriends = async (
+    userId: string, params: { limit: number, offset: number }): 
+    Promise<ListFriendsResult> => {
+
+        return await friendRepository.getFriends(userId, params);
 }
