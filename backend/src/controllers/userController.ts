@@ -13,6 +13,7 @@ import { queryParamsPaginationSchema } from '@transcendence/shared/schemas/commo
 import type { Follow } from '../types/follow.ts'
 import { AlreadyFollowingError, FollowNotFoundError } from '../errors/followError.ts'
 import { isFollowing, countFollowers, countFollowing, createFollow, deleteFollow, getFollowings as getFollowingsFromService, getFollowers as getFollowersFromService } from '../services/followService.ts'
+import { findBidirectional } from '../repositories/friendRepository.ts'
 
 async function registerUser(req: Request, res: Response): Promise<void> {
     const parsed = registerUserSchema.safeParse(req.body)
@@ -324,6 +325,28 @@ const followInfo = async (req: Request, res: Response) => {
     })
 }
 
+const friendInfo = async (req: AuthenticatedRequest, res: Response) => {
+
+    let status = 'none'
+
+    const relation = await findBidirectional({
+        senderId: req.userResource.id,
+        receiverId: req.user.id
+    })
+
+    if (relation?.status === 'accepted')
+        status = 'accepted'
+    else if (relation?.status === 'pending')
+        status = relation.senderId === req.user.id ? 'pending_sent' : 'pending_received'
+
+    res.status(200).json({
+        data: {
+            status,
+            friendshipId: relation ? relation.id : null
+        }
+    })
+}
+
 export { 
     registerUser,
     getUsers,
@@ -338,4 +361,5 @@ export {
     followUser,
     unfollowUser,
     followInfo,
+    friendInfo,
 }
