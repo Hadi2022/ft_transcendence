@@ -95,7 +95,7 @@ export default function ProfileHeader({
                             {
                                 followState.status === "error" ? (
                                     <>
-                                        <p role="alert" className="text-sm text-red-500">
+                                        <p role="alert" className="text-sm text-danger">
                                             { t("profile.followLoadError") }
                                         </p>
                                         <button
@@ -131,7 +131,7 @@ export default function ProfileHeader({
 
                             {
                                 followError && (
-                                    <p role="alert" className="text-sm text-red-500">
+                                    <p role="alert" className="text-sm text-danger">
                                         { t("profile.followError") }
                                     </p>
                                 )
