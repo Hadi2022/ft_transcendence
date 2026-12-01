@@ -13,6 +13,7 @@ import { queryParamsPaginationSchema } from '@transcendence/shared/schemas/commo
 import type { Follow } from '../types/follow.ts'
 import { AlreadyFollowingError, FollowNotFoundError } from '../errors/followError.ts'
 import { isFollowing, countFollowers, countFollowing, createFollow, deleteFollow, getFollowings as getFollowingsFromService, getFollowers as getFollowersFromService } from '../services/followService.ts'
+import { getFriendStatus } from '../services/friendService.ts'
 
 async function registerUser(req: Request, res: Response): Promise<void> {
     const parsed = registerUserSchema.safeParse(req.body)
@@ -324,6 +325,23 @@ const followInfo = async (req: Request, res: Response) => {
     })
 }
 
+const friendInfo = async (req: AuthenticatedRequest, res: Response) => {
+
+    const userId = req.user.id
+    const userResourceId = req.userResource.id
+
+    const relation = await getFriendStatus(
+        userId, 
+        userResourceId
+    )
+
+    res.status(200).json({
+        data: {
+            ...relation
+        }
+    })
+}
+
 export { 
     registerUser,
     getUsers,
@@ -338,4 +356,5 @@ export {
     followUser,
     unfollowUser,
     followInfo,
+    friendInfo,
 }

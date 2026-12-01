@@ -2,10 +2,11 @@
 import { GenericConstraintError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
 import * as friendRepository from '../repositories/friendRepository.ts'
 import * as userRepository from '../repositories/userRepository.ts'
-import type { Friend, FriendRelation, ListFriendsResult } from '../types/friend.ts'
+import type { Friend, FriendRelation, ListFriendsResult, FriendshipInfo } from '../types/friend.ts'
 
 import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
+import { string } from 'zod/mini'
 
 export const openOrAcceptFriendRequest = async (
     relation: FriendRelation
@@ -110,4 +111,32 @@ export const getFriends = async (
     Promise<ListFriendsResult> => {
 
         return await friendRepository.getFriends(userId, params);
+}
+
+export const getFriendStatus = async (userIdA: string, userIdB: string) => {
+
+	const friendshipInfo: FriendshipInfo = {
+		status: 'none',
+		friendshipId: null
+	}
+	
+	if (userIdA === userIdB)
+		return friendshipInfo
+
+	const relation = await friendRepository.findBidirectional({
+		senderId: userIdA, 
+		receiverId: userIdB
+	})
+
+	if (!relation)
+		return friendshipInfo
+
+	friendshipInfo.friendshipId = relation.id
+
+	if (relation.status === 'accepted')
+		friendshipInfo.status = 'accepted'
+	else if (relation.status === 'pending')
+		friendshipInfo.status = relation.senderId === userIdA ? 'pending_sent' : 'pending_received'
+
+	return friendshipInfo
 }
