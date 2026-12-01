@@ -44,6 +44,8 @@ export default function ProfileHeader({
         !followPending &&
         !followSyncing
 
+    const counts = followState.status === "ready" ? followState.info : null
+
     const joinedDate = new Date(profile.createdAt).toLocaleDateString(i18n.language, {
         month: "long",
         year: "numeric"
@@ -77,6 +79,17 @@ export default function ProfileHeader({
                 )}
 
                 <p className="text-sm text-soft-text">{ t("profile.joined", { date: joinedDate }) }</p>
+
+                <p className="flex gap-4 text-sm">
+                    <span>
+                        <strong className="font-semibold">{counts?.followersCount ?? "-"}</strong>{" "}
+                        { t("profile.followers", {count: counts?.followersCount ?? 0 })}
+                    </span>
+                    <span>
+                        <strong className="font-semibold">{counts?.followingCount ?? "-"}</strong>{" "}
+                        { t("profile.following", {count: counts?.followingCount ?? 0 })}
+                    </span>
+                </p>
                 
                 {
                     relation === "own" && (
