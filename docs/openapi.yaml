@@ -1573,6 +1573,100 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /users/{id}/friend-info:
+    get:
+      tags:
+        - Users
+      summary: Get friendship status with a user
+      description: >-
+        Returns the friendship status between the logged in user and the user
+        identified by the route parameter, together with the ID of the
+        underlying friend request when one exists. The status is
+        pending_sent when the logged in user sent a request that is still
+        pending, and pending_received when the other user did. Checking your
+        own ID returns status none.
+      operationId: getUserFriendInfo
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the user to get friendship information for
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Friendship information returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FriendInfo'
+              examples:
+                none:
+                  summary: No friend request between the two users
+                  value:
+                    data:
+                      status: none
+                      friendshipId: null
+                accepted:
+                  summary: The two users are friends
+                  value:
+                    data:
+                      status: accepted
+                      friendshipId: 7b0e5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47
+                pendingSent:
+                  summary: Logged in user sent a request that is still pending
+                  value:
+                    data:
+                      status: pending_sent
+                      friendshipId: 7b0e5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47
+                pendingReceived:
+                  summary: The other user sent a request that is still pending
+                  value:
+                    data:
+                      status: pending_received
+                      friendshipId: 7b0e5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47
+
+        '400':
+          description: Invalid user ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid user ID
+                  details:
+                    id: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: User not found
+                  details: {}
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /friend-requests:
     post:
       tags:
@@ -2597,6 +2691,32 @@ components:
           description: >-
             Whether the logged in user follows this user. Null when the
             request has no valid session
+
+    FriendInfo:
+      type: object
+      description: Friendship status between the requester and a user
+      required:
+        - status
+        - friendshipId
+      properties:
+        status:
+          type: string
+          enum:
+            - none
+            - accepted
+            - pending_sent
+            - pending_received
+          description: >-
+            none when there is no friend request between the two users,
+            accepted when they are friends, pending_sent when the logged in
+            user sent a request that is still pending, and pending_received
+            when the other user did
+        friendshipId:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            ID of the friend request between the two users. Null when status
+            is none
 
     Session:
       type: object
