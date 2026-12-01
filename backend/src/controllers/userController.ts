@@ -329,15 +329,18 @@ const friendInfo = async (req: AuthenticatedRequest, res: Response) => {
 
     let status = 'none'
 
+    const userId = req.user.id
+    const userResourceId = req.userResource.id
+
     const relation = await findBidirectional({
-        senderId: req.userResource.id,
-        receiverId: req.user.id
+        senderId: userId, 
+        receiverId: userResourceId
     })
 
     if (relation?.status === 'accepted')
         status = 'accepted'
     else if (relation?.status === 'pending')
-        status = relation.senderId === req.user.id ? 'pending_sent' : 'pending_received'
+        status = relation.senderId === userId ? 'pending_sent' : 'pending_received'
 
     res.status(200).json({
         data: {
