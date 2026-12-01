@@ -104,3 +104,29 @@ const resolveExistingRequest = async (
 
     throw new FriendRequestExistsError('Friend request already open')
 }
+
+export const getFriendStatus = async (userIdA: string, userIdB: string) => {
+
+	let status = 'none'
+
+	const relation = await friendRepository.findBidirectional({
+		senderId: userIdA, 
+		receiverId: userIdB
+	})
+
+	if (!relation)
+		return {
+			status,
+			friendshipId: null
+		}
+
+	if (relation.status === 'accepted')
+		status = 'accepted'
+	else if (relation.status === 'pending')
+		status = relation.senderId === userIdA ? 'pending_sent' : 'pending_received'
+
+	return {
+		status,
+		friendshipId: relation.id
+	}
+}
