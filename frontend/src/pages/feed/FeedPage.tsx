@@ -87,6 +87,7 @@ export default function FeedPage() {
 						isOwner={post.user.username === myUsername}
 						onPostUpdated={updatePost}
 						onDeleted={handleRetry}
+						onRefresh={handleRetry}
 					/>
 				))}
 			</div>
