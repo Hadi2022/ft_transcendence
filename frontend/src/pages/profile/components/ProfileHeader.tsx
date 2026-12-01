@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { UserProfile } from "../../../services/auth"
 import { Link } from "react-router"
+import type { FollowState } from "../../../hooks/useFollow"
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -9,11 +10,39 @@ export type ProfileRelation = "own" | "other" | "guest"
 type ProfileHeaderProps = {
     profile: UserProfile
     relation: ProfileRelation
+    followState: FollowState
+    followPending: boolean
+    followSyncing: boolean
+    followError: boolean
+    onToggleFollow: () => Promise<void>
+    onRetryFollow: () => void
 }
 
-export default function ProfileHeader({profile, relation} : ProfileHeaderProps) {
+export default function ProfileHeader({
+    profile,
+    relation,
+    followState,
+    followPending,
+    followSyncing,
+    followError,
+    onToggleFollow,
+    onRetryFollow
+}: ProfileHeaderProps)
+{
 
     const { t, i18n } = useTranslation()
+
+    const isFollowing =
+        followState.status === "ready"
+            ? followState.info.isFollowing
+            : null
+
+    const canFollow =
+        relation === "other" &&
+        followState.status === "ready" &&
+        isFollowing !== null &&
+        !followPending &&
+        !followSyncing
 
     const joinedDate = new Date(profile.createdAt).toLocaleDateString(i18n.language, {
         month: "long",
@@ -62,12 +91,52 @@ export default function ProfileHeader({profile, relation} : ProfileHeaderProps) 
 
                 {
                     relation === "other" && (
-                        <button type="button"
-                                className=" rounded-md bg-cyan-400 px-6 py-2 text-sm 
-                                            font-medium text-white hover:bg-cyan-300
-                                            transition-colors cursor-pointer">
-                            { t("profile.follow") }
-                        </button>
+                        <>
+                            {
+                                followState.status === "error" ? (
+                                    <>
+                                        <p role="alert" className="text-sm text-danger">
+                                            { t("profile.followLoadError") }
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={onRetryFollow}
+                                            disabled={followPending || followSyncing}
+                                            className="rounded bg-soft-text/20 px-4 py-2
+                                                        hover:bg-soft-text/30 cursor-pointer
+                                                        disabled:opacity-50
+                                                        disabled:cursor-not-allowed">
+                                            { t("retry") }
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button type="button"
+                                            disabled={!canFollow}
+                                            onClick={() => void onToggleFollow()}
+                                            className="rounded-md bg-cyan-400 px-6 py-2 text-sm
+                                                        font-medium text-white hover:bg-cyan-300
+                                                        transition-colors cursor-pointer
+                                                        disabled:opacity-50
+                                                        disabled:cursor-not-allowed">
+                                        {
+                                            followState.status === "loading" || followPending || followSyncing
+                                                ? t("profile.followLoading")
+                                                : isFollowing === true
+                                                    ? t("profile.unfollow")
+                                                    : t("profile.follow")
+                                        }
+                                    </button>
+                                )
+                            }
+
+                            {
+                                followError && (
+                                    <p role="alert" className="text-sm text-danger">
+                                        { t("profile.followError") }
+                                    </p>
+                                )
+                            }
+                        </>
                     )
                 }
             </div>

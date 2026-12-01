@@ -82,7 +82,11 @@
         "avatarAlt": "{{username}}'s avatar",
         "joined": "Joined {{date}}",
         "editProfile": "Edit profile",
-        "follow": "Follow"
+        "follow": "Follow",
+        "unfollow": "Unfollow",
+        "followLoading": "Loading...",
+        "followError": "Unable to update follow status.",
+        "followLoadError": "Unable to load follow status."
     },
     "posts": {
         "create": {
