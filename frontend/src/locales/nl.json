@@ -86,7 +86,10 @@
         "unfollow": "Unfollow",
         "followLoading": "Loading...",
         "followError": "Unable to update follow status.",
-        "followLoadError": "Unable to load follow status."
+        "followLoadError": "Unable to load follow status.",
+        "followers_one": "follower",
+        "followers_other": "followers",
+        "following": "following"
     },
     "posts": {
         "create": {
