@@ -41,7 +41,26 @@ export const findManyPendingByReceiver = async (receiver: string) => {
     });
 };
 
-export const findManyAcceptedById = async (
+export const findManyAcceptedById = async (userId: string) => {
+    const order: Order = 'desc';
+
+    return prisma.friend.findMany({
+        where: {
+            status: 'accepted',
+            OR: [
+                {
+                    senderId: userId,
+                },
+                {
+                    receiverId: userId,
+                },
+            ]
+        },
+        orderBy: [{ createdAt: order }],
+    });
+};
+
+export const getFriends = async (
     userId: string,
     { limit, offset }: ListParams,
 ): Promise<ListFriendsResult> => {
@@ -77,7 +96,7 @@ export const findManyAcceptedById = async (
     ]);
 
     const data: ListFriendsResult['data'] = rows.map((row) => ({
-        friendShipId: row.id,
+        friendshipId : row.id,
         user: row.senderId === userId ? row.receiver : row.sender,
     }));
 

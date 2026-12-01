@@ -17,7 +17,7 @@ export type Friend = {
 
 export type ListFriendsResult = {
 	data: {
-		friendShipId: string,
+		friendshipId : string,
 		user: UserProfile,
 	}[]
 	pagination:{

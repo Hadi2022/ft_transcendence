@@ -13,55 +13,55 @@ import { ErrorDetails } from '@transcendence/shared/errors/error-details'
 
 export const openFriendRequest = async (req: AuthenticatedRequest, res: Response) => {
 
-	const parsed = openFriendRequestSchema.safeParse(req.body)
+    const parsed = openFriendRequestSchema.safeParse(req.body)
 
-	if (parsed.error) {
-		throw new BadRequestError({
-			code: ErrorCodes.VALIDATION_ERROR,
-			message: "Input contains invalid fields",
-			details: formatZodErrors (parsed.error),
-		})
-	}
+    if (parsed.error) {
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: "Input contains invalid fields",
+            details: formatZodErrors(parsed.error),
+        })
+    }
 
-	let friendRequest
+    let friendRequest
 
-	try {
-		friendRequest = await openOrAcceptFriendRequest({ senderId: req.user.id, ...parsed.data})    
-	} catch (error) {
-		if (error instanceof FriendSelfError)
-			throw new BadRequestError({
-				message: error.message,
-				code: ErrorCodes.VALIDATION_ERROR,
-				details: { receiverId: ErrorDetails.CANNOT_TARGET_SELF }
-			})
+    try {
+        friendRequest = await openOrAcceptFriendRequest({ senderId: req.user.id, ...parsed.data })
+    } catch (error) {
+        if (error instanceof FriendSelfError)
+            throw new BadRequestError({
+                message: error.message,
+                code: ErrorCodes.VALIDATION_ERROR,
+                details: { receiverId: ErrorDetails.CANNOT_TARGET_SELF }
+            })
 
-		if (error instanceof AlreadyFriendsError)
-			throw new ConflictError({
-				message: error.message,
-				code: ErrorCodes.ALREADY_FRIENDS
-			})
+        if (error instanceof AlreadyFriendsError)
+            throw new ConflictError({
+                message: error.message,
+                code: ErrorCodes.ALREADY_FRIENDS
+            })
 
-		if (error instanceof FriendRequestExistsError)
-			throw new ConflictError({ message: error.message })
+        if (error instanceof FriendRequestExistsError)
+            throw new ConflictError({ message: error.message })
 
-		if (error instanceof UserNotFoundError)
-			throw new NotFoundError()
-		
-		throw error
-	}
+        if (error instanceof UserNotFoundError)
+            throw new NotFoundError()
 
-	let code
+        throw error
+    }
 
-	if (friendRequest?.status == 'accepted')
-		code = 200
-	else if (friendRequest?.status == 'pending')
-		code = 201
-	else
-		throw new InternalError()
+    let code
 
-	res.status(code).json({
-		data: friendRequest
-	})
+    if (friendRequest?.status == 'accepted')
+        code = 200
+    else if (friendRequest?.status == 'pending')
+        code = 201
+    else
+        throw new InternalError()
+
+    res.status(code).json({
+        data: friendRequest
+    })
 }
 
 export const deleteFriendRequest = async (
@@ -72,9 +72,9 @@ export const deleteFriendRequest = async (
 
     if (!parsed.success) {
         throw new BadRequestError({
-			code: ErrorCodes.VALIDATION_ERROR,
+            code: ErrorCodes.VALIDATION_ERROR,
             message: 'Invalid UUID in route parameter',
-			details: formatZodErrors(parsed.error),
+            details: formatZodErrors(parsed.error),
         })
     }
 
@@ -148,11 +148,8 @@ export const getFriends = async (req: AuthenticatedRequest, res: Response) => {
             message: 'Invalid friend query parameters',
             details: formatZodErrors(parsed.error),
         })
-    try {
-        const { data, pagination } = await getFriendsFromService(req.user.id, parsed.data)
-        return res.status(200).json({data,pagination})
-    } catch (error) {
-        throw error
-    }
+    const { data, pagination } = await getFriendsFromService(req.user.id, parsed.data)
+    return res.status(200).json({ data, pagination })
 
 }
+

@@ -2450,19 +2450,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FollowListResponse'
+                $ref: '#/components/schemas/ListFriendsResult'
               examples:
                 withFriends:
                   summary: List of friends with pagination
                   value:
                     data:
-                      - id: "550e8400-e29b-41d4-a716-446655440001"
-                        username: "friend_user"
-                        name: "Friend User"
-                        biography: null
-                        avatarUrl: null
-                        isVerified: true
-                        createdAt: "2026-11-09T18:00:00.000Z"
+                      - friendShipId: "0256bf2c-9549-4cae-bd02-93feac69d32e"
+                        user:
+                          id: "550e8400-e29b-41d4-a716-446655440001"
+                          username: "friend_user"
+                          name: "Friend User"
+                          biography: null
+                          avatarUrl: null
+                          isVerified: true
+                          createdAt: "2026-11-09T18:00:00.000Z"
+                      - friendShipId: "de3525ca-aba1-4ef4-81c8-52bcc0244d53"
+                        user:
+                          id: "d0128be7-3300-47d6-851a-1551b7d391ec"
+                          username: "friend_user"
+                          name: "Friend User"
+                          biography: null
+                          avatarUrl: null
+                          isVerified: true
+                          createdAt: "2026-11-30T22:11:23.187Z"
                     pagination:
                       total: 5
                 emptyList:
@@ -2686,7 +2697,32 @@ components:
           description: >-
             Whether the logged in user follows this user. Null when the
             request has no valid session
-
+    FriendListItem:
+      type: object
+      additionalProperties: false
+      required:
+        - friendShipId
+        - user
+      properties:
+        friendShipId:
+          type: string
+          format: uuid
+          example: "0256bf2c-9549-4cae-bd02-93feac69d32e"
+        user:
+          $ref: "#/components/schemas/UserProfile"
+    ListFriendsResult:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FriendListItem"
+        pagination:
+          $ref: "#/components/schemas/PaginationMeta"
     Session:
       type: object
       description: A login session of the user. The session token is never returned.
