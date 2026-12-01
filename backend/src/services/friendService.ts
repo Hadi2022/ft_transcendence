@@ -6,6 +6,7 @@ import type { Friend, FriendRelation } from '../types/friend.ts'
 
 import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
+import { string } from 'zod/mini'
 
 export const openOrAcceptFriendRequest = async (
     relation: FriendRelation
@@ -108,6 +109,12 @@ const resolveExistingRequest = async (
 export const getFriendStatus = async (userIdA: string, userIdB: string) => {
 
 	let status = 'none'
+	
+	if (userIdA === userIdB)
+		return {
+			status,
+			friendshipId: null
+		}
 
 	const relation = await friendRepository.findBidirectional({
 		senderId: userIdA, 
