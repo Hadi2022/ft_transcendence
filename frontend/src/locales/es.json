@@ -86,7 +86,10 @@
         "unfollow": "Dejar de seguir",
         "followLoading": "Cargando...",
         "followError": "No se ha podido actualizar el estado de seguimiento.",
-        "followLoadError": "No se ha podido cargar el estado de seguimiento."
+        "followLoadError": "No se ha podido cargar el estado de seguimiento.",
+        "followers_one": "seguidor",
+        "followers_other": "seguidores",
+        "following": "siguiendo"
     },
     "posts": {
         "create": {
