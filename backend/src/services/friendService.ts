@@ -2,7 +2,7 @@
 import { GenericConstraintError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
 import * as friendRepository from '../repositories/friendRepository.ts'
 import * as userRepository from '../repositories/userRepository.ts'
-import type { Friend, FriendRelation } from '../types/friend.ts'
+import type { Friend, FriendRelation, FriendshipInfo } from '../types/friend.ts'
 
 import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
@@ -108,13 +108,13 @@ const resolveExistingRequest = async (
 
 export const getFriendStatus = async (userIdA: string, userIdB: string) => {
 
-	let status = 'none'
+	const friendshipInfo: FriendshipInfo = {
+		status: 'none',
+		friendshipId: null
+	}
 	
 	if (userIdA === userIdB)
-		return {
-			status,
-			friendshipId: null
-		}
+		return friendshipInfo
 
 	const relation = await friendRepository.findBidirectional({
 		senderId: userIdA, 
@@ -122,18 +122,14 @@ export const getFriendStatus = async (userIdA: string, userIdB: string) => {
 	})
 
 	if (!relation)
-		return {
-			status,
-			friendshipId: null
-		}
+		return friendshipInfo
+
+	friendshipInfo.friendshipId = relation.id
 
 	if (relation.status === 'accepted')
-		status = 'accepted'
+		friendshipInfo.status = 'accepted'
 	else if (relation.status === 'pending')
-		status = relation.senderId === userIdA ? 'pending_sent' : 'pending_received'
+		friendshipInfo.status = relation.senderId === userIdA ? 'pending_sent' : 'pending_received'
 
-	return {
-		status,
-		friendshipId: relation.id
-	}
+	return friendshipInfo
 }
