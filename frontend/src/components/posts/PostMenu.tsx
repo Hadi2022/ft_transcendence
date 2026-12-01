@@ -10,25 +10,18 @@ type PostMenuProps = {
     caption: string | null
     onPostUpdated: (post: Post) => void
     onDeleted: () => void
+    onRefresh: () => void
 }
 
 function getDeleteErrorKey(err: unknown): string {
     if (err instanceof TypeError)
         return "posts.delete.network"
-    if (!(err instanceof ApiError))
-        return "posts.delete.error"
-    if (err.status === 401)
+    if (err instanceof ApiError && err.status === 401)
         return "posts.delete.sessionExpired"
-    if (err.status === 403)
-        return "posts.delete.forbidden"
-    if (err.status === 404)
-        return "posts.delete.notFound"
-    if (err.status === 409)
-        return "posts.delete.inProgress"
     return "posts.delete.error"
 }
 
-export default function PostMenu({ postId, caption, onPostUpdated, onDeleted }: PostMenuProps) {
+export default function PostMenu({ postId, caption, onPostUpdated, onDeleted, onRefresh }: PostMenuProps) {
     const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
@@ -69,8 +62,13 @@ export default function PostMenu({ postId, caption, onPostUpdated, onDeleted }: 
             onDeleted()
         } catch (err) {
             if (controller.signal.aborted) return
-            setError(getDeleteErrorKey(err))
             setIsDeleting(false)
+            if (err instanceof ApiError && err.status === 404) {
+                setIsConfirmOpen(false)
+                onRefresh()
+                return
+            }
+            setError(getDeleteErrorKey(err))
         }
     }
 
