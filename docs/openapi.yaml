@@ -2605,7 +2605,59 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /friends/{id}:
+    delete:
+      tags:
+        - Friends
+      summary: Remove a friend by friendship ID
+      description: >-
+        Allows the authenticated user to remove a friendship by specifying the friendship ID.
+      operationId: deleteFriend
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the friendship to remove
+          schema:
+            type: string
+            format: uuid
 
+      responses:
+        '204':
+          description: Friend successfully removed
+
+        '400':
+          description: Invalid friendship ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid UUID in route parameter
+                  details:
+                    friendshipId: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Friendship not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Friendship not found
+                  details: {}
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
   securitySchemes:
     sessionCookie:
