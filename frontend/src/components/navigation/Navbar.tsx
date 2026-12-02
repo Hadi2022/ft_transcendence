@@ -22,27 +22,31 @@ export default function Navbar({
     const location = useLocation();
 
     return (
-        <header className="flex flex-row justify-between p-5
+        <header className="flex flex-row justify-between
+                gap-4 px-4 py-3 lg:p5
                 border-t border-soft-text/20
                 bg-surface items-center
                 sticky top-0 z-50">
 
-            <h1>Transcendence</h1>
+            <h1 className="shrink-0 whitespace-nowrap">
+                Transcendence
+            </h1>
 
-            <nav className="flex flex-row gap-4 items-center">
+            <nav className="hidden md:flex flex-row
+                            gap-2 lg:gap-4 items-center">
 
-                <NavLink to="/feed" className="navlink">
+                <NavLink to="/feed" className="navlink whitespace-nowrap">
                     {t("nav.feed")}
                 </NavLink>
 
-                <NavLink to="#" className="navlink">
+                <NavLink to="#" className="navlink whitespace-nowrap">
                     {t("nav.messages")}
                 </NavLink>
 
                 {myUsername && (
                     <NavLink
                         to={`/users/${myUsername}`}
-                        className="navlink">
+                        className="navlink whitespace-nowrap">
                         {t("nav.profile")}
                     </NavLink>
                 )}
@@ -55,8 +59,20 @@ export default function Navbar({
                         }}
                         className="rounded-md bg-cyan-400 px-4 py-2
                                    text-sm font-medium text-white
-                                   hover:bg-cyan-300 transition-colors">
+                                   hover:bg-cyan-300 transition-colors
+                                   whitespace-nowrap">
                         {t("nav.newPost")}
+                    </Link>
+                )}
+
+                {!isAuth && (
+                    <Link
+                        to="/login"
+                        className="navlink hover:cursor-pointer
+                                   border border-soft-text/30
+                                   px-3 py-2 rounded-md
+                                   whitespace-nowrap">
+                        {t("auth.loginButton")}
                     </Link>
                 )}
 
@@ -64,7 +80,8 @@ export default function Navbar({
                     <button
                         className="navlink disabled:opacity-50
                                    hover:cursor-pointer border
-                                   border-soft-text/30 px-3 py-2 rounded-md"
+                                   border-soft-text/30 px-3 py-2 rounded-md
+                                   whitespace-nowrap"
                         onClick={onLogout}
                         disabled={isLoggingOut}>
 
