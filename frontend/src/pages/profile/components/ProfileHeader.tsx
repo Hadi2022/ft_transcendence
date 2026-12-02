@@ -81,14 +81,14 @@ export default function ProfileHeader({
                 <p className="text-sm text-soft-text">{ t("profile.joined", { date: joinedDate }) }</p>
 
                 <p className="flex gap-4 text-sm">
-                    <span>
+                    <Link to={`/users/${profile.username}/followers`} className="hover:underline">
                         <strong className="font-semibold">{counts?.followersCount ?? "-"}</strong>{" "}
                         { t("profile.followers", {count: counts?.followersCount ?? 0 })}
-                    </span>
-                    <span>
+                    </Link>
+                    <Link to={`/users/${profile.username}/following`} className="hover:underline">
                         <strong className="font-semibold">{counts?.followingCount ?? "-"}</strong>{" "}
                         { t("profile.following", {count: counts?.followingCount ?? 0 })}
-                    </span>
+                    </Link>
                 </p>
                 
                 {
