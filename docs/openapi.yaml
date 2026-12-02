@@ -2639,7 +2639,7 @@ paths:
                   code: VALIDATION_ERROR
                   message: Invalid UUID in route parameter
                   details:
-                    friendshipId: INVALID_UUID
+                    id: INVALID_UUID
 
         '401':
           $ref: '#/components/responses/Unauthorized'
