@@ -152,7 +152,13 @@ export default function Navbar({
                     </p>
                 )}
 
-                <LanguageSelector />
+                <div className="hidden lg:block">
+                    <LanguageSelector />
+                </div>
+
+                <div className="lg:hidden">
+                    <LanguageSelector compact />
+                </div>
 
             </nav>
         </header>
