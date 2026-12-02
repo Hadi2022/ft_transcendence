@@ -3,6 +3,7 @@ import Navbar from "../components/navigation/Navbar";
 import { getCurrentUser, logout } from "../services/auth";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../services/api";
+import BottomNavigation from "../components/navigation/BottomNavigation";
 
 export type MainLayoutContext = {
     myUsername: string | null
@@ -72,7 +73,8 @@ export default function MainLayout() {
 
     return (
         <div className="flex flex-col bg-transcendence
-                        text-text min-h-screen">
+                        text-text min-h-screen
+                        pb-20 md:pb-0">
 
             <Navbar
                 isAuth={isAuth}
@@ -89,6 +91,11 @@ export default function MainLayout() {
                 <Outlet context={{myUsername}}/>
 
             </main>
+
+            <BottomNavigation
+                isAuth={isAuth}
+                myUsername={myUsername}
+            />
 
             <footer className="bg-surface py-10 px-5">
                 <p>@ {new Date().getFullYear()} Transcendence</p>

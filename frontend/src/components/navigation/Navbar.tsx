@@ -26,7 +26,7 @@ export default function Navbar({
 
     return (
         <header className="flex flex-row justify-between
-                gap-4 px-4 py-3 lg:p5
+                gap-4 px-4 py-3 lg:p-5
                 border-t border-soft-text/20
                 bg-surface items-center
                 sticky top-0 z-50">
