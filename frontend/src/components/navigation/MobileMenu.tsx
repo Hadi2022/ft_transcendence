@@ -108,6 +108,7 @@ export default function MobileMenu({
                     id="mobile-menu"
                     className="absolute right-0 top-full mt-2
                                w-56 rounded-md
+                               max-w-[calc(100vw-2rem-env(safe-area-inset-left,0px)-env(safe-area-inset-right,0px))]
                                bg-surface
                                border border-soft-text/30
                                shadow-lg p-3
@@ -137,7 +138,7 @@ export default function MobileMenu({
                                     aria-hidden="true"
                                 />
 
-                                <span>
+                                <span className="min-w-0 wrap-anywhere">
                                     {isLoggingOut
                                         ? t("nav.loggingOut")
                                         : t("nav.logout")}

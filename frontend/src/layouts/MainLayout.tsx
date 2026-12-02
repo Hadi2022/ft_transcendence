@@ -73,9 +73,7 @@ export default function MainLayout() {
 
     return (
             <div className="flex flex-col bg-transcendence
-                text-text min-h-dvh
-                pb-[calc(5rem+env(safe-area-inset-bottom,0px))]
-                md:pb-0">
+                text-text min-h-dvh">
 
             <Navbar
                 isAuth={isAuth}
@@ -95,17 +93,17 @@ export default function MainLayout() {
 
             </main>
 
-            <BottomNavigation
-                isAuth={isAuth}
-                myUsername={myUsername}
-            />
-
             <footer className="bg-surface py-10
                             pl-[calc(1.25rem+env(safe-area-inset-left,0px))]
                             pr-[calc(1.25rem+env(safe-area-inset-right,0px))]
                             md:px-5">
                 <p>@ {new Date().getFullYear()} Transcendence</p>
             </footer>
+
+            <BottomNavigation
+                isAuth={isAuth}
+                myUsername={myUsername}
+            />
 
         </div>
     )
