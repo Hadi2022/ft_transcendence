@@ -8,7 +8,7 @@ export default function LanguageSelector({
     compact = false
 }: LanguageSelectorProps) {
 
-    const { i18n } = useTranslation()
+    const { t, i18n } = useTranslation()
 
     return (
         <select 
@@ -20,7 +20,7 @@ export default function LanguageSelector({
 
             value={i18n.resolvedLanguage}
             onChange={(e) => i18n.changeLanguage(e.target.value)}
-            aria-label="Language"
+            aria-label={t("nav.language")}
         >
             <option value="es">
                 {compact ? "ES 🇪🇸" : "Español 🇪🇸"}

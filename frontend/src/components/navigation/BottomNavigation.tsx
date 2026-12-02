@@ -23,7 +23,7 @@ export default function BottomNavigation({
 
     return (
         <nav
-            aria-label="Mobile navigation"
+            aria-label={t("nav.mobileNavigation")}
             className="fixed bottom-0 inset-x-0 z-40
                        md:hidden bg-surface
                        border-t border-soft-text/30"

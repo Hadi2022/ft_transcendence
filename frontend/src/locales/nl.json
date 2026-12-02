@@ -72,7 +72,12 @@
         "newPost": "+ Post",
         "loggingOut": "Loggin out...",
         "logout": "Logout",
-        "logoutError": "It was not possible to logout. Try again."
+        "logoutError": "It was not possible to logout. Try again.",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "mobileNavigation": "Mobile navigation",
+        "mainNavigation": "Main navigation",
+        "language": "Language"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",
