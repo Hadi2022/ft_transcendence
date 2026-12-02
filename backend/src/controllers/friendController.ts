@@ -1,6 +1,6 @@
 
 import type { Response } from 'express'
-import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest, getFriends as getFriendsFromService } from '../services/friendService.ts'
+import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest, getFriends as getFriendsFromService, deleteFriendById as deleteFriendByIdFromService} from '../services/friendService.ts'
 import type { AuthenticatedRequest } from '../types/express/Request.js'
 import { openFriendRequestSchema, acceptFriendRequestSchema } from '@transcendence/shared/schemas/friend'
 import { formatZodErrors } from '../utils/zod.ts'
@@ -153,3 +153,22 @@ export const getFriends = async (req: AuthenticatedRequest, res: Response) => {
 
 }
 
+export const deleteFriendById = async (req: AuthenticatedRequest, res: Response) => {
+    const parsedId = idParamSchema.safeParse(req.params)
+
+    if (!parsedId.success)
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: 'Invalid UUID in route parameter',
+            details: formatZodErrors(parsedId.error),
+        })
+
+    const deleted = await deleteFriendByIdFromService(parsedId.data.id, req.user.id)
+
+    if (!deleted)
+        throw new NotFoundError({
+            message: 'Friendship not found'
+        })
+
+    res.status(204).send()
+}
