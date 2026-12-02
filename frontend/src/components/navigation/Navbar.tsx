@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
+import { House, MessageCircle, User, ImagePlus, LogIn, LogOut } from "lucide-react";
+import NavItem from "./NavItem";
 import LanguageSelector from "../LanguageSelector";
+import Tooltip from "../Tooltip";
 
 type NavbarProps = {
     isAuth: boolean;
@@ -35,60 +38,112 @@ export default function Navbar({
             <nav className="hidden md:flex flex-row
                             gap-2 lg:gap-4 items-center">
 
-                <NavLink to="/feed" className="navlink whitespace-nowrap">
-                    {t("nav.feed")}
-                </NavLink>
+                <NavItem
+                    to="/feed"
+                    label={t("nav.feed")}
+                    icon={House}
+                />
 
-                <NavLink to="#" className="navlink whitespace-nowrap">
-                    {t("nav.messages")}
-                </NavLink>
+                <NavItem
+                    to="#"
+                    label={t("nav.messages")}
+                    icon={MessageCircle}
+                />
 
                 {myUsername && (
-                    <NavLink
+                    <NavItem
                         to={`/users/${myUsername}`}
-                        className="navlink whitespace-nowrap">
-                        {t("nav.profile")}
-                    </NavLink>
+                        label={t("nav.profile")}
+                        icon={User}
+                    />
                 )}
 
                 {isAuth && (
-                    <Link
-                        to="/posts/new"
-                        state={{
-                            from: location.pathname + location.search
-                        }}
-                        className="rounded-md bg-cyan-400 px-4 py-2
-                                   text-sm font-medium text-white
-                                   hover:bg-cyan-300 transition-colors
-                                   whitespace-nowrap">
-                        {t("nav.newPost")}
-                    </Link>
+                    <Tooltip label={t("nav.newPost")} tabletOnly>
+                        <Link
+                            to="/posts/new"
+                            state={{
+                                from: location.pathname + location.search
+                            }}
+                            aria-label={t("nav.newPost")}
+                            className="rounded-md bg-cyan-400
+                                    px-2 lg:px-4 py-2
+                                    text-sm font-medium text-white
+                                    hover:bg-cyan-300 transition-colors
+                                    whitespace-nowrap
+                                    inline-flex items-center justify-center
+                                    min-h-11 min-w-11"
+                        >
+                            <ImagePlus
+                                className="size-6 lg:hidden"
+                                aria-hidden="true"
+                            />
+
+                            <span className="hidden lg:inline">
+                                {t("nav.newPost")}
+                            </span>
+                        </Link>
+                    </Tooltip>
                 )}
 
                 {!isAuth && (
-                    <Link
-                        to="/login"
-                        className="navlink hover:cursor-pointer
-                                   border border-soft-text/30
-                                   px-3 py-2 rounded-md
-                                   whitespace-nowrap">
-                        {t("auth.loginButton")}
-                    </Link>
+                    <Tooltip label={t("auth.loginButton")} tabletOnly>
+                        <Link
+                            to="/login"
+                            aria-label={t("auth.loginButton")}
+                            className="navlink hover:cursor-pointer
+                                    lg:border lg:border-soft-text/30
+                                    px-2 lg:px-3 py-2 rounded-md
+                                    whitespace-nowrap
+                                    inline-flex items-center justify-center
+                                    min-h-11 min-w-11"
+                        >
+                            <LogIn
+                                className="size-6 lg:hidden"
+                                aria-hidden="true"
+                            />
+
+                            <span className="hidden lg:inline">
+                                {t("auth.loginButton")}
+                            </span>
+                        </Link>
+                    </Tooltip>
                 )}
 
                 {isAuth && (
-                    <button
-                        className="navlink disabled:opacity-50
-                                   hover:cursor-pointer border
-                                   border-soft-text/30 px-3 py-2 rounded-md
-                                   whitespace-nowrap"
-                        onClick={onLogout}
-                        disabled={isLoggingOut}>
-
-                        {isLoggingOut
+                    <Tooltip
+                        label={isLoggingOut
                             ? t("nav.loggingOut")
                             : t("nav.logout")}
-                    </button>
+                        tabletOnly
+                    >
+                        <button
+                            className="navlink disabled:opacity-50
+                                    hover:cursor-pointer
+                                    lg:border lg:border-soft-text/30
+                                    px-2 lg:px-3 py-2 rounded-md
+                                    whitespace-nowrap
+                                    inline-flex items-center justify-center
+                                    min-h-11 min-w-11"
+                            onClick={onLogout}
+                            disabled={isLoggingOut}
+                            aria-label={isLoggingOut
+                                ? t("nav.loggingOut")
+                                : t("nav.logout")}
+                            aria-busy={isLoggingOut}
+                        >
+                            <LogOut
+                                className="size-6 lg:hidden"
+                                aria-hidden="true"
+                            />
+
+                            <span className="hidden lg:inline">
+                                {isLoggingOut
+                                    ? t("nav.loggingOut")
+                                    : t("nav.logout")}
+                            </span>
+                        </button>
+                    </Tooltip>
                 )}
 
                 {logoutError && (
