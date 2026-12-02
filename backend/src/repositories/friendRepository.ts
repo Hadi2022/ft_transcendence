@@ -193,7 +193,7 @@ export const acceptPendingReceivedRequest = async (
 };
 
 export const deleteFriendById = async (friendshipId: string, userId: string): Promise<boolean> => {
-    const result = await prisma.friend.delete({
+    const result = await prisma.friend.deleteMany({
         where: {
             id: friendshipId,
             status: 'accepted',
@@ -204,5 +204,5 @@ export const deleteFriendById = async (friendshipId: string, userId: string): Pr
         }
     });
 
-    return result !== null;
+    return result.count > 0;
 }
