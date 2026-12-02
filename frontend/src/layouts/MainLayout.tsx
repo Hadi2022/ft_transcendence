@@ -72,9 +72,10 @@ export default function MainLayout() {
     }
 
     return (
-        <div className="flex flex-col bg-transcendence
-                        text-text min-h-screen
-                        pb-20 md:pb-0">
+            <div className="flex flex-col bg-transcendence
+                text-text min-h-dvh
+                pb-[calc(5rem+env(safe-area-inset-bottom,0px))]
+                md:pb-0">
 
             <Navbar
                 isAuth={isAuth}
@@ -84,9 +85,11 @@ export default function MainLayout() {
                 onLogout={handleLogout}
             />
 
-            <main className="mx-auto w-full
-                            max-w-5xl flex-1
-                            px-4 py-6">
+                <main className="mx-auto w-full
+                                max-w-5xl flex-1 py-6
+                                pl-[calc(1rem+env(safe-area-inset-left,0px))]
+                                pr-[calc(1rem+env(safe-area-inset-right,0px))]
+                                md:px-4">
 
                 <Outlet context={{myUsername}}/>
 
@@ -97,7 +100,10 @@ export default function MainLayout() {
                 myUsername={myUsername}
             />
 
-            <footer className="bg-surface py-10 px-5">
+            <footer className="bg-surface py-10
+                            pl-[calc(1.25rem+env(safe-area-inset-left,0px))]
+                            pr-[calc(1.25rem+env(safe-area-inset-right,0px))]
+                            md:px-5">
                 <p>@ {new Date().getFullYear()} Transcendence</p>
             </footer>
 

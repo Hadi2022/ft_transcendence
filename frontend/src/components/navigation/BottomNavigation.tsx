@@ -16,8 +16,8 @@ export default function BottomNavigation({
     const location = useLocation()
 
     const itemClass = "flex flex-1 min-w-0 min-h-14 \
-                       flex-col items-center justify-center \
-                       gap-1 px-1 py-2 text-xs \
+                       flex-col items-center justify-start \
+                       gap-1 px-1 py-2 text-xs text-center \
                        text-soft-text hover:text-text \
                        transition-colors"
 
@@ -26,7 +26,10 @@ export default function BottomNavigation({
             aria-label={t("nav.mobileNavigation")}
             className="fixed bottom-0 inset-x-0 z-40
                        md:hidden bg-surface
-                       border-t border-soft-text/30"
+                       border-t border-soft-text/30
+                       pb-[env(safe-area-inset-bottom,0px)]
+                       pl-[env(safe-area-inset-left,0px)]
+                       pr-[env(safe-area-inset-right,0px)]"
         >
             <div className="flex items-stretch">
 
@@ -37,10 +40,10 @@ export default function BottomNavigation({
                     }
                 >
                     <House
-                        className="size-6"
+                        className="size-6 shrink-0"
                         aria-hidden="true"
                     />
-                    <span>{t("nav.feed")}</span>
+                    <span className="w-full wrap-anywhere">{t("nav.feed")}</span>
                 </NavLink>
 
                 <NavLink
@@ -48,10 +51,10 @@ export default function BottomNavigation({
                     className={itemClass}
                 >
                     <MessageCircle
-                        className="size-6"
+                        className="size-6 shrink-0"
                         aria-hidden="true"
                     />
-                    <span>{t("nav.messages")}</span>
+                    <span className="w-full wrap-anywhere">{t("nav.messages")}</span>
                 </NavLink>
 
                 {isAuth && (
@@ -63,10 +66,10 @@ export default function BottomNavigation({
                         className={`${itemClass} !text-primary`}
                     >
                         <ImagePlus
-                            className="size-6"
+                            className="size-6 shrink-0"
                             aria-hidden="true"
                         />
-                        <span>{t("nav.newPost")}</span>
+                        <span className="w-full wrap-anywhere">{t("nav.publish")}</span>
                     </NavLink>
                 )}
 
@@ -78,10 +81,10 @@ export default function BottomNavigation({
                         }
                     >
                         <User
-                            className="size-6"
+                            className="size-6 shrink-0"
                             aria-hidden="true"
                         />
-                        <span>{t("nav.profile")}</span>
+                        <span className="w-full wrap-anywhere">{t("nav.profile")}</span>
                     </NavLink>
                 )}
 
@@ -91,10 +94,10 @@ export default function BottomNavigation({
                         className={itemClass}
                     >
                         <LogIn
-                            className="size-6"
+                            className="size-6 shrink-0"
                             aria-hidden="true"
                         />
-                        <span>{t("auth.loginButton")}</span>
+                        <span className="w-full wrap-anywhere">{t("auth.loginButton")}</span>
                     </NavLink>
                 )}
 

@@ -26,16 +26,21 @@ export default function Navbar({
     const location = useLocation()
 
     return (
-        <header className="flex flex-col
-                gap-4 px-4 py-3 lg:p-5
-                border-t border-soft-text/20
-                bg-surface
-                sticky top-0 z-50">
+            <header className="flex flex-col
+                    gap-4
+                    pt-[calc(0.75rem+env(safe-area-inset-top,0px))]
+                    pb-3
+                    pl-[calc(1rem+env(safe-area-inset-left,0px))]
+                    pr-[calc(1rem+env(safe-area-inset-right,0px))]
+                    md:px-4 md:py-3 lg:p-5
+                    border-t border-soft-text/20
+                    bg-surface
+                    sticky top-0 z-50">
 
             <div className="flex flex-row justify-between
                 items-center gap-4 w-full">
 
-                <h1 className="shrink-0 whitespace-nowrap">
+                <h1 className="min-w-0 truncate md:shrink-0">
                     Transcendence
                 </h1>
 

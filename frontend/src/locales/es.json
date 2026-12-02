@@ -77,7 +77,8 @@
         "closeMenu": "Cerrar menú",
         "mobileNavigation": "Navegación móvil",
         "mainNavigation": "Navegación principal",
-        "language": "Idioma"
+        "language": "Idioma",
+        "publish": "Publicar"
     },
     "profile": {
         "notFoundTitle": "Este perfil no existe",

@@ -77,7 +77,8 @@
         "closeMenu": "Close menu",
         "mobileNavigation": "Mobile navigation",
         "mainNavigation": "Main navigation",
-        "language": "Language"
+        "language": "Language",
+        "publish": "Post"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",

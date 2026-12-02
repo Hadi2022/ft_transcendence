@@ -80,7 +80,7 @@ export default function MobileMenu({
     return (
         <div
             ref={menuRef}
-            className="relative md:hidden"
+            className="relative shrink-0 md:hidden"
         >
             <button
                 ref={buttonRef}
