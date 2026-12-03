@@ -9,15 +9,17 @@ import {
     IMAGE_EXTENSIONS,
 } from '../constants/imageUpload.ts';
 
-import type {
-    ImageDirectory,
-    ValidatedImage,
+import {
+    TypeImage,
+    type ImageDirectory,
+    type ValidatedImage,
 } from '../types/image.ts';
 
 import {
     BadRequestError,
     InternalError,
 } from '../errors/HttpErrors.ts';
+import sharp from 'sharp';
 
 
 const IMAGE_FILENAME_PATTERN =
@@ -42,13 +44,24 @@ export function getStorageDirectory(
 
 export async function saveImage(
     image: ValidatedImage,
-    directory: ImageDirectory
+    directory: ImageDirectory,
+    type: TypeImage = TypeImage.POST
 ): Promise<string> {
+
+    if (
+        type !== TypeImage.POST &&
+        type !== TypeImage.thumbnail &&
+        type !== TypeImage.avatar
+    ) {
+        throw new BadRequestError({
+            message: 'Invalid image type',
+        })
+    }
 
     const storageDirectory = getStorageDirectory(directory)
 
-    const extension = IMAGE_EXTENSIONS[image.format]
-    const filename = `${randomUUID()}.${extension}`
+    //    const extension = IMAGE_EXTENSIONS[image.format]
+    const filename = `${randomUUID()}.${'webp'}`
 
     const filePath = path.join(
         storageDirectory,
@@ -59,12 +72,27 @@ export async function saveImage(
         await mkdir(storageDirectory, {
             recursive: true,
         })
-
-        await writeFile(filePath, image.buffer, {
-            flag: 'wx',
-        })
-
+        switch (type) {
+            case TypeImage.POST:
+                await sharp(image.buffer).rotate().resize(1080, 1350, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(filePath);
+                break;
+            case TypeImage.thumbnail:
+                await sharp(image.buffer).rotate().resize(300, 300, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 75 }).toFile(filePath);
+                break;
+            case TypeImage.avatar:
+                await sharp(image.buffer).rotate().resize(256, 256, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(filePath);
+                break;
+            default:
+                throw new BadRequestError({
+                    message: 'Invalid image type',
+                })
+        }
+        /*        await writeFile(filePath, image.buffer, {
+                    flag: 'wx',
+                })
+        */
     } catch {
+        unlink(filePath);
         throw new InternalError({
             message: 'Failed to save image',
         })

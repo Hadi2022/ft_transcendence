@@ -3,7 +3,7 @@ import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '
 import { deleteImage, getStorageDirectory, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
-import type { ValidatedImage } from '../types/image.ts';
+import { TypeImage, type ValidatedImage } from '../types/image.ts';
 import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 
@@ -34,7 +34,9 @@ export const createPost = async (
 
 	const validatedImage: ValidatedImage = await validateImage(imageBuffer, 'image');
 
-	const multimediaUrl = await saveImage(validatedImage, 'posts');
+	const multimediaUrl = await saveImage(validatedImage, 'posts', TypeImage.POST);
+
+	const thumbnailUrl = await saveImage(validatedImage, 'posts', TypeImage.thumbnail);
 
 	try {
 		return await postRepository.createPost({

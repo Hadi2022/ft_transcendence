@@ -13,3 +13,10 @@ export interface ValidatedImage {
     buffer: Buffer;
     format: ImageFormat;
 }
+
+export enum TypeImage {
+    POST = 'posts',
+    thumbnail = 'thumbnails',
+    avatar = 'avatars',
+
+}
