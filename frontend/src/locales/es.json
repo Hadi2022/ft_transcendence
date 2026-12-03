@@ -72,7 +72,13 @@
         "newPost": "+ Publicar",
         "loggingOut": "Cerrando sesión...",
         "logout": "Cerrar sesión",
-        "logoutError": "No se ha podido cerrar sesión. Inténtalo de nuevo."
+        "logoutError": "No se ha podido cerrar sesión. Inténtalo de nuevo.",
+        "openMenu": "Abrir menú",
+        "closeMenu": "Cerrar menú",
+        "mobileNavigation": "Navegación móvil",
+        "mainNavigation": "Navegación principal",
+        "language": "Idioma",
+        "publish": "Publicar"
     },
     "profile": {
         "notFoundTitle": "Este perfil no existe",

@@ -13,6 +13,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@transcendence/shared": "file:../shared",
     "i18next": "^26.5.11",
+    "lucide-react": "^1.86.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.1.9",

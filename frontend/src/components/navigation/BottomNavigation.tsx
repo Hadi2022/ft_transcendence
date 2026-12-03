@@ -1,0 +1,107 @@
+import { NavLink, useLocation } from "react-router"
+import { useTranslation } from "react-i18next"
+import { House, MessageCircle, ImagePlus, User, LogIn } from "lucide-react"
+
+type BottomNavigationProps = {
+    isAuth: boolean;
+    myUsername: string | null
+};
+
+export default function BottomNavigation({
+    isAuth,
+    myUsername
+}: BottomNavigationProps) {
+
+    const { t } = useTranslation()
+    const location = useLocation()
+
+    const itemClass = "flex flex-1 min-w-0 min-h-14 \
+                       flex-col items-center justify-start \
+                       gap-1 px-1 py-2 text-xs text-center \
+                       text-soft-text hover:text-text \
+                       transition-colors"
+
+    return (
+        <nav
+            aria-label={t("nav.mobileNavigation")}
+            className="sticky bottom-0 z-40 shrink-0
+                       md:hidden bg-surface
+                       border-t border-soft-text/30
+                       pb-[env(safe-area-inset-bottom,0px)]
+                       pl-[env(safe-area-inset-left,0px)]
+                       pr-[env(safe-area-inset-right,0px)]"
+        >
+            <div className="flex items-stretch">
+
+                <NavLink
+                    to="/feed"
+                    className={({ isActive }) =>
+                        `${itemClass} ${isActive ? "text-primary!" : ""}`
+                    }
+                >
+                    <House
+                        className="size-6 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <span className="w-full wrap-anywhere">{t("nav.feed")}</span>
+                </NavLink>
+
+                <NavLink
+                    to="#"
+                    className={itemClass}
+                >
+                    <MessageCircle
+                        className="size-6 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <span className="w-full wrap-anywhere">{t("nav.messages")}</span>
+                </NavLink>
+
+                {isAuth && (
+                    <NavLink
+                        to="/posts/new"
+                        state={{
+                            from: location.pathname + location.search
+                        }}
+                        className={`${itemClass} text-primary!`}
+                    >
+                        <ImagePlus
+                            className="size-6 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="w-full wrap-anywhere">{t("nav.publish")}</span>
+                    </NavLink>
+                )}
+
+                {isAuth && myUsername && (
+                    <NavLink
+                        to={`/users/${myUsername}`}
+                        className={({ isActive }) =>
+                            `${itemClass} ${isActive ? "text-primary!" : ""}`
+                        }
+                    >
+                        <User
+                            className="size-6 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="w-full wrap-anywhere">{t("nav.profile")}</span>
+                    </NavLink>
+                )}
+
+                {!isAuth && (
+                    <NavLink
+                        to="/login"
+                        className={itemClass}
+                    >
+                        <LogIn
+                            className="size-6 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="w-full wrap-anywhere">{t("auth.loginButton")}</span>
+                    </NavLink>
+                )}
+
+            </div>
+        </nav>
+    )
+}
