@@ -14,9 +14,11 @@ export interface ValidatedImage {
     format: ImageFormat;
 }
 
-export enum TypeImage {
-    POST = 'posts',
-    thumbnail = 'thumbnails',
-    avatar = 'avatars',
+export const TypeImage = {
+    POST: 'posts',
+    thumbnail : 'thumbnails',
+    avatar : 'avatars',
 
-}
+} as const;
+
+export type TypeImage = (typeof TypeImage)[keyof typeof TypeImage];
