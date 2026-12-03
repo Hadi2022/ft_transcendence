@@ -97,6 +97,16 @@
         "followers_other": "followers",
         "following": "following"
     },
+    "follows": {
+        "tabs": "Follow lists",
+        "followers": "Followers",
+        "following": "Following",
+        "loadError": "Couldn't load the list",
+        "empty": {
+            "followers": "No followers yet",
+            "following": "Not following anyone yet"
+        }
+    },
     "posts": {
         "create": {
             "title": "Create post",

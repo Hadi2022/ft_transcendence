@@ -140,3 +140,7 @@ export const getFriendStatus = async (userIdA: string, userIdB: string) => {
 
 	return friendshipInfo
 }
+
+export const deleteFriendById = async (friendshipId: string, userId: string): Promise<boolean> => {
+    return await friendRepository.deleteFriendById(friendshipId, userId);
+}

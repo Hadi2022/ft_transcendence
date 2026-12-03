@@ -97,6 +97,16 @@
         "followers_other": "seguidores",
         "following": "siguiendo"
     },
+    "follows": {
+        "tabs": "Listas de seguimiento",
+        "followers": "Seguidores",
+        "following": "Siguiendo",
+        "loadError": "No se ha podido cargar la lista",
+        "empty": {
+            "followers": "Todavía no tiene seguidores",
+            "following": "Todavía no sigue a nadie"
+        }
+    },
     "posts": {
         "create": {
             "title": "Crear publicación",
