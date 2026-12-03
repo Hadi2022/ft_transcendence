@@ -107,6 +107,20 @@
             "following": "Todavía no sigue a nadie"
         }
     },
+    "friends": {
+        "title": "Amigos",
+        "loadError": "No se ha podido cargar la lista de amigos",
+        "empty": "Todavía no tienes amigos",
+        "remove": {
+            "button": "Eliminar",
+            "title": "Eliminar amigo",
+            "confirm": "¿Seguro que quieres eliminar a {{username}} de tus amigos?",
+            "removing": "Eliminando...",
+            "network": "No se ha podido conectar con el servidor",
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
+            "error": "No se ha podido eliminar al amigo. Inténtalo de nuevo"
+        }
+    },
     "posts": {
         "create": {
             "title": "Crear publicación",

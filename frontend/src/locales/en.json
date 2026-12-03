@@ -107,6 +107,20 @@
             "following": "Not following anyone yet"
         }
     },
+    "friends": {
+        "title": "Friends",
+        "loadError": "Couldn't load your friends",
+        "empty": "You don't have any friends yet",
+        "remove": {
+            "button": "Remove",
+            "title": "Remove friend",
+            "confirm": "Are you sure you want to remove {{username}} from your friends?",
+            "removing": "Removing...",
+            "network": "Couldn't connect to the server",
+            "sessionExpired": "Your session has expired. Please log in again",
+            "error": "Couldn't remove the friend. Try again"
+        }
+    },
     "posts": {
         "create": {
             "title": "Create post",
