@@ -45,14 +45,14 @@ const removeUserConnection = (user: User, socket: Socket): number => {
 	return userSocketAmount
 }
 
-const informSocket = (socket: Socket, friendsList: string[]) => {
+const sendOnlineList = (socket: Socket, friendsList: string[]) => {
 
 	socket.emit('user:online-list', {
 		userIds: friendsList,
 	})
 }
 
-const getOnlineFriends = async (userId: string) => {
+export const getOnlineFriends = async (userId: string) => {
 
 	const relations = await findManyAcceptedById(userId)
 
@@ -128,10 +128,8 @@ export const connectionHandler = async (io: Server, socket: Socket) => {
 		if (addUserConnection(user, socket) === 1)
 			notifyFriends(io, socket, await currentFriends)
 
-		informSocket(socket, await currentFriends)	
+		sendOnlineList(socket, await currentFriends)	
 	} catch (err) {
 		console.error("[socket] Failed to fetch friends")
 	}
-
-
 }

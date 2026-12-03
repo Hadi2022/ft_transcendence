@@ -1,12 +1,12 @@
 
-import { GenericConstraintError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
+import { GenericConstraintError, RecordNotFoundError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
 import * as friendRepository from '../repositories/friendRepository.ts'
 import * as userRepository from '../repositories/userRepository.ts'
 import type { Friend, FriendRelation, ListFriendsResult, FriendshipInfo } from '../types/friend.ts'
 
-import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
+import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError, FriendNotFoundError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
-import { string } from 'zod/mini'
+import { updateOnlineList } from './socketService.ts'
 
 export const openOrAcceptFriendRequest = async (
     relation: FriendRelation
@@ -74,10 +74,22 @@ export const acceptFriendRequest = async (
     receiverId: string
 ): Promise<Friend | null> => {
 
-    return friendRepository.acceptPendingReceivedRequest(
+    const request = await friendRepository.acceptPendingReceivedRequest(
         requestId,
         receiverId
     )
+
+	if (!request)
+		return request
+
+	try {
+		await updateOnlineList(request.senderId)
+        await updateOnlineList(request.receiverId)
+	} catch (err) {
+		console.log('Error:', err)
+	}
+
+	return request
 }
 
 const resolveExistingRequest = async (
@@ -90,7 +102,7 @@ const resolveExistingRequest = async (
 
     if (existingRequest.senderId === relation.receiverId) {
 
-        const accepted = await friendRepository.acceptPendingReceivedRequest(
+        const accepted = await acceptFriendRequest(
             existingRequest.id,
             relation.senderId
         )
@@ -141,6 +153,22 @@ export const getFriendStatus = async (userIdA: string, userIdB: string) => {
 	return friendshipInfo
 }
 
-export const deleteFriendById = async (friendshipId: string, userId: string): Promise<boolean> => {
-    return await friendRepository.deleteFriendById(friendshipId, userId);
+export const deleteFriendById = async (friendshipId: string, userId: string) => {
+
+	try {
+	    const request = await friendRepository.deleteFriendById(friendshipId, userId);
+
+        try {
+	    	await updateOnlineList(request.senderId)
+    		await updateOnlineList(request.receiverId)
+        } catch (error) {
+            console.log('Error:', error)
+        }
+
+		return request
+	} catch (error) {
+		if (error instanceof RecordNotFoundError)
+			throw new FriendNotFoundError('friend not found')
+        throw error
+	}
 }
