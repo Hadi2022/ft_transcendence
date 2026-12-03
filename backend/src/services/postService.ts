@@ -48,6 +48,8 @@ export const createPost = async (
 	} catch (error) {
 		try {
 			await deleteImage(multimediaUrl, 'posts');
+			await deleteImage(thumbnailUrl, 'posts');
+			
 		} catch (error) {
 			throw new InternalPostError({
 				message: 'Failed to roll back post image',
