@@ -110,3 +110,33 @@ export async function unfollowUser(userId: string): Promise<void> {
 
     if (!res.ok) await throwApiError(res)
 }
+
+export type FollowListType = "followers" | "following"
+
+export type UserListResponse = {
+    data: UserProfile[]
+    pagination: {
+        total: number
+    }
+}
+
+export async function getFollowList(
+    userId: string,
+    type: FollowListType,
+    { limit, offset }: { limit: number, offset: number },
+    signal?: AbortSignal
+) : Promise<UserListResponse> {
+    const params = new URLSearchParams({
+        limit: String(limit),
+        offset: String(offset)
+    })
+
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/${type}?${params.toString()}`, {
+        credentials: "include",
+        signal
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    return await res.json()
+}

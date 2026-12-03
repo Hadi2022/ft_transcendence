@@ -72,7 +72,13 @@
         "newPost": "+ Post",
         "loggingOut": "Logging out...",
         "logout": "Logout",
-        "logoutError": "It was not possible to log out. Try again."
+        "logoutError": "It was not possible to log out. Try again.",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "mobileNavigation": "Mobile navigation",
+        "mainNavigation": "Main navigation",
+        "language": "Language",
+        "publish": "Post"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",
@@ -90,6 +96,16 @@
         "followers_one": "follower",
         "followers_other": "followers",
         "following": "following"
+    },
+    "follows": {
+        "tabs": "Follow lists",
+        "followers": "Followers",
+        "following": "Following",
+        "loadError": "Couldn't load the list",
+        "empty": {
+            "followers": "No followers yet",
+            "following": "Not following anyone yet"
+        }
     },
     "posts": {
         "create": {
