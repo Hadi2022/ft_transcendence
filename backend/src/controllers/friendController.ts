@@ -171,6 +171,7 @@ export const deleteFriend = async (req: AuthenticatedRequest, res: Response) => 
             throw new NotFoundError({
                 message: 'Friendship not found'
             })
+        throw err
     }
 
     res.status(204).send()
