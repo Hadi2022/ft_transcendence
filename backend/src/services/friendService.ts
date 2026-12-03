@@ -158,8 +158,12 @@ export const deleteFriendById = async (friendshipId: string, userId: string) => 
 	try {
 	    const request = await friendRepository.deleteFriendById(friendshipId, userId);
 
-		updateOnlineList(request.senderId)
-		updateOnlineList(request.receiverId)
+        try {
+	    	updateOnlineList(request.senderId)
+    		updateOnlineList(request.receiverId)
+        } catch (error) {
+            console.log("Error:", error)
+        }
 
 		return request
 	} catch (error) {
