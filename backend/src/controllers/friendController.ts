@@ -1,11 +1,11 @@
 
 import type { Response } from 'express'
-import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest, getFriends as getFriendsFromService, deleteFriendById as deleteFriendByIdFromService} from '../services/friendService.ts'
+import { listPendingByRecipient, openOrAcceptFriendRequest, declineFriendRequest, acceptFriendRequest, getFriends as getFriendsFromService, deleteFriendById} from '../services/friendService.ts'
 import type { AuthenticatedRequest } from '../types/express/Request.js'
 import { openFriendRequestSchema, acceptFriendRequestSchema } from '@transcendence/shared/schemas/friend'
 import { formatZodErrors } from '../utils/zod.ts'
 import { BadRequestError, ConflictError, InternalError, NotFoundError } from '../errors/HttpErrors.ts'
-import { AlreadyFriendsError, FriendError, FriendRequestExistsError, FriendSelfError } from '../errors/friendErrors.ts'
+import { AlreadyFriendsError, FriendError, FriendNotFoundError, FriendRequestExistsError, FriendSelfError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
 import { idParamSchema, queryParamsPaginationSchema, } from '@transcendence/shared/schemas/common'
 import { ErrorCodes } from '@transcendence/shared/errors/error-codes'
@@ -153,7 +153,7 @@ export const getFriends = async (req: AuthenticatedRequest, res: Response) => {
 
 }
 
-export const deleteFriendById = async (req: AuthenticatedRequest, res: Response) => {
+export const deleteFriend = async (req: AuthenticatedRequest, res: Response) => {
     const parsedId = idParamSchema.safeParse(req.params)
 
     if (!parsedId.success)
@@ -163,12 +163,15 @@ export const deleteFriendById = async (req: AuthenticatedRequest, res: Response)
             details: formatZodErrors(parsedId.error),
         })
 
-    const deleted = await deleteFriendByIdFromService(parsedId.data.id, req.user.id)
 
-    if (!deleted)
-        throw new NotFoundError({
-            message: 'Friendship not found'
-        })
+    try {
+        await deleteFriendById(parsedId.data.id, req.user.id)    
+    } catch (err) {
+        if (err instanceof FriendNotFoundError)
+            throw new NotFoundError({
+                message: 'Friendship not found'
+            })
+    }
 
     res.status(204).send()
 }

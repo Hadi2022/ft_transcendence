@@ -1,9 +1,10 @@
 import { prisma } from '../db/prisma/prisma.ts';
 import type { Friend, FriendRelation, FriendshipStatus, ListFriendsResult } from '../types/friend.ts';
-import { UniqueConstraintError, GenericConstraintError } from '../errors/RepositoryErrors.ts';
+import { UniqueConstraintError, GenericConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import { Prisma } from '@prisma/client';
 import type { ListParams, Order } from '../types/query.ts';
 import { userProfileOmit } from './userRepository.ts';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 
 export const create = async (data: FriendRelation) => {
     let friend;
@@ -192,17 +193,25 @@ export const acceptPendingReceivedRequest = async (
     });
 };
 
-export const deleteFriendById = async (friendshipId: string, userId: string): Promise<boolean> => {
-    const result = await prisma.friend.deleteMany({
-        where: {
-            id: friendshipId,
-            status: 'accepted',
-            OR: [
-                { senderId: userId },
-                { receiverId: userId }
-            ]
-        }
-    });
+export const deleteFriendById = async (friendshipId: string, userId: string) => {
 
-    return result.count > 0;
+    try {
+        const result = await prisma.friend.delete({
+            where: {
+                id: friendshipId,
+                status: 'accepted',
+                OR: [
+                    { senderId: userId },
+                    { receiverId: userId }
+                ]
+            }
+        });
+        
+        return result;
+
+    } catch (error) {
+        if (error instanceof PrismaClientKnownRequestError && error.code == 'P2025')
+            throw new RecordNotFoundError()
+        throw error
+    }
 }

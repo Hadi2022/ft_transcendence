@@ -26,3 +26,10 @@ export class AlreadyFriendsError extends FriendError{
 		this.name = new.target.name
 	}
 }
+
+export class FriendNotFoundError extends FriendError{
+	constructor(message: string) {
+		super (message)
+		this.name = new.target.name
+	}
+}
