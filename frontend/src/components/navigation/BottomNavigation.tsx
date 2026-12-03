@@ -36,7 +36,7 @@ export default function BottomNavigation({
                 <NavLink
                     to="/feed"
                     className={({ isActive }) =>
-                        `${itemClass} ${isActive ? "!text-primary" : ""}`
+                        `${itemClass} ${isActive ? "text-primary!" : ""}`
                     }
                 >
                     <House
@@ -63,7 +63,7 @@ export default function BottomNavigation({
                         state={{
                             from: location.pathname + location.search
                         }}
-                        className={`${itemClass} !text-primary`}
+                        className={`${itemClass} text-primary!`}
                     >
                         <ImagePlus
                             className="size-6 shrink-0"
@@ -77,7 +77,7 @@ export default function BottomNavigation({
                     <NavLink
                         to={`/users/${myUsername}`}
                         className={({ isActive }) =>
-                            `${itemClass} ${isActive ? "!text-primary" : ""}`
+                            `${itemClass} ${isActive ? "text-primary!" : ""}`
                         }
                     >
                         <User
