@@ -2069,8 +2069,9 @@ paths:
                     data:
                       - id: 550e8400-e29b-41d4-a716-446655440000
                         userId: 550e8400-e29b-41d4-a716-446655440001
-                        multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.jpg
+                        multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                         caption: Atardecer en la costa
+                        thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
                         createdAt: '2026-11-22T10:00:00.000Z'
                         updatedAt: '2026-11-22T10:00:00.000Z'
                         user:
@@ -2182,20 +2183,21 @@ paths:
                     $ref: '#/components/schemas/Post'
               example:
                 data:
-                  id: "550e8400-e29b-41d4-a716-446655440000"
-                  userId: "550e8400-e29b-41d4-a716-446655440001"
-                  multimediaUrl: "/uploads/posts/550e8400-e29b-41d4-a716-446655440002.jpg"
-                  caption: "My first post"
-                  createdAt: "2026-11-17T22:00:00.000Z"
-                  updatedAt: "2026-11-17T22:00:00.000Z"
-                  user:
-                    id: "550e8400-e29b-41d4-a716-446655440001"
-                    username: "example_user"
-                    name: "Example User"
-                    biography: null
-                    avatarUrl: null
-                    isVerified: true
-                    createdAt: "2026-11-09T18:00:00.000Z"
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    userId: 550e8400-e29b-41d4-a716-446655440001
+                    multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
+                    caption: Atardecer en la costa
+                    thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                    createdAt: '2026-11-22T10:00:00.000Z'
+                    updatedAt: '2026-11-22T10:00:00.000Z'
+                    user:
+                        id: 550e8400-e29b-41d4-a716-446655440001
+                        username: random_user
+                        name: Random User
+                        biography: null
+                        avatarUrl: null
+                        isVerified: true
+                        createdAt: '2026-11-09T10:00:00.000Z'
         '400':
           description: >-
             The request is not valid multipart/form-data, the image file is
@@ -2338,21 +2340,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/PostResponse'
               example:
-                data:
-                  id: "550e8400-e29b-41d4-a716-446655440000"
-                  userId: "550e8400-e29b-41d4-a716-446655440001"
-                  multimediaUrl: "/uploads/posts/550e8400-e29b-41d4-a716-446655440002.jpg"
-                  caption: "My first post"
-                  createdAt: "2026-11-17T22:00:00.000Z"
-                  updatedAt: "2026-11-17T22:00:00.000Z"
+                - id: 550e8400-e29b-41d4-a716-446655440000
+                  userId: 550e8400-e29b-41d4-a716-446655440001
+                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
+                  caption: Atardecer en la costa
+                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  createdAt: '2026-11-22T10:00:00.000Z'
+                  updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
-                    id: "550e8400-e29b-41d4-a716-446655440001"
-                    username: "example_user"
-                    name: "Example User"
+                    id: 550e8400-e29b-41d4-a716-446655440001
+                    username: random_user
+                    name: Random User
                     biography: null
                     avatarUrl: null
                     isVerified: true
-                    createdAt: "2026-11-09T18:00:00.000Z"
+                    createdAt: '2026-11-09T10:00:00.000Z'
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
@@ -2432,20 +2434,21 @@ paths:
                 $ref: '#/components/schemas/PostResponse'
               example:
                 data:
-                  id: 550e8400-e29b-41d4-a716-446655440000
-                  userId: 550e8400-e29b-41d4-a716-446655440001
-                  multimediaUrl: /uploads/posts/550e8400-e29b-41d4-a716-446655440002.jpg
-                  caption: Nueva descripción de la publicación
-                  createdAt: '2026-11-17T10:00:00.000Z'
-                  updatedAt: '2026-11-22T11:45:00.000Z'
-                  user:
-                    id: 550e8400-e29b-41d4-a716-446655440001
-                    username: random_user
-                    name: Random User
-                    biography: null
-                    avatarUrl: null
-                    isVerified: true
-                    createdAt: '2026-11-09T10:00:00.000Z'
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    userId: 550e8400-e29b-41d4-a716-446655440001
+                    multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
+                    caption: Atardecer en la costa
+                    thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                    createdAt: '2026-11-22T10:00:00.000Z'
+                    updatedAt: '2026-11-22T10:00:00.000Z'
+                    user:
+                      id: 550e8400-e29b-41d4-a716-446655440001
+                      username: random_user
+                      name: Random User
+                      biography: null
+                      avatarUrl: null
+                      isVerified: true
+                      createdAt: '2026-11-09T10:00:00.000Z'
         '400':
           description: Invalid route parameter or request body validation failed.
           content:
@@ -2979,6 +2982,7 @@ components:
         - userId
         - multimediaUrl
         - caption
+        - thumbnailUrl
         - createdAt
         - updatedAt
         - user
@@ -2989,11 +2993,18 @@ components:
         userId:
           type: string
           format: uuid
+        thumbnailUrl:
+          type: 
+            - string
+            - 'null'
+          maxLength: 500
+          examples:
+            - "/uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp"
         multimediaUrl:
           type: string
           maxLength: 500
           examples:
-            - "/uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.jpg"
+            - "/uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp"
         caption:
           type:
             - string

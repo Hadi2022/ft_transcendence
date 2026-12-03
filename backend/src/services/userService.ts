@@ -6,7 +6,7 @@ import { UniqueConstraintError, RecordNotFoundError } from '../errors/Repository
 import type { Order } from '../types/query.ts';
 import { ConflictError, BadRequestError, UnauthorizedError } from '../errors/HttpErrors.ts';
 import { ErrorDetails } from '@transcendence/shared/errors/error-details';
-import type { ValidatedImage } from '../types/image.ts';
+import { TypeImage, type ValidatedImage } from '../types/image.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 
 type CreateUserInput = {
@@ -169,7 +169,7 @@ const saveAvatar = async (image: ValidatedImage, user: User) => {
 
 	const directory = 'avatars'
 
-	const path = await saveImage(image, directory)
+	const path = await saveImage(image, directory, TypeImage.avatar)
 
 	const oldImagePath = user.avatarUrl
 
