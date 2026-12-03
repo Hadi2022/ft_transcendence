@@ -6,7 +6,7 @@ import type { Friend, FriendRelation, ListFriendsResult, FriendshipInfo } from '
 
 import { AlreadyFriendsError, FriendSelfError, FriendRequestExistsError } from '../errors/friendErrors.ts'
 import { UserNotFoundError } from '../errors/userErrors.ts'
-import { string } from 'zod/mini'
+import { updateOnlineList } from './socketService.ts'
 
 export const openOrAcceptFriendRequest = async (
     relation: FriendRelation
@@ -74,10 +74,19 @@ export const acceptFriendRequest = async (
     receiverId: string
 ): Promise<Friend | null> => {
 
-    return friendRepository.acceptPendingReceivedRequest(
+    const request = await friendRepository.acceptPendingReceivedRequest(
         requestId,
         receiverId
     )
+
+	try {
+		await updateOnlineList(requestId)
+		await updateOnlineList(receiverId)	
+	} catch (err) {
+		console.log('Error: ', err)
+	}
+
+	return request
 }
 
 const resolveExistingRequest = async (
@@ -90,7 +99,7 @@ const resolveExistingRequest = async (
 
     if (existingRequest.senderId === relation.receiverId) {
 
-        const accepted = await friendRepository.acceptPendingReceivedRequest(
+        const accepted = await acceptFriendRequest(
             existingRequest.id,
             relation.senderId
         )

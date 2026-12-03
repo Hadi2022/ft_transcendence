@@ -1,4 +1,5 @@
 
+import { getOnlineFriends } from '../socket/connectionHandler.ts'
 import { getIo } from '../socket/socket.ts'
 
 export const userRoom = (userId: string) => `user:${userId}`
@@ -12,3 +13,8 @@ export const disconnectUser = (userId: string) =>
 
 export const emitToUser = (userId: string, event: string, payload: unknown) =>
 	getIo().to(userRoom(userId)).emit(event, payload)
+
+export const updateOnlineList = async (userId: string) => 
+	emitToUser(userId, 'user:online-list', {
+		userIds: await getOnlineFriends(userId)
+	})
