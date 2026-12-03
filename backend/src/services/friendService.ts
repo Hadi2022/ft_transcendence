@@ -159,8 +159,8 @@ export const deleteFriendById = async (friendshipId: string, userId: string) => 
 	    const request = await friendRepository.deleteFriendById(friendshipId, userId);
 
         try {
-	    	updateOnlineList(request.senderId)
-    		updateOnlineList(request.receiverId)
+	    	await updateOnlineList(request.senderId)
+    		await updateOnlineList(request.receiverId)
         } catch (error) {
             console.log('Error:', error)
         }
@@ -169,5 +169,6 @@ export const deleteFriendById = async (friendshipId: string, userId: string) => 
 	} catch (error) {
 		if (error instanceof RecordNotFoundError)
 			throw new FriendNotFoundError('friend not found')
+        throw error
 	}
 }
