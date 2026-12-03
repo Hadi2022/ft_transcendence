@@ -12,6 +12,7 @@ import SettingsLayout from "../layouts/SettingsLayout";
 import CreatePostPage from "../pages/posts/CreatePostPage";
 import PostPage from "../pages/posts/PostPage";
 import FeedPage from "../pages/feed/FeedPage";
+import FollowListPage from "../pages/follows/FollowListPage";
 
 export const router = createBrowserRouter([
     {
@@ -36,6 +37,8 @@ export const router = createBrowserRouter([
 					{ path: "feed", element: <FeedPage /> },
                     { path: "posts/new", element: <CreatePostPage /> },
                     { path: "posts/:id", element: <PostPage /> },
+                    { path: "users/:username/followers", element: <FollowListPage type="followers" />},
+                    { path: "users/:username/following", element: <FollowListPage type="following" />},
                     { path: "settings", element: <SettingsLayout />,
                         children: [
                             { index: true, element: <Navigate replace to="profile" /> },
