@@ -27,7 +27,8 @@ export const updateOnlineList = (userId: string) => {
 		})
 	pending.set(userId, next)
 	next.finally(() => {
-		if (pending.get(userId) === next) pending.delete(userId)
-	})
+		if (pending.get(userId) === next)
+			pending.delete(userId)
+	}).catch(() => {})
 	return next
 }
