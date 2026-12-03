@@ -13,6 +13,7 @@ export async function createPost(
             data: {
                 userId: _data.userId,
                 multimediaUrl: _data.multimediaUrl,
+                thumbnailUrl: _data.thumbnailUrl,
                 caption: _data.caption ?? null,
             },
             include: {
@@ -44,6 +45,7 @@ export async function deletePost(
                 id: true,
                 userId: true,
                 multimediaUrl: true,
+                thumbnailUrl: true,
             }
         });
         return deletedPost;
@@ -69,6 +71,7 @@ export async function getPostById(
             id: true,
             userId: true,
             multimediaUrl: true,
+            thumbnailUrl: true,
         }
     });
 }

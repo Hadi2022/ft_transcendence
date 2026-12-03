@@ -42,6 +42,7 @@ export const createPost = async (
 		return await postRepository.createPost({
 			userId,
 			multimediaUrl,
+			thumbnailUrl,
 			caption
 		})
 	} catch (error) {
@@ -77,6 +78,9 @@ export const deletePost = async (postId: string, userId: string) => {
 
 	try {
 		await deleteImage(deletedPost.multimediaUrl, 'posts')
+		if (deletedPost.thumbnailUrl)
+			await deleteImage(deletedPost.thumbnailUrl, 'posts')
+
 	}
 	catch (err) {
 		console.log('Deletion failed for image: ', {
