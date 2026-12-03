@@ -3,6 +3,8 @@ import type { UserProfile } from "../services/auth"
 import { useSearchParams } from "react-router"
 import { getFollowList, type FollowListType } from "../services/users"
 
+const MAX_OFFSET = 2147483647
+
 type FollowListOptions = {
     userId: string
     type: FollowListType
@@ -22,9 +24,11 @@ export function useFollowList({ userId, type, pageSize} : FollowListOptions) {
 
     const requestedPage = Number(searchParams.get("page") ?? "1")
 
+    const maxPage = Math.floor(MAX_OFFSET / pageSize) + 1
+
     const page = Number.isSafeInteger(requestedPage)
         && requestedPage > 0
-        && requestedPage <= Math.floor(Number.MAX_SAFE_INTEGER / pageSize)
+        && requestedPage <= maxPage
         ? requestedPage - 1
         : 0
 
