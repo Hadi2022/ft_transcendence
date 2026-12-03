@@ -83,10 +83,10 @@ export const acceptFriendRequest = async (
 		return request
 
 	try {
-		await updateOnlineList(request.receiverId)
-		await updateOnlineList(request.senderId)	
+		await updateOnlineList(request.senderId)
+        await updateOnlineList(request.receiverId)
 	} catch (err) {
-		console.log('Error: ', err)
+		console.log('Error:', err)
 	}
 
 	return request
@@ -162,7 +162,7 @@ export const deleteFriendById = async (friendshipId: string, userId: string) => 
 	    	updateOnlineList(request.senderId)
     		updateOnlineList(request.receiverId)
         } catch (error) {
-            console.log("Error:", error)
+            console.log('Error:', error)
         }
 
 		return request
