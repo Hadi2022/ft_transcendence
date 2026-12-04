@@ -119,6 +119,15 @@
             "network": "No se ha podido conectar con el servidor",
             "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
             "error": "No se ha podido eliminar al amigo. Inténtalo de nuevo"
+        },
+        "controls": {
+            "send": "Añadir amigo",
+            "pending": "Solicitud de amistad pendiente",
+            "accept": "Aceptar",
+            "decline": "Rechazar",
+            "accepted": "Amigos",
+            "processing": "Procesando...",
+            "error": "No se pudo actualizar la amistad. Inténtalo de nuevo."
         }
     },
     "posts": {
