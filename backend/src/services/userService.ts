@@ -169,7 +169,7 @@ const saveAvatar = async (image: ValidatedImage, user: User) => {
 
 	const directory = 'avatars'
 
-	const path = await saveImage(image, directory, {width: 300, height: 300, quality: 75})
+	const path = await saveImage(image, directory, {width: 256, height: 256, quality: 80})
 
 	const oldImagePath = user.avatarUrl
 

@@ -39,7 +39,7 @@ export const createPost = async (
 
 	try {
 		multimediaUrl = await saveImage(validatedImage, 'posts', { width: 1080, height: 1350, quality: 80 });
-		thumbnailUrl = await saveImage(validatedImage, 'posts', { width: 256, height: 256, quality: 75 });
+		thumbnailUrl = await saveImage(validatedImage, 'posts', { width: 300, height: 300, quality: 75 });
 		return await postRepository.createPost({
 			userId,
 			multimediaUrl,
