@@ -2340,21 +2340,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/PostResponse'
               example:
-                id: 550e8400-e29b-41d4-a716-446655440000
-                userId: 550e8400-e29b-41d4-a716-446655440001
-                multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
-                caption: Atardecer en la costa
-                thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
-                createdAt: '2026-11-22T10:00:00.000Z'
-                updatedAt: '2026-11-22T10:00:00.000Z'
-                user:
-                  id: 550e8400-e29b-41d4-a716-446655440001
-                  username: random_user
-                  name: Random User
-                  biography: null
-                  avatarUrl: null
-                  isVerified: true
-                  createdAt: '2026-11-09T10:00:00.000Z'
+                data:
+                  id: 550e8400-e29b-41d4-a716-446655440000
+                  userId: 550e8400-e29b-41d4-a716-446655440001
+                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
+                  caption: Atardecer en la costa
+                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  createdAt: '2026-11-22T10:00:00.000Z'
+                  updatedAt: '2026-11-22T10:00:00.000Z'
+                  user:
+                    id: 550e8400-e29b-41d4-a716-446655440001
+                    username: random_user
+                    name: Random User
+                    biography: null
+                    avatarUrl: null
+                    isVerified: true
+                    createdAt: '2026-11-09T10:00:00.000Z'
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
