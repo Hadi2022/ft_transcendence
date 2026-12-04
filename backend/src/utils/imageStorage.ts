@@ -1,12 +1,11 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { mkdir, unlink } from 'node:fs/promises';
 
 import {
     UPLOAD_ROOT,
     UPLOAD_PUBLIC_PATH,
     UPLOAD_DIRECTORIES,
-    IMAGE_EXTENSIONS,
 } from '../constants/imageUpload.ts';
 
 import {
@@ -45,54 +44,33 @@ export function getStorageDirectory(
 export async function saveImage(
     image: ValidatedImage,
     directory: ImageDirectory,
-    type: TypeImage = TypeImage.POST
+    constraints: { width: number, height: number, quality: number },
 ): Promise<string> {
-
-    if (
-        type !== TypeImage.POST &&
-        type !== TypeImage.thumbnail &&
-        type !== TypeImage.avatar
-    ) {
-        throw new BadRequestError({
-            message: 'Invalid image type',
-        })
-    }
-
+    
     const storageDirectory = getStorageDirectory(directory)
-
-    //    const extension = IMAGE_EXTENSIONS[image.format]
     const filename = `${randomUUID()}.${'webp'}`
-
     const filePath = path.join(
         storageDirectory,
         filename
     )
-
     try {
         await mkdir(storageDirectory, {
             recursive: true,
         })
-        switch (type) {
-            case TypeImage.POST:
-                await sharp(image.buffer).rotate().resize(1080, 1350, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(filePath);
-                break;
-            case TypeImage.thumbnail:
-                await sharp(image.buffer).rotate().resize(300, 300, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 75 }).toFile(filePath);
-                break;
-            case TypeImage.avatar:
-                await sharp(image.buffer).rotate().resize(256, 256, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(filePath);
-                break;
-            default:
-                throw new BadRequestError({
-                    message: 'Invalid image type',
-                })
+        await sharp(image.buffer).rotate().resize(
+            constraints.width, 
+            constraints.height, 
+            { fit: 'inside', withoutEnlargement: true })
+            .webp({ quality: constraints.quality })
+            .toFile(filePath);    
+        } catch {
+        try {
+            await unlink(filePath);
+        } catch {
+            console.error('Errors during cleanup of failed image save:', {
+                filePath,
+            });
         }
-        /*        await writeFile(filePath, image.buffer, {
-                    flag: 'wx',
-                })
-        */
-    } catch {
-        unlink(filePath);
         throw new InternalError({
             message: 'Failed to save image',
         })

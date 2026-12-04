@@ -34,11 +34,12 @@ export const createPost = async (
 
 	const validatedImage: ValidatedImage = await validateImage(imageBuffer, 'image');
 
-	const multimediaUrl = await saveImage(validatedImage, 'posts', TypeImage.POST);
-
-	const thumbnailUrl = await saveImage(validatedImage, 'posts', TypeImage.thumbnail);
+	let multimediaUrl: string ='';
+	let thumbnailUrl: string = '';
 
 	try {
+		multimediaUrl = await saveImage(validatedImage, 'posts', {width: 1080, height: 1080, quality: 80});
+		thumbnailUrl = await saveImage(validatedImage, 'posts', {width: 300, height: 300, quality: 75});
 		return await postRepository.createPost({
 			userId,
 			multimediaUrl,
@@ -47,14 +48,24 @@ export const createPost = async (
 		})
 	} catch (error) {
 		try {
-			await deleteImage(multimediaUrl, 'posts');
-			await deleteImage(thumbnailUrl, 'posts');
+			if (multimediaUrl)
+				await deleteImage(multimediaUrl, 'posts');
+		}catch (error) {
+			throw new InternalPostError({
+				message: 'Failed to roll back post image',
+				details: 'The image must be deleted manually.',
+				filePath: multimediaUrl
+			});
+		}
+		try {		
+			if (thumbnailUrl)
+				await deleteImage(thumbnailUrl, 'posts');
 			
 		} catch (error) {
 			throw new InternalPostError({
 				message: 'Failed to roll back post image',
 				details: 'The image must be deleted manually.',
-				filePath: multimediaUrl
+				filePath: thumbnailUrl
 			});
 		}
 
@@ -80,13 +91,20 @@ export const deletePost = async (postId: string, userId: string) => {
 
 	try {
 		await deleteImage(deletedPost.multimediaUrl, 'posts')
+	}catch (error) {
+		console.error('Deletion failed for image: ', {
+			multimediaUrl: deletedPost.multimediaUrl, 
+			postId,
+		})
+	}
+	try {
 		if (deletedPost.thumbnailUrl)
 			await deleteImage(deletedPost.thumbnailUrl, 'posts')
 
 	}
-	catch (err) {
-		console.log('Deletion failed for image: ', {
-			multimediaUrl: deletedPost.multimediaUrl, 
+	catch (error) {
+		console.error('Deletion failed for image: ', {
+			thumbnailUrl: deletedPost.thumbnailUrl, 
 			postId,
 		})
 	}
