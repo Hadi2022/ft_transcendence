@@ -3,12 +3,12 @@ import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '
 import { deleteImage, getStorageDirectory, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
-import type { ValidatedImage } from '../types/image.ts';
+import { TypeImage, type ValidatedImage } from '../types/image.ts';
 import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 
 interface queryParamsPosts {
-	limit: number ,
+	limit: number,
 	offset: number,
 	userId?: string | undefined
 }
@@ -22,7 +22,7 @@ export const getPublicPostById = async (postId: string) => {
 }
 
 export const getPosts = async (
-	params: queryParamsPosts) : Promise<ListPostsResult> =>{
+	params: queryParamsPosts): Promise<ListPostsResult> => {
 
 	return await postRepository.listPosts(params)
 }
@@ -34,27 +34,42 @@ export const createPost = async (
 
 	const validatedImage: ValidatedImage = await validateImage(imageBuffer, 'image');
 
-	const multimediaUrl = await saveImage(validatedImage, 'posts');
+	let multimediaUrl: string = '';
+	let thumbnailUrl: string = '';
 
 	try {
+		multimediaUrl = await saveImage(validatedImage, 'posts', { width: 1080, height: 1350, quality: 80 });
+		thumbnailUrl = await saveImage(validatedImage, 'posts', { width: 300, height: 300, quality: 75 });
 		return await postRepository.createPost({
 			userId,
 			multimediaUrl,
+			thumbnailUrl,
 			caption
 		})
 	} catch (error) {
 		try {
-			await deleteImage(multimediaUrl, 'posts');
+			if (multimediaUrl)
+				await deleteImage(multimediaUrl, 'posts');
 		} catch (error) {
 			throw new InternalPostError({
 				message: 'Failed to roll back post image',
 				details: 'The image must be deleted manually.',
 				filePath: multimediaUrl
 			});
+		} finally {
+			try {
+				if (thumbnailUrl)
+					await deleteImage(thumbnailUrl, 'posts');
+			} catch (error) {
+				throw new InternalPostError({
+					message: 'Failed to roll back post image',
+					details: 'The image must be deleted manually.',
+					filePath: thumbnailUrl
+				});
+			}
 		}
-
-        if (error instanceof RecordNotFoundError)
-            throw new UserNotFoundError(error.message);
+		if (error instanceof RecordNotFoundError)
+			throw new UserNotFoundError(error.message);
 
 		throw error;
 	}
@@ -75,10 +90,20 @@ export const deletePost = async (postId: string, userId: string) => {
 
 	try {
 		await deleteImage(deletedPost.multimediaUrl, 'posts')
+	} catch (error) {
+		console.error('Deletion failed for image: ', {
+			multimediaUrl: deletedPost.multimediaUrl,
+			postId,
+		})
 	}
-	catch (err) {
-		console.log('Deletion failed for image: ', {
-			multimediaUrl: deletedPost.multimediaUrl, 
+	try {
+		if (deletedPost.thumbnailUrl)
+			await deleteImage(deletedPost.thumbnailUrl, 'posts')
+
+	}
+	catch (error) {
+		console.error('Deletion failed for image: ', {
+			thumbnailUrl: deletedPost.thumbnailUrl,
 			postId,
 		})
 	}
@@ -98,9 +123,9 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 	try {
 		return await postRepository.updatePost(postId, data.caption);
 	} catch (error) {
-        if (error instanceof RecordNotFoundError) {
-            throw new PostNotFoundError('Post not found');
-        }
+		if (error instanceof RecordNotFoundError) {
+			throw new PostNotFoundError('Post not found');
+		}
 		throw error;
 
 	}

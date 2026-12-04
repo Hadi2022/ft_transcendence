@@ -13,3 +13,12 @@ export interface ValidatedImage {
     buffer: Buffer;
     format: ImageFormat;
 }
+
+export const TypeImage = {
+    POST: 'posts',
+    thumbnail : 'thumbnails',
+    avatar : 'avatars',
+
+} as const;
+
+export type TypeImage = (typeof TypeImage)[keyof typeof TypeImage];

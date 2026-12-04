@@ -1,23 +1,24 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { mkdir, unlink } from 'node:fs/promises';
 
 import {
     UPLOAD_ROOT,
     UPLOAD_PUBLIC_PATH,
     UPLOAD_DIRECTORIES,
-    IMAGE_EXTENSIONS,
 } from '../constants/imageUpload.ts';
 
-import type {
-    ImageDirectory,
-    ValidatedImage,
+import {
+    TypeImage,
+    type ImageDirectory,
+    type ValidatedImage,
 } from '../types/image.ts';
 
 import {
     BadRequestError,
     InternalError,
 } from '../errors/HttpErrors.ts';
+import sharp from 'sharp';
 
 
 const IMAGE_FILENAME_PATTERN =
@@ -42,29 +43,34 @@ export function getStorageDirectory(
 
 export async function saveImage(
     image: ValidatedImage,
-    directory: ImageDirectory
+    directory: ImageDirectory,
+    constraints: { width: number, height: number, quality: number },
 ): Promise<string> {
-
+    
     const storageDirectory = getStorageDirectory(directory)
-
-    const extension = IMAGE_EXTENSIONS[image.format]
-    const filename = `${randomUUID()}.${extension}`
-
+    const filename = `${randomUUID()}.${'webp'}`
     const filePath = path.join(
         storageDirectory,
         filename
     )
-
     try {
         await mkdir(storageDirectory, {
             recursive: true,
         })
-
-        await writeFile(filePath, image.buffer, {
-            flag: 'wx',
-        })
-
-    } catch {
+        await sharp(image.buffer).rotate().resize(
+            constraints.width, 
+            constraints.height, 
+            { fit: 'inside', withoutEnlargement: true })
+            .webp({ quality: constraints.quality })
+            .toFile(filePath);    
+        } catch {
+        try {
+            await unlink(filePath);
+        } catch {
+            console.error('Errors during cleanup of failed image save:', {
+                filePath,
+            });
+        }
         throw new InternalError({
             message: 'Failed to save image',
         })
