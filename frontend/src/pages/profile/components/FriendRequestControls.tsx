@@ -1,22 +1,13 @@
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProfileRelation } from "./ProfileHeader"
-
-export type FriendshipStatus =
-    | "none"
-    | "pending_sent"
-    | "pending_received"
-    | "accepted"
-
-export type FriendInfo = {
-    status: FriendshipStatus
-    friendshipId: string | null
-}
+import type { FriendInfo } from "../../../services/friends"
 
 type FriendRequestControlsProps = {
     relation: ProfileRelation
     userId: string
     friendInfo: FriendInfo
+    disabled?: boolean
     onSend: (userId: string) => Promise<void>
     onAccept: (friendshipId: string) => Promise<void>
     onDecline: (friendshipId: string) => Promise<void>
@@ -39,6 +30,7 @@ export default function FriendRequestControls({
     relation,
     userId,
     friendInfo,
+    disabled = false,
     onSend,
     onAccept,
     onDecline,
