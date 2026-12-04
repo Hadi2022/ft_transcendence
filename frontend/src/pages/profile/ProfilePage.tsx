@@ -9,6 +9,8 @@ import ProfileHeader, { type ProfileRelation } from "./components/ProfileHeader"
 import ProfilePosts from "./components/ProfilePosts"
 import type { MainLayoutContext } from "../../layouts/MainLayout"
 import { useFollow } from "../../hooks/useFollow"
+import { useFriendship } from "../../hooks/useFriendship"
+import FriendRequestControls from "./components/FriendRequestControls"
 
 type ProfileResult =
     | { username: string, status: "ready", profile: UserProfile }
@@ -30,6 +32,14 @@ export default function ProfilePage() {
             ? result.profile.id
             : null
 
+    const friendshipUserId =
+        profileId &&
+        myUsername !== null &&
+        result?.status === "ready" &&
+        myUsername !== result.profile.username
+            ? profileId
+            : null
+
     const {
         state: followState,
         pending: followPending,
@@ -38,6 +48,16 @@ export default function ProfilePage() {
         toggleFollow,
         retry: retryFollow
     } = useFollow(profileId, myUsername)
+
+    const {
+        state: friendshipState,
+        pending: friendshipPending,
+        retry: retryFriendship,
+        send: sendRequest,
+        accept: acceptRequest,
+        decline: declineRequest,
+        remove: removeFriendship
+    } = useFriendship(friendshipUserId, myUsername)
 
     function loadProfile(profileUsername: string) {
         lastRequest.current += 1
@@ -110,6 +130,47 @@ export default function ProfilePage() {
                     followError={followError}
                     onToggleFollow={toggleFollow}
                     onRetryFollow={retryFollow}
+                    friendControls={
+                        relation === "other" && (
+                            <>
+                                {friendshipState.status === "loading" && (
+                                    <span role="status" className="text-sm text-soft-text">
+                                        {t("friends.controls.loading")}
+                                    </span>
+                                )}
+
+                                {friendshipState.status === "error" && (
+                                    <div className="flex flex-col gap-2">
+                                        <p role="alert" className="text-sm text-danger">
+                                            {t("friends.controls.loadError")}
+                                        </p>
+
+                                        <button
+                                            type="button"
+                                            onClick={retryFriendship}
+                                            className="rounded-md bg-soft-text/20 px-4 py-2
+                                                    text-sm hover:bg-soft-text/30 cursor-pointer">
+                                            {t("retry")}
+                                        </button>
+                                    </div>
+                                )}
+
+                                {friendshipState.status === "ready" && (
+                                    <FriendRequestControls
+                                        key={result.profile.id}
+                                        relation={relation}
+                                        userId={result.profile.id}
+                                        friendInfo={friendshipState.info}
+                                        disabled={friendshipPending}
+                                        onSend={sendRequest}
+                                        onAccept={acceptRequest}
+                                        onDecline={declineRequest}
+                                        onRemove={removeFriendship}
+                                    />
+                                )}
+                            </>
+                        )
+                    }
                 />
                 {relation !== "guest" && (
                     <ProfilePosts key={result.profile.id} userId={result.profile.id} />

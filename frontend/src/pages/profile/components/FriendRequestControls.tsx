@@ -45,11 +45,13 @@ export default function FriendRequestControls({
 
     const { status, friendshipId } = friendInfo
 
+    const isBusy = pending || disabled
+
     async function runAction(
         action: (id: string) => Promise<void>,
         id: string
     ) {
-        if (actionLock.current || relation !== "other")
+        if (actionLock.current || disabled || relation !== "other")
             return
 
         actionLock.current = true
@@ -71,7 +73,7 @@ export default function FriendRequestControls({
 
     return (
         <div className="flex flex-col gap-2"
-             aria-busy={pending}>
+             aria-busy={isBusy}>
 
             <div className="flex flex-wrap items-center
                             justify-center gap-3 sm:justify-start">
@@ -80,7 +82,7 @@ export default function FriendRequestControls({
                     <button
                         type="button"
                         className={primaryButton}
-                        disabled={pending}
+                        disabled={isBusy}
                         onClick={() => void runAction(onSend, userId)}>
                         {t("friends.controls.send")}
                     </button>
@@ -97,7 +99,7 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={primaryButton}
-                            disabled={pending}
+                            disabled={isBusy}
                             onClick={() => void runAction(
                                 onAccept, friendshipId
                             )}>
@@ -107,7 +109,7 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={secondaryButton}
-                            disabled={pending}
+                            disabled={isBusy}
                             onClick={() => void runAction(
                                 onDecline, friendshipId
                             )}>
@@ -125,7 +127,7 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={secondaryButton}
-                            disabled={pending}
+                            disabled={isBusy}
                             onClick={() => void runAction(
                                 onRemove, friendshipId
                             )}>
@@ -136,7 +138,7 @@ export default function FriendRequestControls({
 
             </div>
 
-            {pending && (
+            {isBusy && (
                 <p role="status" className="text-sm text-soft-text">
                     {t("friends.controls.processing")}
                 </p>
