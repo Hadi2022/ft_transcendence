@@ -119,6 +119,15 @@
             "network": "Couldn't connect to the server",
             "sessionExpired": "Your session has expired. Please log in again",
             "error": "Couldn't remove the friend. Try again"
+        },
+        "controls": {
+            "send": "Add friend",
+            "pending": "Friend request pending",
+            "accept": "Accept",
+            "decline": "Decline",
+            "accepted": "Friends",
+            "processing": "Processing...",
+            "error": "Couldn't update friendship. Try again."
         }
     },
     "posts": {

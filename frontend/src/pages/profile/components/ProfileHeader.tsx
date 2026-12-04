@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { UserProfile } from "../../../services/auth"
 import { Link } from "react-router"
+import type { ReactNode } from "react"
 import type { FollowState } from "../../../hooks/useFollow"
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
@@ -16,6 +17,7 @@ type ProfileHeaderProps = {
     followError: boolean
     onToggleFollow: () => Promise<void>
     onRetryFollow: () => void
+    friendControls?: ReactNode
 }
 
 export default function ProfileHeader({
@@ -26,7 +28,8 @@ export default function ProfileHeader({
     followSyncing,
     followError,
     onToggleFollow,
-    onRetryFollow
+    onRetryFollow,
+    friendControls
 }: ProfileHeaderProps)
 {
 
@@ -112,7 +115,8 @@ export default function ProfileHeader({
 
                 {
                     relation === "other" && (
-                        <>
+                        <div className="flex flex-wrap items-center
+                                        justify-center gap-3 sm:justify-start">
                             {
                                 followState.status === "error" ? (
                                     <>
@@ -157,7 +161,9 @@ export default function ProfileHeader({
                                     </p>
                                 )
                             }
-                        </>
+
+                            {friendControls}
+                        </div>
                     )
                 }
             </div>
