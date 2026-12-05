@@ -2,7 +2,7 @@ export class UniqueConstraintError extends Error {
 
   public readonly field?: string | undefined;
   constructor(
-    message: string,
+    message: string = 'Unique constraint',
     field?:string)
     {
     super(message);
