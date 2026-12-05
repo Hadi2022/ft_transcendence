@@ -130,6 +130,15 @@
             "error": "No se pudo actualizar la amistad. Inténtalo de nuevo.",
             "loading": "Cargando estado de amistad...",
             "loadError": "No se pudo cargar el estado de amistad."
+        },
+        "requests": {
+            "title": "Solicitudes de amistad",
+            "empty": "No tienes solicitudes de amistad pendientes",
+            "loadError": "No se han podido cargar tus solicitudes de amistad",
+            "processing": "Procesando...",
+            "network": "No se ha podido conectar con el servidor",
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
+            "error": "No se ha podido actualizar la solicitud. Inténtalo de nuevo"
         }
     },
     "posts": {
