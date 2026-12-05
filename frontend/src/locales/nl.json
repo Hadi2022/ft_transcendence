@@ -130,6 +130,11 @@
             "error": "Couldn't update friendship. Try again.",
             "loading": "Loading friendship status...",
             "loadError": "Couldn't load friendship status."
+        },
+        "presence": {
+            "online": "Online",
+            "offline": "Offline",
+            "unknown": "Presence unavailable"
         }
     },
     "posts": {
