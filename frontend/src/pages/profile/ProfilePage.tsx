@@ -162,6 +162,8 @@ export default function ProfilePage() {
                                         userId={result.profile.id}
                                         friendInfo={friendshipState.info}
                                         disabled={friendshipPending}
+                                        username={result.profile.username}
+                                        onRefresh={retryFriendship}
                                         onSend={sendRequest}
                                         onAccept={acceptRequest}
                                         onDecline={declineRequest}
