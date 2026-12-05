@@ -28,8 +28,9 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
 								cursor-pointer transition-all duration-200 ease-out
 								motion-safe:hover:scale-[0.96] hover:brightness-90
 								motion-safe:active:scale-95">
-                <PostImage src={post.multimediaUrl} alt={imageAlt}
-                            className="aspect-square w-full object-cover" />
+                <PostImage src={post.thumbnailUrl ?? post.multimediaUrl}
+                    alt={imageAlt}
+                    className="aspect-square w-full object-cover" />
             </Link>
         )
 
