@@ -127,7 +127,9 @@
             "decline": "Rechazar",
             "accepted": "Amigos",
             "processing": "Procesando...",
-            "error": "No se pudo actualizar la amistad. Inténtalo de nuevo."
+            "error": "No se pudo actualizar la amistad. Inténtalo de nuevo.",
+            "loading": "Cargando estado de amistad...",
+            "loadError": "No se pudo cargar el estado de amistad."
         }
     },
     "posts": {

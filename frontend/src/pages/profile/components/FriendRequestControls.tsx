@@ -1,22 +1,17 @@
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProfileRelation } from "./ProfileHeader"
-
-export type FriendshipStatus =
-    | "none"
-    | "pending_sent"
-    | "pending_received"
-    | "accepted"
-
-export type FriendInfo = {
-    status: FriendshipStatus
-    friendshipId: string | null
-}
+import type { FriendInfo } from "../../../services/friends"
+import ConfirmDialog from "../../../components/ConfirmDialog"
+import { ApiError } from "../../../services/api"
 
 type FriendRequestControlsProps = {
     relation: ProfileRelation
     userId: string
     friendInfo: FriendInfo
+    disabled?: boolean
+    username: string
+    onRefresh: () => void
     onSend: (userId: string) => Promise<void>
     onAccept: (friendshipId: string) => Promise<void>
     onDecline: (friendshipId: string) => Promise<void>
@@ -39,6 +34,9 @@ export default function FriendRequestControls({
     relation,
     userId,
     friendInfo,
+    disabled = false,
+    username,
+    onRefresh,
     onSend,
     onAccept,
     onDecline,
@@ -50,14 +48,18 @@ export default function FriendRequestControls({
     const [pending, setPending] = useState(false)
     const [error, setError] = useState(false)
     const actionLock = useRef(false)
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [removeError, setRemoveError] = useState<string | null>(null)
 
     const { status, friendshipId } = friendInfo
+
+    const isBusy = pending || disabled
 
     async function runAction(
         action: (id: string) => Promise<void>,
         id: string
     ) {
-        if (actionLock.current || relation !== "other")
+        if (actionLock.current || disabled || relation !== "other")
             return
 
         actionLock.current = true
@@ -74,12 +76,66 @@ export default function FriendRequestControls({
         }
     }
 
+    function openRemoveConfirm() {
+        if (isBusy || actionLock.current)
+            return
+
+        setError(false)
+        setRemoveError(null)
+        setConfirmOpen(true)
+    }
+
+    function closeRemoveConfirm() {
+        if (isBusy || actionLock.current)
+            return
+
+        setConfirmOpen(false)
+        setRemoveError(null)
+    }
+
+    async function confirmRemove() {
+        if (
+            actionLock.current ||
+            isBusy ||
+            relation !== "other" ||
+            status !== "accepted" ||
+            !friendshipId
+        ) {
+            return
+        }
+
+        actionLock.current = true
+        setPending(true)
+        setRemoveError(null)
+
+        try {
+            await onRemove(friendshipId)
+            setConfirmOpen(false)
+
+        } catch (err) {
+            if (err instanceof ApiError && err.status === 404) {
+                setConfirmOpen(false)
+                onRefresh()
+            } else if (err instanceof ApiError && err.status === 401) {
+                setRemoveError("friends.remove.sessionExpired")
+            } else if (err instanceof TypeError) {
+                setRemoveError("friends.remove.network")
+            } else {
+                setRemoveError("friends.remove.error")
+            }
+
+        } finally {
+            actionLock.current = false
+            setPending(false)
+        }
+    }
+
     if (relation !== "other")
         return null
 
     return (
         <div className="flex flex-col gap-2"
-             aria-busy={pending}>
+             aria-busy={isBusy}>
 
             <div className="flex flex-wrap items-center
                             justify-center gap-3 sm:justify-start">
@@ -88,7 +144,7 @@ export default function FriendRequestControls({
                     <button
                         type="button"
                         className={primaryButton}
-                        disabled={pending}
+                        disabled={isBusy}
                         onClick={() => void runAction(onSend, userId)}>
                         {t("friends.controls.send")}
                     </button>
@@ -105,7 +161,7 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={primaryButton}
-                            disabled={pending}
+                            disabled={isBusy}
                             onClick={() => void runAction(
                                 onAccept, friendshipId
                             )}>
@@ -115,7 +171,7 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={secondaryButton}
-                            disabled={pending}
+                            disabled={isBusy}
                             onClick={() => void runAction(
                                 onDecline, friendshipId
                             )}>
@@ -133,10 +189,8 @@ export default function FriendRequestControls({
                         <button
                             type="button"
                             className={secondaryButton}
-                            disabled={pending}
-                            onClick={() => void runAction(
-                                onRemove, friendshipId
-                            )}>
+                            disabled={isBusy}
+                            onClick={openRemoveConfirm}>
                             {t("friends.remove.button")}
                         </button>
                     </>
@@ -144,7 +198,7 @@ export default function FriendRequestControls({
 
             </div>
 
-            {pending && (
+            {isBusy && (
                 <p role="status" className="text-sm text-soft-text">
                     {t("friends.controls.processing")}
                 </p>
@@ -156,6 +210,24 @@ export default function FriendRequestControls({
                 </p>
             )}
 
+            <ConfirmDialog
+                open={
+                    confirmOpen &&
+                    status === "accepted" &&
+                    friendshipId !== null
+                }
+                title={t("friends.remove.title")}
+                message={t("friends.remove.confirm", { username })}
+                confirmLabel={
+                    isBusy
+                        ? t("friends.remove.removing")
+                        : t("friends.remove.button")
+                }
+                isPending={isBusy}
+                error={removeError ? t(removeError) : null}
+                onConfirm={() => void confirmRemove()}
+                onCancel={closeRemoveConfirm}
+            />
         </div>
     )
 }

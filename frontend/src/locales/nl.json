@@ -127,7 +127,9 @@
             "decline": "Decline",
             "accepted": "Friends",
             "processing": "Processing...",
-            "error": "Couldn't update friendship. Try again."
+            "error": "Couldn't update friendship. Try again.",
+            "loading": "Loading friendship status...",
+            "loadError": "Couldn't load friendship status."
         }
     },
     "posts": {
