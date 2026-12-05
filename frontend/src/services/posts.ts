@@ -5,6 +5,7 @@ export type Post = {
     id: string
     userId: string
     multimediaUrl: string
+    thumbnailUrl: string | null
     caption: string | null
     createdAt: string
     updatedAt: string
