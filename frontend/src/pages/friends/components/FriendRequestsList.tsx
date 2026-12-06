@@ -75,13 +75,6 @@ export default function FriendRequestsList({ onAccepted }: FriendRequestsListPro
             </section>
         )
 
-    if (result.requests.length === 0)
-        return (
-            <p className="py-6 text-center text-soft-text">
-                { t("friends.requests.empty") }
-            </p>
-        )
-
     return (
         <section className="flex flex-col gap-2">
             { actionError && (
@@ -89,41 +82,47 @@ export default function FriendRequestsList({ onAccepted }: FriendRequestsListPro
                     { t(actionError) }
                 </p>
             )}
-
-            <ul className="flex flex-col divide-y divide-soft-text/20">
-                { result.requests.map((request) => (
-                    <UserListItem key={request.id}
-                                    user={request.sender}
-                                    actions={
-                                        processingId === request.id ? (
-                                            <span role="status" className="shrink-0 text-sm text-soft-text">
-                                                { t("friends.requests.processing") }
-                                            </span>
-                                        ) : (
-                                            <div className="flex shrink-0 gap-2">
-                                              <button type="button"
-                                                      disabled={processingId !== null}
-                                                      onClick={() => void handleAction(request.id, acceptFriendRequest, onAccepted)}
-                                                      className="rounded-md bg-cyan-400 px-3 py-2 text-sm
-                                                                  font-medium text-white hover:bg-cyan-300
-                                                                  transition-colors cursor-pointer
-                                                                  disabled:opacity-50 disabled:cursor-not-allowed">
-                                                  { t("friends.controls.accept") }
-                                              </button>
-                                              <button type="button"
-                                                      disabled={processingId !== null}
-                                                      onClick={() => void handleAction(request.id, declineFriendRequest)}
-                                                      className="rounded-md bg-soft-text/20 px-3 py-2 text-sm
-                                                                  font-medium hover:bg-soft-text/30
-                                                                  transition-colors cursor-pointer
-                                                                  disabled:opacity-50 disabled:cursor-not-allowed">
-                                                  { t("friends.controls.decline") }
-                                              </button>
-                                          </div>
-                                        )
-                                    } />
-                ))}
-            </ul>
+            
+            { result.requests.length === 0 ? (
+                <p className="py-6 text-center text-soft-text">
+                    { t("friends.requests.empty") }
+                </p>
+            ) : (
+                <ul className="flex flex-col divide-y divide-soft-text/20">
+                    { result.requests.map((request) => (
+                        <UserListItem key={request.id}
+                                        user={request.sender}
+                                        actions={
+                                            processingId === request.id ? (
+                                                <span role="status" className="shrink-0 text-sm text-soft-text">
+                                                    { t("friends.requests.processing") }
+                                                </span>
+                                            ) : (
+                                                <div className="flex shrink-0 gap-2">
+                                                <button type="button"
+                                                        disabled={processingId !== null}
+                                                        onClick={() => void handleAction(request.id, acceptFriendRequest, onAccepted)}
+                                                        className="rounded-md bg-cyan-400 px-3 py-2 text-sm
+                                                                    font-medium text-white hover:bg-cyan-300
+                                                                    transition-colors cursor-pointer
+                                                                    disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    { t("friends.controls.accept") }
+                                                </button>
+                                                <button type="button"
+                                                        disabled={processingId !== null}
+                                                        onClick={() => void handleAction(request.id, declineFriendRequest)}
+                                                        className="rounded-md bg-soft-text/20 px-3 py-2 text-sm
+                                                                    font-medium hover:bg-soft-text/30
+                                                                    transition-colors cursor-pointer
+                                                                    disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    { t("friends.controls.decline") }
+                                                </button>
+                                            </div>
+                                            )
+                                        } />
+                    ))}
+                </ul>
+            )}
         </section>
     )
 
