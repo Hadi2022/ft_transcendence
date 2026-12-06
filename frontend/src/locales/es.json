@@ -139,6 +139,11 @@
             "network": "No se ha podido conectar con el servidor",
             "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión",
             "error": "No se ha podido actualizar la solicitud. Inténtalo de nuevo"
+        },
+        "presence": {
+            "online": "Conectado",
+            "offline": "Desconectado",
+            "unknown": "Estado de conexión desconocido"
         }
     },
     "posts": {

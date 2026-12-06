@@ -139,6 +139,11 @@
             "network": "Couldn't connect to the server",
             "sessionExpired": "Your session has expired. Please log in again",
             "error": "Couldn't update the friend request. Try again"
+        },
+        "presence": {
+            "online": "Online",
+            "offline": "Offline",
+            "unknown": "Presence unavailable"
         }
     },
     "posts": {
