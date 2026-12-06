@@ -130,6 +130,11 @@
             "error": "No se pudo actualizar la amistad. Inténtalo de nuevo.",
             "loading": "Cargando estado de amistad...",
             "loadError": "No se pudo cargar el estado de amistad."
+        },
+        "presence": {
+            "online": "Conectado",
+            "offline": "Desconectado",
+            "unknown": "Estado de conexión desconocido"
         }
     },
     "posts": {

@@ -6,6 +6,8 @@ import { removeFriend, type Friend } from "../../../services/friends"
 import UserListItem from "../../../components/users/UserListItem"
 import PostsPagination from "../../../components/posts/PostsPagination"
 import ConfirmDialog from "../../../components/ConfirmDialog"
+import { usePresence } from "../../../hooks/usePresence"
+import PresenceBadge from "../../../components/users/PresenceBadge"
 
 const PAGE_SIZE = 20
 
@@ -20,6 +22,8 @@ function getRemoveErrorKey(err: unknown): string {
 export default function FriendsList() {
 
     const { t } = useTranslation()
+
+    const { getPresence } = usePresence()
 
     const {
         result, page,
@@ -96,6 +100,11 @@ export default function FriendsList() {
                 { result.friends.map((friend) => (
                     <UserListItem key={friend.friendshipId}
                                     user={friend.user}
+                                    avatarBadge={
+                                        <PresenceBadge
+                                            status={getPresence(friend.user.id)}
+                                        />
+                                    }
                                     actions={
                                         <button type="button"
                                             onClick={() => openConfirm(friend)}
