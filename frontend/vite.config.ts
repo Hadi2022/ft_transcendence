@@ -10,7 +10,7 @@ export default defineConfig({
       '/api': {
         target: 'https://localhost:443',
         changeOrigin: true,
-		secure: false,
+        secure: false,
         ws: true
       },
       '/uploads': {
