@@ -125,3 +125,31 @@ export async function declineFriendRequest(
 
     if (!res.ok) await throwApiError(res)
 }
+
+export type FriendRequest = {
+    id: string
+    senderId: string
+    receiverId: string
+    status: "pending"
+    createdAt: string
+    sender:UserProfile
+}
+
+type FriendRequestsResponse = {
+    data: FriendRequest[]
+}
+
+export async function getFriendRequests(
+    signal?: AbortSignal
+): Promise<FriendRequest[]> {
+    const res = await fetch("/api/friend-requests", {
+        credentials: "include",
+        signal
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const response: FriendRequestsResponse = await res.json()
+
+    return response.data
+}

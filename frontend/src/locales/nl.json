@@ -131,6 +131,15 @@
             "loading": "Loading friendship status...",
             "loadError": "Couldn't load friendship status."
         },
+        "requests": {
+            "title": "Friend requests",
+            "empty": "You don't have any pending friend requests",
+            "loadError": "Couldn't load your friend requests",
+            "processing": "Processing...",
+            "network": "Couldn't connect to the server",
+            "sessionExpired": "Your session has expired. Please log in again",
+            "error": "Couldn't update the friend request. Try again"
+        },
         "presence": {
             "online": "Online",
             "offline": "Offline",
