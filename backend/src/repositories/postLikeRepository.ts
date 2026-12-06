@@ -23,7 +23,7 @@ export const deleteByLikeKey = async (likeKey: LikeKey) => {
 	try {
 		return await prisma.postLike.delete({
 			where: {
-				postId_userId: { ...likeKey }
+				postId_userId: likeKey
 			}
 		})
 	} catch (err) {
@@ -31,4 +31,20 @@ export const deleteByLikeKey = async (likeKey: LikeKey) => {
 			throw new RecordNotFoundError()
 		throw err
 	}
+}
+
+export const countPostLikes = (postId: string) => {
+	return prisma.postLike.count({
+		where: {
+			postId
+		}
+	})
+}
+
+export const findByLikeKey = (likeKey: LikeKey) => {
+	return prisma.postLike.findUnique({
+		where: {
+			postId_userId: likeKey
+		}
+	})
 }
