@@ -2082,6 +2082,8 @@ paths:
                           avatarUrl: null
                           isVerified: true
                           createdAt: '2026-11-09T10:00:00.000Z'
+                        likeCount: 1
+                        likedByMe: true
                     pagination:
                       total: 42
                 emptyList:
@@ -2198,6 +2200,8 @@ paths:
                       avatarUrl: null
                       isVerified: true
                       createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 0
+                  likedByMe: false
         '400':
           description: >-
             The request is not valid multipart/form-data, the image file is
@@ -2356,6 +2360,8 @@ paths:
                     avatarUrl: null
                     isVerified: true
                     createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 1
+                  likedByMe: true
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
@@ -2450,6 +2456,8 @@ paths:
                     avatarUrl: null
                     isVerified: true
                     createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 1
+                  likedByMe: true
         '400':
           description: Invalid route parameter or request body validation failed.
           content:
@@ -3135,6 +3143,8 @@ components:
         - createdAt
         - updatedAt
         - user
+        - likeCount
+        - likedByMe
       properties:
         id:
           type: string
@@ -3167,6 +3177,13 @@ components:
           format: date-time
         user:
           $ref: '#/components/schemas/UserProfile'
+        likeCount:
+          type: integer
+          minimum: 0
+          description: Total number of likes for the post.
+        likedByMe:
+          type: boolean
+          description: Whether the authenticated user has liked the post.
     UpdatePostRequest:
       type: object
       additionalProperties: false

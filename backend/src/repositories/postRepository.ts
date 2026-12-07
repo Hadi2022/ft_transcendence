@@ -42,10 +42,11 @@ export async function createPost(
             include: {
                 user: {
                     omit: userProfileOmit
-                }
+                },
+                ...likeInfoInclude(_data.userId)
             }
         });
-        return {...post, likeCount: 0, likedByMe: false};
+        return withLikeInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2003')
