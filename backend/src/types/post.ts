@@ -16,13 +16,17 @@ export type Post = {
   createdAt : Date;
   updatedAt : Date;
   user:UserProfile;
+  likeCount: number;
+  likedByMe: boolean;
 }
 
 export type PostDelete = Omit<Post,
     'caption'   |
     'createdAt' |
     'updatedAt' |
-    'user'
+    'user' |
+    'likeCount' |
+    'likedByMe'
 >
 
 export type UpdatePostData = {

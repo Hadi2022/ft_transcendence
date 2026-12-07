@@ -106,7 +106,7 @@ const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 			details: formatZodErrors(parsedIdPost.error),
 		})
 	try {
-		const post = await postService.getPublicPostById(parsedIdPost.data.id)
+		const post = await postService.getPublicPostById(parsedIdPost.data.id, req.user.id)
 		if (!post)
 			throw new NotFoundError({
 				message: 'Post not found',
@@ -131,7 +131,7 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 			details: formatZodErrors(parsed.error),
 		})
 	try {
-		const { data, pagination } = await postService.getPosts(parsed.data)
+		const { data, pagination } = await postService.getPosts(parsed.data, req.user.id)
 		return res.status(200).json({ data, pagination })
 	} catch (error) {
 		throw error

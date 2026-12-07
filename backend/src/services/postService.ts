@@ -18,14 +18,14 @@ export const getPostById = async (postId: string) => {
 	return postRepository.getPostById(postId);
 }
 
-export const getPublicPostById = async (postId: string) => {
-	return postRepository.getPublicPostById(postId);
+export const getPublicPostById = async (postId: string, viewerId: string) => {
+	return postRepository.getPublicPostById(postId, viewerId);
 }
 
 export const getPosts = async (
-	params: queryParamsPosts): Promise<ListPostsResult> => {
+	params: queryParamsPosts, viewerId: string): Promise<ListPostsResult> => {
 
-	return await postRepository.listPosts(params)
+	return await postRepository.listPosts(params, viewerId)
 }
 
 export const createPost = async (
@@ -122,7 +122,7 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 	}
 
 	try {
-		return await postRepository.updatePost(postId, data.caption);
+		return await postRepository.updatePost(postId, data.caption, userId);
 	} catch (error) {
 		if (error instanceof RecordNotFoundError) {
 			throw new PostNotFoundError('Post not found');
