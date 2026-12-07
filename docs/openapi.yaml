@@ -2580,6 +2580,65 @@ paths:
 
         '500':
           $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Posts
+      summary: Unlike a post
+      description: >-
+        Allows the authenticated user to unlike a post. If the user has not liked the post, this operation has no effect.
+      operationId: unLikePost
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the post to unlike
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Like was deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: true        
+        '400':
+          description: Invalid post ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid UUID in route parameter
+                  details:
+                    id: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Liked post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Liked post not found
+                  details: {}
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /friends:
     get:
       tags:
