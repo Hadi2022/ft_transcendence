@@ -1,11 +1,12 @@
 import * as postRepository from '../repositories/postRepository.ts';
 import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '../errors/postErrors.ts';
-import { deleteImage, getStorageDirectory, saveImage } from '../utils/imageStorage.ts';
-import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
+import { deleteImage, saveImage } from '../utils/imageStorage.ts';
+import { RecordNotFoundError, UniqueConstraintError } from '../errors/RepositoryErrors.ts';
 import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
-import { TypeImage, type ValidatedImage } from '../types/image.ts';
+import { type ValidatedImage } from '../types/image.ts';
 import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
+import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 
 interface queryParamsPosts {
 	limit: number,
@@ -128,6 +129,23 @@ export const updatePost = async (postId: string, userId: string, data: UpdatePos
 		}
 		throw error;
 
+	}
+
+}
+
+export const likePost = async (postId: string, userId: string) => {
+
+	try {
+		await postLikeRepository.create({ postId, userId });
+		return { likeCount: await postLikeRepository.countPostLikes(postId), likedByMe: true, created: true }
+	} catch (error) {
+		if (error instanceof RecordNotFoundError) {
+			throw new PostNotFoundError('Post not found');
+		}
+		if (error instanceof UniqueConstraintError) {
+			return { likeCount: await postLikeRepository.countPostLikes(postId), likedByMe: true, created: false }
+		}
+		throw error;
 	}
 
 }

@@ -43,20 +43,20 @@ const updatePost = async (
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Invalid UUID in route parameter',
 			details: formatZodErrors(parsedIdPost.error),
-	})
+		})
 
 	const captionParse = updatePostSchema.safeParse(req.body);
 	if (!captionParse.success)
-				throw new BadRequestError({
+		throw new BadRequestError({
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Input contains invalid fields',
 			details: formatZodErrors(captionParse.error),
-	})
+		})
 
 	try {
 		const updatedPost = await postService.updatePost(parsedIdPost.data.id, req.user.id, captionParse.data);
 		return res.status(200).json({
-			data:updatedPost
+			data: updatedPost
 		});
 
 	} catch (error) {
@@ -76,7 +76,7 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 		throw new BadRequestError({
 			code: ErrorCodes.BAD_REQUEST,
 			message: 'Image is required.'
-	});
+		});
 
 	const captionParsed = uploadPostSchema.safeParse(req.body)
 	if (!captionParsed.success)
@@ -84,7 +84,7 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Caption malformed',
 			details: formatZodErrors(captionParsed.error),
-	})
+		})
 	let postCreated;
 	try {
 		postCreated = await postService.createPost(userId, req.file.buffer, captionParsed.data.caption ?? null)
@@ -92,7 +92,7 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 		throw error;
 	}
 	return res.status(201).json({
-		data:postCreated
+		data: postCreated
 	});
 }
 
@@ -104,18 +104,18 @@ const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Invalid UUID in route parameter',
 			details: formatZodErrors(parsedIdPost.error),
-	})
-	try{
+		})
+	try {
 		const post = await postService.getPublicPostById(parsedIdPost.data.id)
 		if (!post)
 			throw new NotFoundError({
-					message:'Post not found',
-					code:ErrorCodes.NOT_FOUND,
-				})
+				message: 'Post not found',
+				code: ErrorCodes.NOT_FOUND,
+			})
 		return res.status(200).json({
-			data:post
+			data: post
 		})
-	} catch(error){
+	} catch (error) {
 		throw error;
 	}
 
@@ -132,7 +132,7 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 		})
 	try {
 		const { data, pagination } = await postService.getPosts(parsed.data)
-		return res.status(200).json({data,pagination})
+		return res.status(200).json({ data, pagination })
 	} catch (error) {
 		throw error
 	}
@@ -140,21 +140,39 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 }
 
 const likePost = async (req: AuthenticatedRequest, res: Response) => {
-		const parsedIdPost = idParamSchema.safeParse(req.params)
+	const parsedIdPost = idParamSchema.safeParse(req.params)
 	if (!parsedIdPost.success)
 		throw new BadRequestError({
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Invalid UUID in route parameter',
 			details: formatZodErrors(parsedIdPost.error),
-	})
+		})
+
+	let likedPost;
 	try {
-		const likedPost = await postService.likePost(parsedIdPost.data.id, req.user.id)
-		return res.status(201).json(
-			{data:likedPost}
-		)
+		likedPost = await postService.likePost(parsedIdPost.data.id, req.user.id)
 	} catch (error) {
-		throw error
+		if (error instanceof PostNotFoundError)
+			throw new NotFoundError({ message: error.message })
+
+		throw error;
 	}
+
+	if (likedPost.created)
+		return res.status(201).json(
+			{
+				data:
+					{ likeCount: likedPost.likeCount, likedByMe: likedPost.likedByMe }
+			}
+		)
+	else
+		return res.status(200).json(
+			{
+				data:
+					{ likeCount: likedPost.likeCount, likedByMe: likedPost.likedByMe }
+			}
+		)
+
 }
 
 export { deletePost, uploadPost, updatePost, getPostById, getPosts, likePost }
