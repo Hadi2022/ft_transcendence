@@ -140,8 +140,21 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 }
 
 const likePost = async (req: AuthenticatedRequest, res: Response) => {
-
-	return res.status(201).json({})
+		const parsedIdPost = idParamSchema.safeParse(req.params)
+	if (!parsedIdPost.success)
+		throw new BadRequestError({
+			code: ErrorCodes.VALIDATION_ERROR,
+			message: 'Invalid UUID in route parameter',
+			details: formatZodErrors(parsedIdPost.error),
+	})
+	try {
+		const likedPost = await postService.likePost(parsedIdPost.data.id, req.user.id)
+		return res.status(201).json(
+			{data:likedPost}
+		)
+	} catch (error) {
+		throw error
+	}
 }
 
 export { deletePost, uploadPost, updatePost, getPostById, getPosts, likePost }
