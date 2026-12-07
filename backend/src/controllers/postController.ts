@@ -121,7 +121,6 @@ const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 
 }
 
-
 const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 
 	const parsed = queryParamsSchema.safeParse(req.query)
@@ -140,4 +139,9 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 
 }
 
-export { deletePost, uploadPost, updatePost, getPostById, getPosts}
+const likePost = async (req: AuthenticatedRequest, res: Response) => {
+
+	return res.status(201).json({})
+}
+
+export { deletePost, uploadPost, updatePost, getPostById, getPosts, likePost }

@@ -1,6 +1,6 @@
 import express from 'express'
 import { requireAuth } from '../../middleware/auth.ts'
-import { deletePost, getPostById, getPosts, updatePost, uploadPost } from '../../controllers/postController.ts'
+import { deletePost, getPostById, getPosts, likePost, updatePost, uploadPost } from '../../controllers/postController.ts'
 import { authed } from '../../utils/authed.ts'
 import { imageUpload } from '../../middleware/imageUpload.ts'
 import { POST_MAX_SIZE } from '../../constants/imageUpload.ts'
@@ -36,6 +36,12 @@ router.post(
 	requireAuth,
 	imageUpload('image', POST_MAX_SIZE),
 	authed(uploadPost)
+)
+
+router.post(
+	'/:id/likes',
+	requireAuth,
+	authed(likePost)
 )
 
 export default router
