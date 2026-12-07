@@ -2510,6 +2510,76 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /posts/{id}/likes:
+    post:
+      tags:
+        - Posts
+      summary: Like a post
+      description: >-
+        Allows the authenticated user to like a post. If the user has already liked the post, this operation has no effect.
+      operationId: likePost
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the post to like
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '201':
+          description: Like was created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: true
+        '200':
+          description: Post was already liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: true             
+        '400':
+          description: Invalid post ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid UUID in route parameter
+                  details:
+                    id: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Post not found
+                  details: {}
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /friends:
     get:
       tags:
@@ -2955,6 +3025,25 @@ components:
             $ref: '#/components/schemas/UserProfile'
         pagination:
             $ref: '#/components/schemas/PaginationMeta'
+    PostLikeResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          type: object
+          required:
+            - likeCount
+            - likedByMe
+          properties:
+            likeCount:
+              type: integer
+              minimum: 0
+              description: Total number of likes for the post.
+            likedByMe:
+              type: boolean
+              description: Whether the authenticated user has liked the post.
     PostListResponse:
       type: object
       additionalProperties: false
