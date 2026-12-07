@@ -149,3 +149,15 @@ export const likePost = async (postId: string, userId: string) => {
 	}
 
 }
+
+export const unLikePost = async (postId: string, userId: string) => {
+	try {
+		await postLikeRepository.deleteByLikeKey({ postId, userId });
+		return { likeCount: await postLikeRepository.countPostLikes(postId), likedByMe: false }
+	} catch (error) {
+		if (error instanceof RecordNotFoundError) {
+			throw new PostNotFoundError('Post not found');
+		}
+		throw error;
+	}
+}

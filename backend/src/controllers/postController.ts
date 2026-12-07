@@ -175,4 +175,26 @@ const likePost = async (req: AuthenticatedRequest, res: Response) => {
 
 }
 
-export { deletePost, uploadPost, updatePost, getPostById, getPosts, likePost }
+const unLikePost = async (req: AuthenticatedRequest, res: Response) => {
+	const parsedIdPost = idParamSchema.safeParse(req.params)
+	if (!parsedIdPost.success)
+		throw new BadRequestError({
+			code: ErrorCodes.VALIDATION_ERROR,
+			message: 'Invalid UUID in route parameter',
+			details: formatZodErrors(parsedIdPost.error),
+		})
+
+	try {
+		const unlikedPost = await postService.unLikePost(parsedIdPost.data.id, req.user.id)
+		return res.status(200).json({
+			data: { likeCount: unlikedPost.likeCount, likedByMe: unlikedPost.likedByMe }
+		})
+	} catch (error) {
+		if (error instanceof PostNotFoundError)
+			throw new NotFoundError({ message: "Liked post not found" })
+
+		throw error
+	}
+}
+
+export { deletePost, uploadPost, updatePost, getPostById, getPosts, likePost, unLikePost }
