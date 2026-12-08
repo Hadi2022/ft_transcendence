@@ -3109,7 +3109,7 @@ components:
               minimum: 0
               description: Total number of likes for the post.
             likedByMe:
-              type: boolean | 'null'
+              type: boolean
               description: Whether the authenticated user has liked the post.
     PostListResponse:
       type: object
@@ -3182,8 +3182,8 @@ components:
           minimum: 0
           description: Total number of likes for the post.
         likedByMe:
-          type: boolean
-          description: Whether the authenticated user has liked the post.
+          type: [ boolean, 'null']
+          description: Whether the authenticated user has liked the post. Null for unauthenticated users.
     UpdatePostRequest:
       type: object
       additionalProperties: false
