@@ -2082,6 +2082,8 @@ paths:
                           avatarUrl: null
                           isVerified: true
                           createdAt: '2026-11-09T10:00:00.000Z'
+                        likeCount: 1
+                        likedByMe: true
                     pagination:
                       total: 42
                 emptyList:
@@ -2198,6 +2200,8 @@ paths:
                       avatarUrl: null
                       isVerified: true
                       createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 0
+                  likedByMe: false
         '400':
           description: >-
             The request is not valid multipart/form-data, the image file is
@@ -2356,6 +2360,8 @@ paths:
                     avatarUrl: null
                     isVerified: true
                     createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 1
+                  likedByMe: true
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
@@ -2450,6 +2456,8 @@ paths:
                     avatarUrl: null
                     isVerified: true
                     createdAt: '2026-11-09T10:00:00.000Z'
+                  likeCount: 1
+                  likedByMe: true
         '400':
           description: Invalid route parameter or request body validation failed.
           content:
@@ -2508,6 +2516,135 @@ paths:
                   details: {}
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /posts/{id}/likes:
+    post:
+      tags:
+        - Posts
+      summary: Like a post
+      description: >-
+        Allows the authenticated user to like a post. If the user has already liked the post, this operation has no effect.
+      operationId: likePost
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the post to like
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '201':
+          description: Like was created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: true
+        '200':
+          description: Post was already liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: true             
+        '400':
+          description: Invalid post ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid UUID in route parameter
+                  details:
+                    id: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Post not found
+                  details: {}
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Posts
+      summary: Unlike a post
+      description: >-
+        Allows the authenticated user to unlike a post. If the user has not liked the post, this operation has no effect.
+      operationId: unLikePost
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the post to unlike
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Like was deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLikeResponse'
+              example:
+                data:
+                  likeCount: 42
+                  likedByMe: false        
+        '400':
+          description: Invalid post ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid UUID in route parameter
+                  details:
+                    id: INVALID_UUID
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Liked post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Liked post not found
+                  details: {}
+
         '500':
           $ref: '#/components/responses/InternalServerError'
   /friends:
@@ -2955,6 +3092,25 @@ components:
             $ref: '#/components/schemas/UserProfile'
         pagination:
             $ref: '#/components/schemas/PaginationMeta'
+    PostLikeResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          type: object
+          required:
+            - likeCount
+            - likedByMe
+          properties:
+            likeCount:
+              type: integer
+              minimum: 0
+              description: Total number of likes for the post.
+            likedByMe:
+              type: boolean
+              description: Whether the authenticated user has liked the post.
     PostListResponse:
       type: object
       additionalProperties: false
@@ -2987,6 +3143,8 @@ components:
         - createdAt
         - updatedAt
         - user
+        - likeCount
+        - likedByMe
       properties:
         id:
           type: string
@@ -3019,6 +3177,13 @@ components:
           format: date-time
         user:
           $ref: '#/components/schemas/UserProfile'
+        likeCount:
+          type: integer
+          minimum: 0
+          description: Total number of likes for the post.
+        likedByMe:
+          type: [ boolean, 'null']
+          description: Whether the authenticated user has liked the post. Null for unauthenticated users.
     UpdatePostRequest:
       type: object
       additionalProperties: false

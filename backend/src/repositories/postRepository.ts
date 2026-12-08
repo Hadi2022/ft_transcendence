@@ -5,6 +5,29 @@ import { userProfileOmit } from './userRepository.ts';
 import { GenericConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListParams } from '../types/query.ts';
 
+const likeInfoInclude = (userId: string) => ({
+    _count: {
+        select: { likes: true }
+    },
+    likes: {
+        where: { userId },
+        select: { userId: true },
+        take: 1
+    }
+});
+
+const withLikeInfo = <T extends {
+    _count: { likes: number };
+    likes: { userId: string }[];
+}>(post: T) => {
+    const { _count, likes, ...postData } = post;
+    return {
+        ...postData,
+        likeCount: _count.likes,
+        likedByMe: likes.length > 0
+    };
+};
+
 export async function createPost(
     _data: NewPostData
 ): Promise<Post> {
@@ -19,10 +42,11 @@ export async function createPost(
             include: {
                 user: {
                     omit: userProfileOmit
-                }
+                },
+                ...likeInfoInclude(_data.userId)
             }
         });
-        return post;
+        return withLikeInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2003')
@@ -77,32 +101,38 @@ export async function getPostById(
 }
 
 export async function getPublicPostById(
-    id: string
+    id: string,
+    viewerId: string
 ): Promise<Post | null> {
-    return await prisma.post.findUnique({
+    const post = await prisma.post.findUnique({
         where: { id },
         include: {
             user: {
                 omit: userProfileOmit
-            }
+            },
+            ...likeInfoInclude(viewerId)
         }
     });
+    return post ? withLikeInfo(post) : null;
 }
 
 export async function updatePost(
     _idPost: string,
-    _caption: string | null
+    _caption: string | null,
+    viewerId: string
 ): Promise<Post> {
     try {
-        return await prisma.post.update({
+        const post = await prisma.post.update({
             where: { id: _idPost },
             data: {
                 caption: _caption
             },
             include: {
-                user: { omit: userProfileOmit }
+                user: { omit: userProfileOmit },
+                ...likeInfoInclude(viewerId)
             }
         });
+        return withLikeInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
             throw new RecordNotFoundError('Post not found');
@@ -111,7 +141,8 @@ export async function updatePost(
 }
 
 export async function listPosts(
-    { limit, offset, userId }: ListParams
+    { limit, offset, userId }: ListParams,
+    viewerId: string
 ): Promise<ListPostsResult> {
     const where: Prisma.PostWhereInput = {};
 
@@ -130,7 +161,8 @@ export async function listPosts(
             include: {
                 user: {
                     omit: userProfileOmit
-                }
+                },
+                ...likeInfoInclude(viewerId)
             }
         }),
         prisma.post.count({
@@ -138,5 +170,5 @@ export async function listPosts(
         })
     ]);
 
-    return { data, pagination: { total } };
+    return { data: data.map(withLikeInfo), pagination: { total } };
 }
