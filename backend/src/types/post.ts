@@ -17,7 +17,7 @@ export type Post = {
   updatedAt : Date;
   user:UserProfile;
   likeCount: number;
-  likedByMe: boolean;
+  likedByMe: boolean | null;
 }
 
 export type PostDelete = Omit<Post,

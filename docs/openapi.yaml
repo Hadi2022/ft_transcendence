@@ -2616,7 +2616,7 @@ paths:
               example:
                 data:
                   likeCount: 42
-                  likedByMe: true        
+                  likedByMe: false        
         '400':
           description: Invalid post ID
           content:
@@ -3109,7 +3109,7 @@ components:
               minimum: 0
               description: Total number of likes for the post.
             likedByMe:
-              type: boolean
+              type: boolean | 'null'
               description: Whether the authenticated user has liked the post.
     PostListResponse:
       type: object

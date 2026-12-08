@@ -41,6 +41,66 @@ export const countPostLikes = (postId: string) => {
 	})
 }
 
+export const likePost = async (postId: string, userId: string) => {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await prisma.$transaction(async (tx) => {
+				const post = await tx.post.findUnique({
+					where: { id: postId },
+					select: { id: true }
+				})
+				if (!post)
+					throw new RecordNotFoundError()				
+				const create = await tx.postLike.createMany({
+						data: { postId, userId },
+						skipDuplicates: true
+					})
+				const likeCount = await tx.postLike.count({ where: { postId } })
+				return { likeCount, likedByMe: true, created: create.count > 0 }
+			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+		}catch (error) {
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034' && attempt < 4) {
+				await new Promise(resolve => setTimeout(resolve, 10 * (attempt + 1)))
+				continue
+			}
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003')
+				throw new RecordNotFoundError()
+			throw error
+		}
+	}
+}
+
+
+export const unLikePost = async (postId: string, userId: string) => {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await prisma.$transaction(async (tx) => {
+				const post = await tx.post.findUnique({
+					where: { id: postId },
+					select: { id: true }
+				})
+				if (!post)
+					throw new RecordNotFoundError()
+
+				const unLiked =  await tx.postLike.deleteMany({
+						where: { postId, userId }
+					})
+				const likeCount = await tx.postLike.count({ where: { postId } })
+
+				return { likeCount, likedByMe: false }
+			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+		} catch (error) {
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034' && attempt < 4) {
+				await new Promise(resolve => setTimeout(resolve, 10 * (attempt + 1)))
+				continue
+			}
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003')
+				throw new RecordNotFoundError()
+			throw error
+		}
+	}
+}
+
 export const findByLikeKey = (likeKey: LikeKey) => {
 	return prisma.postLike.findUnique({
 		where: {
