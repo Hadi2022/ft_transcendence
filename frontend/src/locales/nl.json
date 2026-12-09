@@ -213,7 +213,9 @@
             "button": "Vind ik leuk",
             "count_one": "{{count}} vind-ik-leuk",
             "count_other": "{{count}} vind-ik-leuks",
-            "error": "Kon de like niet bijwerken. Probeer het opnieuw"
+            "error": "Kon de like niet bijwerken. Probeer het opnieuw",
+            "genericError": "Er is iets misgegaan. Probeer het opnieuw",
+            "unavailable": "Dit bericht is niet meer beschikbaar"
         }
     },
     "settings": {
