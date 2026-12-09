@@ -208,7 +208,13 @@
 			"empty": "Todavía no hay publicaciones.",
 			"previous": "Anterior",
 			"next": "Siguiente"
-		}
+		},
+        "like": {
+            "button": "Me gusta",
+            "count_one": "{{count}} me gusta",
+            "count_other": "{{count}} me gusta",
+            "error": "No se ha podido actualizar el me gusta. Inténtalo de nuevo"
+        }
     },
     "settings": {
         "title": "Ajustes",
