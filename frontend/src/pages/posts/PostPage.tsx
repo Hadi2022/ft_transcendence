@@ -6,6 +6,7 @@ import { ApiError } from "../../services/api";
 import PostMenu from "../../components/posts/PostMenu";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
 import LikeButton from "../../components/posts/LikeButton";
+import { usePostLikes } from "../../hooks/usePostLikes";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -33,6 +34,17 @@ export default function PostPage() {
         if (justCreated)
             navigate(location.pathname, {replace: true, state: null})
     }, [justCreated, location.pathname, navigate])
+
+    const { subscribe } = usePostLikes()
+
+    useEffect(() => subscribe(event => {
+        setResult(prev => {
+            if (prev?.status !== "ready" || prev.post.id !== event.postId) return prev
+            return event.type === "updated"
+                ? { ...prev, post: { ...prev.post, ...event.like } }
+                : { id: prev.id, status: "notFound" }
+        })
+    }), [subscribe])
 
     function loadPost(postId: string) {
         const requestId = ++lastRequest.current
@@ -177,11 +189,7 @@ export default function PostPage() {
                     <LikeButton postId={post.id}
                                 likeCount={post.likeCount}
                                 likedByMe={post.likedByMe}
-                                onLikeChange={(like) => setResult(prev => 
-                                    prev?.status === "ready" && prev.post.id === post.id
-                                        ? { ...prev, post: { ...prev.post, ...like } }  
-                                        : prev
-                                )} />
+                                />
                 </aside>
             </article>
         </div>

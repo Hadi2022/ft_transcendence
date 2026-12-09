@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
-import { getPosts, type Post, type PostLikeState } from "../services/posts"
+import { getPosts, type Post } from "../services/posts"
+import { usePostLikes } from "./usePostLikes"
 
 type PaginatedPostsOptions = {
     pageSize: number //Profile & Global Feed
@@ -32,6 +33,26 @@ export function usePaginatedPosts({
         : 0
 
     const [retryCount, setRetryCount] = useState(0)
+
+    const { subscribe } = usePostLikes()
+    const [postRemoved, setPostRemoved] = useState(false)
+
+    useEffect(() => subscribe(event => {
+        if (event.type === "removed")
+            setPostRemoved(true)
+
+        setResult(prev => {
+            if (prev.status !== "ready") return prev
+
+            if (event.type === "updated")
+                return { ...prev, posts: prev.posts.map(post => 
+                    post.id === event.postId ? { ...post, ...event.like } : post ) }
+
+            return { ...prev, 
+                    posts: prev.posts.filter(post => post.id !== event.postId),
+                    total: Math.max(0, prev.total - 1) }
+        })
+    }), [subscribe])
 
     useEffect(() => {
 
@@ -113,14 +134,6 @@ export function usePaginatedPosts({
         })
     }
 
-    function updatePostLike(postId: string, like: PostLikeState) {
-        setResult(prev => prev.status !== "ready" ? prev : {
-            ...prev,
-            posts: prev.posts.map(post => 
-                post.id === postId ? { ...post, ...like } : post)
-        })
-    }
-
     const isLoading = result.status === "loading"
         || result.page !== page
 
@@ -136,6 +149,6 @@ export function usePaginatedPosts({
         handleRetry,
         handlePageChange,
         updatePost,
-        updatePostLike
+        postRemoved
     }
 }
