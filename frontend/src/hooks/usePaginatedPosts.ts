@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
-import { getPosts, type Post } from "../services/posts"
+import { getPosts, type Post, type PostLikeState } from "../services/posts"
 
 type PaginatedPostsOptions = {
     pageSize: number //Profile & Global Feed
@@ -113,6 +113,14 @@ export function usePaginatedPosts({
         })
     }
 
+    function updatePostLike(postId: string, like: PostLikeState) {
+        setResult(prev => prev.status !== "ready" ? prev : {
+            ...prev,
+            posts: prev.posts.map(post => 
+                post.id === postId ? { ...post, ...like } : post)
+        })
+    }
+
     const isLoading = result.status === "loading"
         || result.page !== page
 
@@ -127,6 +135,7 @@ export function usePaginatedPosts({
         isLoading,
         handleRetry,
         handlePageChange,
-        updatePost
+        updatePost,
+        updatePostLike
     }
 }

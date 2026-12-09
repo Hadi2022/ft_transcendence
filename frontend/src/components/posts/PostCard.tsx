@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next"
-import type { Post } from "../../services/posts"
+import type { Post, PostLikeState } from "../../services/posts"
 import { Link } from "react-router"
 import PostImage from "./PostImage"
 import UserAvatar from "./UserAvatar"
 import PostMenu from "./PostMenu"
+import LikeButton from "./LikeButton"
 
 type PostCardProps = {
     post: Post
@@ -12,9 +13,12 @@ type PostCardProps = {
     onPostUpdated?: (post: Post) => void
     onDeleted?: () => void
     onRefresh?: () => void
+    onLikeChange?: (postId: string, like: PostLikeState) => void 
 }
 
-export default function PostCard({ post, variant = "feed", isOwner = false, onPostUpdated, onDeleted, onRefresh }: PostCardProps) {
+export default function PostCard({ post, variant = "feed", isOwner = false, onPostUpdated,
+                                     onDeleted, onRefresh, 
+                                     onLikeChange }: PostCardProps) {
 
     const { t, i18n } = useTranslation()
     const imageAlt = t("posts.view.imageAlt", { username: post.user.username })
@@ -60,6 +64,12 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
                 className="aspect-square w-full object-cover" />
 
             <div className="flex flex-col gap-2 p-3">
+                { onLikeChange && (
+                    <LikeButton postId={post.id}
+                                likeCount={post.likeCount}
+                                likedByMe={post.likedByMe}
+                                onLikeChange={(like) => onLikeChange(post.id, like)} />
+                )}
                 { post.caption && (
                     <p className="whitespace-pre-line break-words">{ post.caption }</p>
                 )}

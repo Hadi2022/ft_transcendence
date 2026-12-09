@@ -5,6 +5,7 @@ import { getPostById, type Post } from "../../services/posts";
 import { ApiError } from "../../services/api";
 import PostMenu from "../../components/posts/PostMenu";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
+import LikeButton from "../../components/posts/LikeButton";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -173,9 +174,14 @@ export default function PostPage() {
                     <div aria-hidden="true"
                         className="min-h-40 flex-1 rounded-lg bg-soft-text/10" />
 
-                    { /* TODO: likes (future task) */ }
-                    <div aria-hidden="true"
-                        className="h-10 rounded-lg bg-soft-text/10" />
+                    <LikeButton postId={post.id}
+                                likeCount={post.likeCount}
+                                likedByMe={post.likedByMe}
+                                onLikeChange={(like) => setResult(prev => 
+                                    prev?.status === "ready" && prev.post.id === post.id
+                                        ? { ...prev, post: { ...prev.post, ...like } }  
+                                        : prev
+                                )} />
                 </aside>
             </article>
         </div>

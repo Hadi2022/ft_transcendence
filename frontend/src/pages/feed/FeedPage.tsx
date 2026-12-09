@@ -21,6 +21,7 @@ export default function FeedPage() {
 		handleRetry,
 		handlePageChange,
 		updatePost,
+		updatePostLike,
 	} = usePaginatedPosts({
 		pageSize: PAGE_SIZE
 	})
@@ -88,6 +89,7 @@ export default function FeedPage() {
 						onPostUpdated={updatePost}
 						onDeleted={handleRetry}
 						onRefresh={handleRetry}
+						onLikeChange={updatePostLike}
 					/>
 				))}
 			</div>
