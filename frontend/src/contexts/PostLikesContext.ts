@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { PostLikeState } from "../services/posts";
+import type { Post, PostLikeState } from "../services/posts";
 
 export type PostLikeEvent = 
     | { type: "updated", postId: string, like: PostLikeState }
@@ -11,6 +11,8 @@ export interface PostLikesContextValue {
     isPending: (postId: string) => boolean
     toggleLike: (postId: string, likedByMe: boolean) => Promise<string|null>
     subscribe: (listener: PostLikeListener) => () => void
+    getVersion: () => number
+    withLatestLike: (post: Post, since: number) => Post
 }
 
 export const PostLikesContext =

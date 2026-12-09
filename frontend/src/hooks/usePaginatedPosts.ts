@@ -10,7 +10,7 @@ type PaginatedPostsOptions = {
 
 type PostsResult =
     | { status: "loading" }
-    | { status: "ready", posts: Post[], total: number, page: number }
+    | { status: "ready", posts: Post[], total: number, page: number, postRemoved?: boolean }
     | { status: "error", page: number }
 
 export function usePaginatedPosts({
@@ -34,15 +34,12 @@ export function usePaginatedPosts({
 
     const [retryCount, setRetryCount] = useState(0)
 
-    const { subscribe } = usePostLikes()
-    const [postRemoved, setPostRemoved] = useState(false)
+    const { subscribe, getVersion, withLatestLike } = usePostLikes()
 
     useEffect(() => subscribe(event => {
-        if (event.type === "removed")
-            setPostRemoved(true)
-
         setResult(prev => {
             if (prev.status !== "ready") return prev
+            if (!prev.posts.some(post => post.id === event.postId)) return prev
 
             if (event.type === "updated")
                 return { ...prev, posts: prev.posts.map(post => 
@@ -50,7 +47,9 @@ export function usePaginatedPosts({
 
             return { ...prev, 
                     posts: prev.posts.filter(post => post.id !== event.postId),
-                    total: Math.max(0, prev.total - 1) }
+                    total: Math.max(0, prev.total - 1),
+                    postRemoved: true
+                }
         })
     }), [subscribe])
 
@@ -60,6 +59,7 @@ export function usePaginatedPosts({
 
         async function loadPosts() {
             try {
+                const since = getVersion()
                 const response = await getPosts({
                     userId,
                     limit: pageSize,
@@ -89,7 +89,7 @@ export function usePaginatedPosts({
 
                 setResult({
                     status: "ready",
-                    posts: response.data,
+                    posts: response.data.map(post => withLatestLike(post, since)),
                     total: response.pagination.total,
                     page: page
                 })
@@ -108,7 +108,7 @@ export function usePaginatedPosts({
             controller.abort()
         }
 
-    }, [userId, page, pageSize, retryCount, setSearchParams])
+    }, [userId, page, pageSize, retryCount, setSearchParams, getVersion, withLatestLike])
 
     function handleRetry() {
         setResult({ status: "loading" })
@@ -149,6 +149,6 @@ export function usePaginatedPosts({
         handleRetry,
         handlePageChange,
         updatePost,
-        postRemoved
+        postRemoved: result.status === "ready" && result.postRemoved === true
     }
 }

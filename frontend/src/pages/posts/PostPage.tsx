@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { getPostById, type Post } from "../../services/posts";
@@ -35,7 +35,7 @@ export default function PostPage() {
             navigate(location.pathname, {replace: true, state: null})
     }, [justCreated, location.pathname, navigate])
 
-    const { subscribe } = usePostLikes()
+    const { subscribe, getVersion, withLatestLike } = usePostLikes()
 
     useEffect(() => subscribe(event => {
         setResult(prev => {
@@ -46,13 +46,14 @@ export default function PostPage() {
         })
     }), [subscribe])
 
-    function loadPost(postId: string) {
+    const loadPost = useCallback((postId: string) => {
         const requestId = ++lastRequest.current
+        const since = getVersion()
         
         getPostById(postId)
             .then((post) => {
                 if (requestId !== lastRequest.current) return
-                setResult({ id: postId, status: "ready", post })
+                setResult({ id: postId, status: "ready", post: withLatestLike(post, since) })
             })
             .catch((err: unknown) => {
                 if (requestId !== lastRequest.current) return
@@ -61,7 +62,7 @@ export default function PostPage() {
                 else
                     setResult({ id: postId, status: "error" })
             })
-    }
+    }, [getVersion, withLatestLike])
 
     useEffect(() => {
         if (!id) return
@@ -70,7 +71,7 @@ export default function PostPage() {
         return () => {
             lastRequest.current += 1
         }
-    }, [id])
+    }, [id, loadPost])
 
     function handleRetry() {
         if (!id) return
