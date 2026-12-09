@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../services/api";
 import BottomNavigation from "../components/navigation/BottomNavigation";
 import PresenceProvider from "../contexts/PresenceProvider";
+import PostLikesProvider from "../contexts/PostLikesProvider";
 
 export type MainLayoutContext = {
     myUsername: string | null
@@ -79,40 +80,42 @@ export default function MainLayout() {
 
     return (
         <PresenceProvider userId={isAuth ? myUserId : null}>
-            <div className="flex flex-col bg-transcendence
-                text-text min-h-dvh">
+            <PostLikesProvider>
+                <div className="flex flex-col bg-transcendence
+                    text-text min-h-dvh">
 
-                <Navbar
-                    isAuth={isAuth}
-                    myUsername={myUsername}
-                    isLoggingOut={isLoggingOut}
-                    logoutError={logoutError}
-                    onLogout={handleLogout}
-                />
+                    <Navbar
+                        isAuth={isAuth}
+                        myUsername={myUsername}
+                        isLoggingOut={isLoggingOut}
+                        logoutError={logoutError}
+                        onLogout={handleLogout}
+                    />
 
-                <main className="mx-auto w-full
-                                max-w-5xl flex-1 py-6
-                                pl-[calc(1rem+env(safe-area-inset-left,0px))]
-                                pr-[calc(1rem+env(safe-area-inset-right,0px))]
-                                md:px-4">
+                    <main className="mx-auto w-full
+                                    max-w-5xl flex-1 py-6
+                                    pl-[calc(1rem+env(safe-area-inset-left,0px))]
+                                    pr-[calc(1rem+env(safe-area-inset-right,0px))]
+                                    md:px-4">
 
-                    <Outlet context={{myUsername}}/>
+                        <Outlet context={{myUsername}}/>
 
-                </main>
+                    </main>
 
-                <footer className="bg-surface py-10
-                                pl-[calc(1.25rem+env(safe-area-inset-left,0px))]
-                                pr-[calc(1.25rem+env(safe-area-inset-right,0px))]
-                                md:px-5">
-                    <p>@ {new Date().getFullYear()} Transcendence</p>
-                </footer>
+                    <footer className="bg-surface py-10
+                                    pl-[calc(1.25rem+env(safe-area-inset-left,0px))]
+                                    pr-[calc(1.25rem+env(safe-area-inset-right,0px))]
+                                    md:px-5">
+                        <p>@ {new Date().getFullYear()} Transcendence</p>
+                    </footer>
 
-                <BottomNavigation
-                    isAuth={isAuth}
-                    myUsername={myUsername}
-                />
+                    <BottomNavigation
+                        isAuth={isAuth}
+                        myUsername={myUsername}
+                    />
 
-            </div>
+                </div>
+            </PostLikesProvider>
         </PresenceProvider>
     )
 }
