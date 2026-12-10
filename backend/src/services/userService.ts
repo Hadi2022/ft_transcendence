@@ -1,4 +1,4 @@
-import type { User, NewUserData, UpdateUserData, OwnProfile, UserProfile, UserOrderBy } from '../types/user.ts';
+import type { User, NewUserData, UpdateUserData, OwnProfile, UserProfile, UserOrderBy, UserSearchParams, ListUsersResult } from '../types/user.ts';
 import { UserNameConflictError, UserEmailConflictError, UserNotFoundError, UserConcurrencyError } from '../errors/userErrors.ts';
 import { hashPassword, verifyPassword } from './passwordService.ts';
 import * as userRepository from '../repositories/userRepository.ts';
@@ -6,7 +6,7 @@ import { UniqueConstraintError, RecordNotFoundError } from '../errors/Repository
 import type { Order } from '../types/query.ts';
 import { ConflictError, BadRequestError, UnauthorizedError } from '../errors/HttpErrors.ts';
 import { ErrorDetails } from '@transcendence/shared/errors/error-details';
-import { TypeImage, type ValidatedImage } from '../types/image.ts';
+import { type ValidatedImage } from '../types/image.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 
 type CreateUserInput = {
@@ -77,12 +77,9 @@ async function isValidCredentials(
     return user
 }
 
-async function listUserProfiles(params: ListUserProfilesInput): Promise<UserProfile[]> {
+async function listUserProfiles(params: UserSearchParams): Promise<ListUsersResult> {
 
-    return userRepository.findMany({
-        order: params.order,
-        orderBy: params.orderBy,
-    })
+    return userRepository.findMany(params)
 
 }
 
