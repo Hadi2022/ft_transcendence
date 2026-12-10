@@ -5,9 +5,13 @@ import { userProfileOmit } from './userRepository.ts';
 import { GenericConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListParams } from '../types/query.ts';
 
-const likeInfoInclude = (userId: string) => ({
+/** Includes interaction counts and the viewer's like status. */
+const interactionInfoInclude = (userId: string) => ({
     _count: {
-        select: { likes: true }
+        select: {
+            likes: true,
+            comments: true
+        }
     },
     likes: {
         where: { userId },
@@ -16,15 +20,21 @@ const likeInfoInclude = (userId: string) => ({
     }
 });
 
-const withLikeInfo = <T extends {
-    _count: { likes: number };
+/** Maps internal interaction data to the public post representation. */
+const withInteractionInfo = <T extends {
+    _count: {
+        likes: number;
+        comments: number;
+    };
     likes: { userId: string }[];
 }>(post: T) => {
     const { _count, likes, ...postData } = post;
+
     return {
         ...postData,
         likeCount: _count.likes,
-        likedByMe: likes.length > 0
+        likedByMe: likes.length > 0,
+        commentCount: _count.comments
     };
 };
 
@@ -43,10 +53,10 @@ export async function createPost(
                 user: {
                     omit: userProfileOmit
                 },
-                ...likeInfoInclude(_data.userId)
+                ...interactionInfoInclude(_data.userId)
             }
         });
-        return withLikeInfo(post);
+        return withInteractionInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2003')
@@ -110,10 +120,10 @@ export async function getPublicPostById(
             user: {
                 omit: userProfileOmit
             },
-            ...likeInfoInclude(viewerId)
+            ...interactionInfoInclude(viewerId)
         }
     });
-    return post ? withLikeInfo(post) : null;
+    return post ? withInteractionInfo(post) : null;
 }
 
 export async function updatePost(
@@ -129,10 +139,10 @@ export async function updatePost(
             },
             include: {
                 user: { omit: userProfileOmit },
-                ...likeInfoInclude(viewerId)
+                ...interactionInfoInclude(viewerId)
             }
         });
-        return withLikeInfo(post);
+        return withInteractionInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
             throw new RecordNotFoundError('Post not found');
@@ -162,7 +172,7 @@ export async function listPosts(
                 user: {
                     omit: userProfileOmit
                 },
-                ...likeInfoInclude(viewerId)
+                ...interactionInfoInclude(viewerId)
             }
         }),
         prisma.post.count({
@@ -170,5 +180,5 @@ export async function listPosts(
         })
     ]);
 
-    return { data: data.map(withLikeInfo), pagination: { total } };
+    return { data: data.map(withInteractionInfo), pagination: { total } };
 }

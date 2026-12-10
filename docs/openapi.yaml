@@ -2084,6 +2084,7 @@ paths:
                           createdAt: '2026-11-09T10:00:00.000Z'
                         likeCount: 1
                         likedByMe: true
+                        commentCount: 3
                     pagination:
                       total: 42
                 emptyList:
@@ -2202,6 +2203,7 @@ paths:
                       createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 0
                   likedByMe: false
+                  commentCount: 3
         '400':
           description: >-
             The request is not valid multipart/form-data, the image file is
@@ -2362,6 +2364,7 @@ paths:
                     createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 1
                   likedByMe: true
+                  commentCount: 3
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
@@ -2458,6 +2461,7 @@ paths:
                     createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 1
                   likedByMe: true
+                  commentCount: 3
         '400':
           description: Invalid route parameter or request body validation failed.
           content:
@@ -2647,6 +2651,193 @@ paths:
 
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /posts/{id}/comments:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID of the target post
+        schema:
+          type: string
+          format: uuid
+
+    post:
+      tags:
+        - Posts
+      summary: Create a comment
+      description: >-
+        Creates a comment on an existing post accessible to the
+        authenticated user. The author is determined exclusively
+        from the authenticated session. Duplicate content is allowed.
+        Nested replies are not supported.
+      operationId: createComment
+      security:
+        - sessionCookie: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+            example:
+              content: Great post!
+
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+
+        '400':
+          description: Invalid post ID or comment content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - Posts
+      summary: List post comments
+      description: >-
+        Returns a paginated list of comments belonging to the
+        specified post, ordered by createdAt ascending and then
+        by id ascending. The total represents all comments
+        belonging to the post, regardless of pagination.
+      operationId: getComments
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of comments to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+
+        - name: offset
+          in: query
+          required: false
+          description: Number of comments to skip
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 2147483647
+            default: 0
+
+      responses:
+        '200':
+          description: Comments retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListResponse'
+
+        '400':
+          description: Invalid post ID or pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{id}/comments/{commentId}:
+    delete:
+      tags:
+        - Posts
+      summary: Delete a comment
+      description: >-
+        Deletes a comment belonging to the specified post.
+        Only the author of the comment may delete it.
+        Ownership of the post does not grant permission to
+        delete comments written by other users.
+      operationId: deleteComment
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the target post
+          schema:
+            type: string
+            format: uuid
+
+        - name: commentId
+          in: path
+          required: true
+          description: ID of the comment to delete
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '204':
+          description: Comment deleted successfully
+
+        '400':
+          description: Invalid post ID or comment ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          description: The authenticated user is not the comment author
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '404':
+          description: >-
+            Post or comment not found, or the comment does not
+            belong to the specified post.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /friends:
     get:
       tags:
@@ -3145,6 +3336,7 @@ components:
         - user
         - likeCount
         - likedByMe
+        - commentCount
       properties:
         id:
           type: string
@@ -3184,6 +3376,97 @@ components:
         likedByMe:
           type: [ boolean, 'null']
           description: Whether the authenticated user has liked the post. Null for unauthenticated users.
+        commentCount:
+          type: integer
+          minimum: 0
+          description: >-
+            Total number of comments belonging to the post.
+            Calculated dynamically from existing comments.
+
+    CreateCommentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: >-
+            Plain-text comment content. Leading and trailing whitespace
+            is trimmed before validation. The resulting content must
+            contain between 1 and 500 Unicode code points.
+            Null characters (U+0000) and unpaired UTF-16 surrogates
+            are rejected.
+          examples:
+            - Great post!
+
+    Comment:
+      type: object
+      additionalProperties: false
+      description: Public representation of a post comment
+      required:
+        - id
+        - postId
+        - content
+        - createdAt
+        - author
+      properties:
+        id:
+          type: string
+          format: uuid
+        postId:
+          type: string
+          format: uuid
+        content:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: >
+            Validated and trimmed plain-text comment content.
+            Contains no null characters or unpaired UTF-16 surrogates.
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          $ref: '#/components/schemas/UserProfile'
+
+    CommentResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Comment'
+
+    CommentListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - comments
+        - total
+        - limit
+        - offset
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        total:
+          type: integer
+          minimum: 0
+          description: Total number of comments before pagination
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+
     UpdatePostRequest:
       type: object
       additionalProperties: false

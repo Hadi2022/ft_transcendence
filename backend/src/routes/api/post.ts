@@ -4,6 +4,11 @@ import { deletePost, getPostById, getPosts, likePost, unLikePost, updatePost, up
 import { authed } from '../../utils/authed.ts'
 import { imageUpload } from '../../middleware/imageUpload.ts'
 import { POST_MAX_SIZE } from '../../constants/imageUpload.ts'
+import {
+    createComment,
+    getComments,
+    deleteComment
+} from '../../controllers/commentController.ts'
 
 const router = express.Router()
 
@@ -48,6 +53,24 @@ router.delete(
 	'/:id/likes',
 	requireAuth,
 	authed(unLikePost)
+)
+
+router.post(
+    '/:id/comments',
+    requireAuth,
+    authed(createComment)
+)
+
+router.get(
+    '/:id/comments',
+    requireAuth,
+    authed(getComments)
+)
+
+router.delete(
+    '/:id/comments/:commentId',
+    requireAuth,
+    authed(deleteComment)
 )
 
 export default router

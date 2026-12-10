@@ -8,16 +8,17 @@ export type NewPostData = {
 }
 
 export type Post = {
-  id : string;
-  userId : string;
-  multimediaUrl : string;
-  thumbnailUrl : string | null;
-  caption : string|null;
-  createdAt : Date;
-  updatedAt : Date;
-  user:UserProfile;
-  likeCount: number;
-  likedByMe: boolean | null;
+    id : string;
+    userId : string;
+    multimediaUrl : string;
+    thumbnailUrl : string | null;
+    caption : string|null;
+    createdAt : Date;
+    updatedAt : Date;
+    user:UserProfile;
+    likeCount: number;
+    likedByMe: boolean | null;
+    commentCount: number;
 }
 
 export type PostDelete = Omit<Post,
@@ -26,7 +27,8 @@ export type PostDelete = Omit<Post,
     'updatedAt' |
     'user' |
     'likeCount' |
-    'likedByMe'
+    'likedByMe' |
+    'commentCount'
 >
 
 export type UpdatePostData = {
