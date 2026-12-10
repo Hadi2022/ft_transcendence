@@ -64,12 +64,12 @@ export type UserOrderBy = 'createdAt' | 'username'
 
 export type UserSearchParams = {
     q?: string;
-    createdFropm?: Date;
+    createdFrom?: Date;
     createdTo?: Date;
     order?: 'asc' | 'desc';
     orderBy?: UserOrderBy;
-    limit?: number;
-    offset?: number;
+    limit: number;
+    offset: number;
 };
 
 export type ListUsersResult = {
