@@ -10,6 +10,13 @@ export type Post = {
     createdAt: string
     updatedAt: string
     user: UserProfile
+    likeCount: number
+    likedByMe: boolean | null
+}
+
+export type PostLikeState = {
+    likeCount: number
+    likedByMe: boolean
 }
 
 export type ListPostsResponse = {
@@ -84,6 +91,30 @@ export async function getPosts(
     const body = await res.json()
 
     return body
+}
+
+export async function likePost(id: string): Promise<PostLikeState> {
+    const res = await fetch(`/api/posts/${encodeURIComponent(id)}/likes`, {
+        method: "POST",
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+    return body.data
+}
+
+export async function unlikePost(id: string): Promise<PostLikeState> {
+    const res = await fetch(`/api/posts/${encodeURIComponent(id)}/likes`, {
+        method: "DELETE",
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+    return body.data
 }
 
 export async function updatePostCaption(id:  string, caption: string | null): Promise<Post> {

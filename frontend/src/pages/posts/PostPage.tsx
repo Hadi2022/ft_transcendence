@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { getPostById, type Post } from "../../services/posts";
 import { ApiError } from "../../services/api";
 import PostMenu from "../../components/posts/PostMenu";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
+import LikeButton from "../../components/posts/LikeButton";
+import { usePostLikes } from "../../hooks/usePostLikes";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -33,13 +35,25 @@ export default function PostPage() {
             navigate(location.pathname, {replace: true, state: null})
     }, [justCreated, location.pathname, navigate])
 
-    function loadPost(postId: string) {
+    const { subscribe, getVersion, withLatestLike } = usePostLikes()
+
+    useEffect(() => subscribe(event => {
+        setResult(prev => {
+            if (prev?.status !== "ready" || prev.post.id !== event.postId) return prev
+            return event.type === "updated"
+                ? { ...prev, post: { ...prev.post, ...event.like } }
+                : { id: prev.id, status: "notFound" }
+        })
+    }), [subscribe])
+
+    const loadPost = useCallback((postId: string) => {
         const requestId = ++lastRequest.current
+        const since = getVersion()
         
         getPostById(postId)
             .then((post) => {
                 if (requestId !== lastRequest.current) return
-                setResult({ id: postId, status: "ready", post })
+                setResult({ id: postId, status: "ready", post: withLatestLike(post, since) })
             })
             .catch((err: unknown) => {
                 if (requestId !== lastRequest.current) return
@@ -48,7 +62,7 @@ export default function PostPage() {
                 else
                     setResult({ id: postId, status: "error" })
             })
-    }
+    }, [getVersion, withLatestLike])
 
     useEffect(() => {
         if (!id) return
@@ -57,7 +71,7 @@ export default function PostPage() {
         return () => {
             lastRequest.current += 1
         }
-    }, [id])
+    }, [id, loadPost])
 
     function handleRetry() {
         if (!id) return
@@ -173,9 +187,10 @@ export default function PostPage() {
                     <div aria-hidden="true"
                         className="min-h-40 flex-1 rounded-lg bg-soft-text/10" />
 
-                    { /* TODO: likes (future task) */ }
-                    <div aria-hidden="true"
-                        className="h-10 rounded-lg bg-soft-text/10" />
+                    <LikeButton postId={post.id}
+                                likeCount={post.likeCount}
+                                likedByMe={post.likedByMe}
+                                />
                 </aside>
             </article>
         </div>

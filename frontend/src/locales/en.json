@@ -208,7 +208,15 @@
 			"empty": "No posts yet.",
 			"previous": "Previous",
 			"next": "Next"
-		}
+		},
+        "like": {
+            "button": "Like",
+            "count_one": "{{count}} like",
+            "count_other": "{{count}} likes",
+            "error": "Couldn't update the like. Try again",
+            "genericError": "Something went wrong. Try again",
+            "unavailable": "This post is no longer available"
+        }
     },
     "settings": {
         "title": "Settings",
