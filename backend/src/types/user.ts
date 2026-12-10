@@ -59,15 +59,15 @@ export type UpdateUserData = {
     biography?: string | null | undefined
 }
 
-export type UserOrderBy = 'createdAt' | 'username'
+export type UserOrderBy = 'createdAt' | 'username' | undefined
 
 
 export type UserSearchParams = {
-    q?: string;
-    createdFrom?: Date;
-    createdTo?: Date;
-    order?: 'asc' | 'desc';
-    orderBy?: UserOrderBy;
+    q?: string | undefined;
+    createdFrom?: Date |undefined;
+    createdTo?: Date | undefined;
+    order?: 'asc' | 'desc' | undefined;
+    order_by?: UserOrderBy;
     limit: number;
     offset: number;
 };

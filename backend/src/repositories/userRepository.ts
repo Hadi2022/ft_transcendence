@@ -23,24 +23,25 @@ interface FindUsersParams {
 
 export async function findMany(userSearchParams: UserSearchParams): Promise<ListUsersResult> {
 
-    const { q, createdFrom, createdTo, order, orderBy, limit, offset } = userSearchParams;
+    const { q, createdFrom, createdTo, order, order_by, limit, offset } = userSearchParams;
     const searchTerm = q?.trim();
     const where: Prisma.UserWhereInput = {};
-    if (searchTerm) {
-        where.OR = [
-            { username: { contains: searchTerm, mode: 'insensitive' } },
-        ];
-    }
+   if (searchTerm) {
+    where.username = {
+        contains: searchTerm,
+        mode: 'insensitive',
+    };
+}
     if (createdFrom || createdTo) {
         where.createdAt = {
             ...(createdFrom && { gte: createdFrom }),
             ...(createdTo && { lt: createdTo }),
         };
     }
-    const orderByClause: Prisma.UserOrderByWithRelationInput = {};
-    if (orderBy) {
-        orderByClause[orderBy] = order ?? 'asc';
-    }
+    const orderByClause: Prisma.UserOrderByWithRelationInput[] = [
+        { [order_by ?? 'createdAt']: order ?? 'asc' },
+        { id: 'asc' },
+    ];
     const [data, total] = await Promise.all([
         prisma.user.findMany({
             where,
