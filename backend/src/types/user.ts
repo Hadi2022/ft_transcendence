@@ -60,3 +60,21 @@ export type UpdateUserData = {
 }
 
 export type UserOrderBy = 'createdAt' | 'username'
+
+
+export type UserSearchParams = {
+    q?: string;
+    createdFropm?: Date;
+    createdTo?: Date;
+    order?: 'asc' | 'desc';
+    orderBy?: UserOrderBy;
+    limit?: number;
+    offset?: number;
+};
+
+export type ListUsersResult = {
+    data: UserProfile[];
+    pagination: {
+        total: number;
+    };
+};
