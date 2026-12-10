@@ -3394,11 +3394,11 @@ components:
           minLength: 1
           pattern: '\S'
           description: >-
-            Plain text comment content. Leading and trailing
-            whitespace is removed before validation.
-            The trimmed content must contain between 1 and
-            500 Unicode code points.
-            Empty or whitespace-only content is rejected.
+            Plain-text comment content. Leading and trailing whitespace
+            is trimmed before validation. The resulting content must
+            contain between 1 and 500 Unicode code points.
+            Null characters (U+0000) and unpaired UTF-16 surrogates
+            are rejected.
           examples:
             - Great post!
 
@@ -3423,7 +3423,9 @@ components:
           type: string
           minLength: 1
           maxLength: 500
-          description: Trimmed plain text comment content
+          description: >
+            Validated and trimmed plain-text comment content.
+            Contains no null characters or unpaired UTF-16 surrogates.
         createdAt:
           type: string
           format: date-time

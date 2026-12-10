@@ -10,6 +10,10 @@ export const commentContentField = z
         (content) => Array.from(content).length <= 500,
         E.INVALID_VALUE
     )
+    .refine(
+        (content) => !/[\u0000\uD800-\uDFFF]/u.test(content),
+        E.INVALID_VALUE
+    )
 
 export const createCommentSchema = z.object({
     content: commentContentField
