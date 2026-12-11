@@ -62,7 +62,7 @@ const getUsers = async (req: Request, res: Response) => {
         })
     }
 
-    if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom > parsed.data.createdTo) {
+    if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom >= parsed.data.createdTo) {
         throw new BadRequestError({
             code: ErrorCodes.VALIDATION_ERROR,
             message: 'Invalid query parameters',

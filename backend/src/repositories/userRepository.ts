@@ -19,12 +19,13 @@ export async function findMany(userSearchParams: UserSearchParams): Promise<List
     const { q, createdFrom, createdTo, order, order_by, limit, offset } = userSearchParams;
     const searchTerm = q?.trim();
     const where: Prisma.UserWhereInput = {};
-   if (searchTerm) {
-    where.username = {
-        contains: searchTerm,
-        mode: 'insensitive',
-    };
-}
+    if (searchTerm) {
+        const escapedSearchTerm = searchTerm.replace(/[\\%_]/g, '\\$&');
+        where.username = {
+            contains: escapedSearchTerm,
+            mode: 'insensitive',
+        };
+    }
     if (createdFrom || createdTo) {
         where.createdAt = {
             ...(createdFrom && { gte: createdFrom }),
@@ -32,8 +33,10 @@ export async function findMany(userSearchParams: UserSearchParams): Promise<List
         };
     }
     const orderByClause: Prisma.UserOrderByWithRelationInput[] = [
-        { [order_by ?? 'createdAt']: order ?? 'asc' },
-        { id: 'asc' },
+        order_by === 'username'
+            ? { username: order ?? 'desc' }
+            : { createdAt: order ?? 'desc' },
+        { id: 'desc' },
     ];
     const [data, total] = await Promise.all([
         prisma.user.findMany({
