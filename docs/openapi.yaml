@@ -633,8 +633,8 @@ paths:
                   avatarUrl: /uploads/avatars/0b0f5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47.webp
                   isVerified: false
                   createdAt: '2026-10-31T12:00:00.000Z'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+        '204':
+          description: User is not logged in (has no session)
         '404':
           description: User not found
           content:

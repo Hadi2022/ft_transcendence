@@ -30,18 +30,11 @@ export default function MainLayout() {
         getCurrentUser()
             .then((user) => {
                 if (requestId !== lastRequest.current) return
-                setIsAuth(true)
-                setMyUsername(user.username)
-                setMyUserId(user.id)
+                setIsAuth(user ? true : false)
+                setMyUsername(user?.username ?? null)
+                setMyUserId(user?.id ?? null)
             })
-            .catch((err: unknown) => {
-                if (requestId !== lastRequest.current) return
-                if (err instanceof ApiError && err.status === 401) {
-                    setIsAuth(false)
-                    setMyUsername(null)
-                    setMyUserId(null)
-                }
-            })
+            .catch(() => null)
     }
 
     useEffect(() => {

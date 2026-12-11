@@ -79,7 +79,10 @@ const getUsers = async (req: Request, res: Response) => {
 
 }
 
-const getCurrentUser = async (req: AuthenticatedRequest, res: Response) => {
+const getCurrentUser = async (req: Request, res: Response) => {
+
+    if (!req.user)
+        return res.status(204).send()
 
     const user = await findUserOwnProfileById(req.user.id)
 
