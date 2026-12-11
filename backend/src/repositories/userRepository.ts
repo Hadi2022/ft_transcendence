@@ -36,7 +36,7 @@ export async function findMany(userSearchParams: UserSearchParams): Promise<List
         order_by === 'username'
             ? { username: order ?? 'desc' }
             : { createdAt: order ?? 'desc' },
-        { id: 'desc' },
+        { id: order ?? 'desc' },
     ];
     const [data, total] = await Promise.all([
         prisma.user.findMany({
