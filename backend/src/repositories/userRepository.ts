@@ -1,8 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma/prisma.ts';
-import type { NewUserData, UpdateUserData, User, UserProfile, OwnProfile, UserOrderBy, NewUserDataGoogle, UserSearchParams, ListUsersResult } from '../types/user.ts';
+import type { NewUserData, UpdateUserData, User, UserProfile, OwnProfile, NewUserDataGoogle, UserSearchParams, ListUsersResult } from '../types/user.ts';
 import { UniqueConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { Order } from '../types/query.ts';
 import { generateBaseUsername } from '../utils/username.ts';
 
 export const ownProfileOmit = {
@@ -16,13 +15,7 @@ export const userProfileOmit = {
     email: true,
 } satisfies Prisma.UserOmit;
 
-interface FindUsersParams {
-    order?: Order | undefined;
-    orderBy?: UserOrderBy | undefined;
-}
-
 export async function findMany(userSearchParams: UserSearchParams): Promise<ListUsersResult> {
-
     const { q, createdFrom, createdTo, order, order_by, limit, offset } = userSearchParams;
     const searchTerm = q?.trim();
     const where: Prisma.UserWhereInput = {};

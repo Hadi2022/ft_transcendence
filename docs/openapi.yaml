@@ -529,15 +529,34 @@ paths:
     get:
       tags:
         - Users
-      summary: Retrieve a list of users
+      summary: Retrieve a list of users with optional search and ordering
       description: >-
-        Returns a list of users, by default sorted by creation time in
-        descending order. Ties are broken by user ID. At most 100 users are
-        returned (temporary cap until pagination is implemented).
+        Returns a list of users, optionally filtered by a search term and ordered by specified fields.
+        Supports pagination through limit and offset query parameters.
       operationId: getUserList
       security: []
 
       parameters:
+        - name: q
+          in: query
+          required: false
+          description: Search term to filter users by username (case-insensitive)
+          schema:
+            type: string
+        - name: createdFrom
+          in: query
+          required: false
+          description: Filter users created after this date (ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
+        - name: createdTo
+          in: query
+          required: false
+          description: Filter users created before this date (ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
         - name: order
           in: query
           required: false
@@ -546,7 +565,6 @@ paths:
             type: string
             enum: [asc, desc]
             default: desc
-
         - name: order_by
           in: query
           required: false
@@ -555,28 +573,59 @@ paths:
             type: string
             enum: [created_at, username]
             default: created_at
-
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of users to return (default 20, max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          description: Number of users to skip for pagination (default 0)
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         '200':
           description: Successfully returned list of users
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - data
-                properties:
-                  data:
-                    type: object
-                    required:
-                      - users
-                    properties:
-                      users:
-                        type: array
-                        items:
-                          $ref: '#/components/schemas/UserProfile'
+                $ref: '#/components/schemas/UserListProfile'
+              examples:              
+                with_data:
+                  summary: Default example
+                  value:
+                    data:
+                    - id: 2c5e3619-cbed-4a02-a1e3-9807f0b2989c
+                      username: alejandro_test
+                      name: null
+                      biography: null
+                      avatarUrl: null
+                      isVerified: false
+                      createdAt: '2026-10-31T17:10:37.131Z'
+                    - id: 3f9c2b7e-5d1a-4c8b-9e2f-7a6b1d0c4e83
+                      username: hadi
+                      name: hadi
+                      biography: I hate big tech
+                      avatarUrl: /uploads/avatars/0b0f5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47.webp
+                      isVerified: false
+                      createdAt: '2026-10-31T12:00:00.000Z'
+                    pagination:
+                      total: 2
+                without_data:
+                  summary: Example without data
+                  value:
+                    data: []
+                    pagination:
+                      total: 0
         '400':
-          description: Invalid ordering query parameters
+          description: Invalid query parameters
           content:
             application/json:
               schema:
@@ -590,7 +639,7 @@ paths:
                       message: Invalid query parameters
                       details:
                         order: INVALID_ORDER
-                invalidOrderBy:
+                invalidOrder_by:
                   summary: Invalid sort field
                   value:
                     error:
@@ -598,6 +647,54 @@ paths:
                       message: Invalid query parameters
                       details:
                         order_by: INVALID_ORDER_BY
+                invalidLimit:
+                  summary: Limit exceeds maximum allowed value
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        limit: INVALID_VALUE
+                invalidOffset:
+                  summary: Offset is negative
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        offset: INVALID_VALUE
+                invalidCreatedFrom:
+                  summary: Invalid createdFrom date format
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdFrom: INVALID
+                invalidCreatedTo:
+                  summary: Invalid createdTo date format
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdTo: INVALID
+                invalidDateRange:
+                  summary: createdFrom is after createdTo
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdFrom: INVALID_VALUE
+                invalidq:
+                  summary: Search term is too long
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        q: INVALID                
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -2911,7 +3008,26 @@ components:
             email:
               type: string
               format: email
-
+    UserListProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserProfile'
+        pagination:
+            $ref: '#/components/schemas/PaginationMeta'
+    PostResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Post'
     FriendRequest:
       type: object
       description: A friend request between two users, pending or accepted
@@ -3124,13 +3240,7 @@ components:
             $ref: '#/components/schemas/Post'
         pagination:
             $ref: '#/components/schemas/PaginationMeta'
-    PostResponse:
-      type: object
-      required:
-        - data
-      properties:
-        data:
-          $ref: '#/components/schemas/Post'
+
     Post:
       type: object
       description: A post created by a user
