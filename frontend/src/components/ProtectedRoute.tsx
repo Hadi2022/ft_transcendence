@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCurrentUser } from "../services/auth";
-import { ApiError } from "../services/api";
 import { Navigate, Outlet, useOutletContext } from "react-router";
 
 export default function ProtectedRoute() {
@@ -17,16 +16,14 @@ export default function ProtectedRoute() {
         const requestId = lastRequest.current
 
         getCurrentUser()
-            .then(() => {
+            .then((user) => {
                 if (requestId !== lastRequest.current) return
-                setStatus("auth")
+                
+                setStatus(user ? "auth" : "guest")
             })
-            .catch((err: unknown) => {
+            .catch(() => {
                 if (requestId !== lastRequest.current) return
-                if (err instanceof ApiError && err.status === 401)
-                    setStatus("guest")
-                else
-                    setStatus("error")
+                setStatus("error")
             })
     }
 
