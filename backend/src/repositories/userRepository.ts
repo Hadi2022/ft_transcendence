@@ -1,8 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma/prisma.ts';
-import type { NewUserData, UpdateUserData, User, UserProfile, OwnProfile, UserOrderBy, NewUserDataGoogle } from '../types/user.ts';
+import type { NewUserData, UpdateUserData, User, UserProfile, OwnProfile, NewUserDataGoogle, UserSearchParams, ListUsersResult } from '../types/user.ts';
 import { UniqueConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { Order } from '../types/query.ts';
 import { generateBaseUsername } from '../utils/username.ts';
 
 export const ownProfileOmit = {
@@ -16,18 +15,42 @@ export const userProfileOmit = {
     email: true,
 } satisfies Prisma.UserOmit;
 
-interface FindUsersParams {
-    order?: Order | undefined;
-    orderBy?: UserOrderBy | undefined;
+export async function findMany(userSearchParams: UserSearchParams): Promise<ListUsersResult> {
+    const { q, createdFrom, createdTo, order, order_by, limit, offset } = userSearchParams;
+    const searchTerm = q?.trim();
+    const where: Prisma.UserWhereInput = {};
+    if (searchTerm) {
+        const escapedSearchTerm = searchTerm.replace(/[\\%_]/g, '\\$&');
+        where.username = {
+            contains: escapedSearchTerm,
+            mode: 'insensitive',
+        };
+    }
+    if (createdFrom || createdTo) {
+        where.createdAt = {
+            ...(createdFrom && { gte: createdFrom }),
+            ...(createdTo && { lt: createdTo }),
+        };
+    }
+    const orderByClause: Prisma.UserOrderByWithRelationInput[] = [
+        order_by === 'username'
+            ? { username: order ?? 'desc' }
+            : { createdAt: order ?? 'desc' },
+        { id: order ?? 'desc' },
+    ];
+    const [data, total] = await Promise.all([
+        prisma.user.findMany({
+            where,
+            orderBy: orderByClause,
+            take: limit,
+            skip: offset,
+            omit: userProfileOmit
+        }),
+        prisma.user.count({ where })
+    ]);
+    return { data, pagination: { total } };
 }
-
-export async function findMany({ order = 'desc', orderBy = 'createdAt' }: FindUsersParams): Promise<UserProfile[]> {
-    return prisma.user.findMany({
-        orderBy: [{ [orderBy]: order }, { id: order }],
-        take: 100, // temporary cap, pagination will replace this
-        omit: userProfileOmit
-    });
-}
+        
 
 export async function findByEmail(
     _email: string

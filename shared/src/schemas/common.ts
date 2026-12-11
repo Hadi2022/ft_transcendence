@@ -26,3 +26,19 @@ export const queryParamsSchema = z.object({
 	offset:offsetParam,
 	userId:userIdParamSchema,
 }).strict()
+
+const isoDateSchema = z.iso.datetime({
+    offset: true,
+}).transform((value) => new Date(value));
+
+const orderBySchema = z.enum(['created_at', 'username'], E.INVALID_ORDER_BY)
+
+export const queryParamsSearchUserSchema = z.object({
+	q: z.string().trim().max(100).optional(),
+	createdFrom: isoDateSchema.optional(),
+	createdTo: isoDateSchema.optional(),
+	order: orderSchema.optional(),
+	order_by: orderBySchema.optional(),
+	limit: limitParam,
+	offset: offsetParam,
+})

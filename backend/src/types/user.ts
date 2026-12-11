@@ -59,4 +59,22 @@ export type UpdateUserData = {
     biography?: string | null | undefined
 }
 
-export type UserOrderBy = 'createdAt' | 'username'
+export type UserOrderBy = 'createdAt' | 'username' | undefined
+
+
+export type UserSearchParams = {
+    q?: string | undefined;
+    createdFrom?: Date |undefined;
+    createdTo?: Date | undefined;
+    order?: 'asc' | 'desc' | undefined;
+    order_by?: UserOrderBy;
+    limit: number;
+    offset: number;
+};
+
+export type ListUsersResult = {
+    data: UserProfile[];
+    pagination: {
+        total: number;
+    };
+};
