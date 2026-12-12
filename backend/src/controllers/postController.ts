@@ -1,4 +1,4 @@
-import { idParamSchema, queryParamsSchema } from "@transcendence/shared/schemas/common";
+import { idParamSchema, queryParamsSearchPostSchema } from "@transcendence/shared/schemas/common";
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../types/express/Request.js";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../errors/HttpErrors.ts";
@@ -7,6 +7,7 @@ import { formatZodErrors } from "../utils/zod.ts";
 import * as postService from '../services/postService.ts'
 import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
 import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
+import { ErrorDetails } from "@transcendence/shared/errors/error-details";
 
 
 const deletePost = async (
@@ -123,15 +124,27 @@ const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 
 const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 
-	const parsed = queryParamsSchema.safeParse(req.query)
+	const parsed = queryParamsSearchPostSchema.safeParse(req.query)
 	if (!parsed.success)
 		throw new BadRequestError({
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Invalid post query parameters',
 			details: formatZodErrors(parsed.error),
 		})
+	if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom >= parsed.data.createdTo)	
+		throw new BadRequestError({
+			code: ErrorCodes.VALIDATION_ERROR,
+			message: 'Invalid query parameters',
+			details: {
+				createdFrom: ErrorDetails.INVALID_VALUE,
+				createdTo: ErrorDetails.INVALID_VALUE
+			}
+		})
 	try {
-		const { data, pagination } = await postService.getPosts(parsed.data, req.user.id)
+		const { data, pagination } = await postService.getPosts({
+			...parsed.data,
+			order_by: parsed.data.order_by === 'created_at' ? 'createdAt' : parsed.data.order_by
+		}, req.user.id)
 		return res.status(200).json({ data, pagination })
 	} catch (error) {
 		throw error

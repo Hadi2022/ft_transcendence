@@ -73,7 +73,10 @@ const getUsers = async (req: Request, res: Response) => {
         })
     }
 
-    const users = await listUserProfiles(parsed.data)
+    const users = await listUserProfiles({
+        ...parsed.data,
+        order_by: parsed.data.order_by === 'created_at' ? 'createdAt' : parsed.data.order_by
+    })
 
     res.status(200).json(users)
 
