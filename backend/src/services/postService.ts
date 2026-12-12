@@ -9,6 +9,11 @@ import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 
 interface queryParamsPosts {
+	q?: string | undefined,
+	createdFrom?: Date | undefined,
+	createdTo?: Date | undefined,
+	order?: 'asc' | 'desc' | undefined,
+	order_by?: 'createdAt' | 'username' | undefined,
 	limit: number,
 	offset: number,
 	userId?: string | undefined

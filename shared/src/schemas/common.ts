@@ -38,7 +38,11 @@ export const queryParamsSearchUserSchema = z.object({
 	createdFrom: isoDateSchema.optional(),
 	createdTo: isoDateSchema.optional(),
 	order: orderSchema.optional(),
-	order_by: orderBySchema.optional(),
+	order_by: z.enum(['created_at']).optional(),
 	limit: limitParam,
 	offset: offsetParam,
 })
+
+export const queryParamsSearchPostSchema = queryParamsSearchUserSchema.extend({
+	userId: userIdParamSchema,
+}).strict()
