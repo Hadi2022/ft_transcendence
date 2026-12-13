@@ -2120,6 +2120,7 @@ paths:
         Returns a paginated list of posts along with their pagination metadata.
         Allows for optional filtering by author using `userId`.
         Also supports searching by caption and sorting by creation date.
+        Each query parameter may be specified only once; repeated query parameters are rejected.
       operationId: listPosts
       tags:
         - Posts
@@ -2129,20 +2130,24 @@ paths:
         - name: q
           in: query
           required: false
-          description: Search term to filter posts by caption (case-insensitive)
+          description: >-
+            Search term to filter posts by caption (case-insensitive).
+            Leading and trailing whitespace is trimmed before validation and searching;
+            the maximum length is 100 characters after trimming.
           schema:
             type: string
+            maxLength: 100
         - name: createdFrom
           in: query
           required: false
-          description: Filter posts created after this date (ISO 8601 format)
+          description: Filter posts created at or after this date (inclusive, ISO 8601 format)
           schema:
             type: string
             format: date-time
         - name: createdTo
           in: query
           required: false
-          description: Filter posts created before this date (ISO 8601 format)
+          description: Filter posts created before this date (exclusive, ISO 8601 format)
           schema:
             type: string
             format: date-time
@@ -2160,6 +2165,7 @@ paths:
           description: Field used to sort posts
           schema:
             type: string
+            enum: [created_at]
             default: created_at
         - name: limit
           in: query

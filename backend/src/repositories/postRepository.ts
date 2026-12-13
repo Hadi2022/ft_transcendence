@@ -3,7 +3,7 @@ import type { NewPostData, Post, PostDelete, ListPostsResult } from '../types/po
 import { Prisma } from '@prisma/client';
 import { userProfileOmit } from './userRepository.ts';
 import { GenericConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { ListParams, searchSortedListParams } from '../types/query.ts';
+import type { searchSortedListParams } from '../types/query.ts';
 
 /** Includes interaction counts and the viewer's like status. */
 const interactionInfoInclude = (userId: string) => ({
@@ -171,7 +171,7 @@ export async function listPosts(postParams: searchSortedListParams, viewerId: st
             ...(createdTo && { lt: createdTo }),
         };
     }
-    const orderByClause: Prisma.UserOrderByWithRelationInput[] = [
+    const orderByClause: Prisma.PostOrderByWithRelationInput[] = [
         order_by === 'createdAt'
             ? { createdAt: order ?? 'desc' }
             : { createdAt: order ?? 'desc' },

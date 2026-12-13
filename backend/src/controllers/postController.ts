@@ -131,7 +131,7 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 			message: 'Invalid post query parameters',
 			details: formatZodErrors(parsed.error),
 		})
-	if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom >= parsed.data.createdTo)	
+	if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom >= parsed.data.createdTo)
 		throw new BadRequestError({
 			code: ErrorCodes.VALIDATION_ERROR,
 			message: 'Invalid query parameters',
@@ -140,16 +140,11 @@ const getPosts = async (req: AuthenticatedRequest, res: Response) => {
 				createdTo: ErrorDetails.INVALID_VALUE
 			}
 		})
-	try {
-		const { data, pagination } = await postService.getPosts({
-			...parsed.data,
-			order_by: parsed.data.order_by === 'created_at' ? 'createdAt' : parsed.data.order_by
-		}, req.user.id)
-		return res.status(200).json({ data, pagination })
-	} catch (error) {
-		throw error
-	}
-
+	const { data, pagination } = await postService.getPosts({
+		...parsed.data,
+		order_by: parsed.data.order_by === 'created_at' ? 'createdAt' : parsed.data.order_by
+	}, req.user.id)
+	return res.status(200).json({ data, pagination })
 }
 
 const likePost = async (req: AuthenticatedRequest, res: Response) => {
