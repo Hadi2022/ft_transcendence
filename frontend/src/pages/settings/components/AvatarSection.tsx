@@ -61,6 +61,10 @@ export default function AvatarSection({ avatarUrl, onAvatarChange, disabled, onP
     async function syncAvatarAfterConflict(signal: AbortSignal) {
         try {
             const user = await getCurrentUser(signal)
+
+            if (!user)
+                return
+
             if (!signal.aborted)
                 onAvatarChange(user.avatarUrl)
         } catch {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { getCurrentUser } from "../services/auth"
 import { Navigate, Outlet } from "react-router"
-import { ApiError } from "../services/api";
 import { useTranslation } from "react-i18next";
 
 export default function GuestRoute() {
@@ -16,16 +15,15 @@ export default function GuestRoute() {
         const requestId = lastRequest.current
 
         getCurrentUser()
-            .then(() => {
+            .then((user) => {
                 if (requestId !== lastRequest.current) return
-                setStatus("auth")
+
+                setStatus(user ? "auth" : "guest")
+
             })
-			.catch((err: unknown) => {
+			.catch(() => {
                 if (requestId !== lastRequest.current) return
-				if (err instanceof ApiError && err.status === 401)
-					setStatus("guest")
-				else
-					setStatus("error")
+                setStatus("error")
 			})
     }
 
