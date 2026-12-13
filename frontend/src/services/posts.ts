@@ -12,6 +12,7 @@ export type Post = {
     user: UserProfile
     likeCount: number
     likedByMe: boolean | null
+    commentCount: number
 }
 
 export type PostLikeState = {
