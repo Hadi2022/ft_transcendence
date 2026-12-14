@@ -7,6 +7,7 @@ import CommentItem from "./CommentItem"
 import PostsPagination from "../posts/PostsPagination"
 import CommentForm from "./CommentForm"
 import ConfirmDialog from "../ConfirmDialog"
+import { usePostCommentCounts } from "../../hooks/usePostCommentCounts"
 
 function getDeleteErrorKey(err: unknown): string {
     if (err instanceof TypeError)
@@ -28,6 +29,7 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
     const headingId = useId()
 
     const { result, page, totalPages, isLoading, goToPage, retry, reload, reloadLast } = useComments(postId, onCountChange)
+    const { refreshCommentCount } = usePostCommentCounts()
 
     const [toDelete, setToDelete] = useState<Comment|null>(null)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -36,6 +38,7 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
 
     function handleCreated() {
         reloadLast()
+        void refreshCommentCount(postId)
     }
 
     function handleAskDelete(comment: Comment) {
@@ -59,10 +62,12 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
             await deleteComment(postId, toDelete.id)
             setToDelete(null)
             reload()
+            void refreshCommentCount(postId)
         } catch (err) {
             if (err instanceof ApiError && err.status === 404) {
                 setToDelete(null)
                 reload()
+                void refreshCommentCount(postId)
             } else {
                 setDeleteError(getDeleteErrorKey(err))
             }

@@ -8,6 +8,7 @@ import type { MainLayoutContext } from "../../layouts/MainLayout";
 import LikeButton from "../../components/posts/LikeButton";
 import { usePostLikes } from "../../hooks/usePostLikes";
 import CommentsSection from "../../components/comments/CommentsSection";
+import { usePostCommentCounts } from "../../hooks/usePostCommentCounts";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -47,14 +48,29 @@ export default function PostPage() {
         })
     }), [subscribe])
 
+    const {
+        subscribe: subscribeCommentCounts,
+        getVersion: getCommentCountVersion,
+        withLatestCommentCount
+    } = usePostCommentCounts()
+
+    useEffect(() => subscribeCommentCounts(event => {
+        setResult(prev => 
+            prev?.status !== "ready" || prev.post.id !== event.postId
+            ? prev
+            : { ...prev, post: { ...prev.post, commentCount: event.commentCount } }
+        )
+    }), [subscribeCommentCounts])
+
     const loadPost = useCallback((postId: string) => {
         const requestId = ++lastRequest.current
         const since = getVersion()
+        const commentSince = getCommentCountVersion()
         
         getPostById(postId)
             .then((post) => {
                 if (requestId !== lastRequest.current) return
-                setResult({ id: postId, status: "ready", post: withLatestLike(post, since) })
+                setResult({ id: postId, status: "ready", post: withLatestCommentCount(withLatestLike(post, since), commentSince) })
             })
             .catch((err: unknown) => {
                 if (requestId !== lastRequest.current) return
@@ -63,7 +79,7 @@ export default function PostPage() {
                 else
                     setResult({ id: postId, status: "error" })
             })
-    }, [getVersion, withLatestLike])
+    }, [getVersion, withLatestLike, getCommentCountVersion, withLatestCommentCount])
 
     useEffect(() => {
         if (!id) return

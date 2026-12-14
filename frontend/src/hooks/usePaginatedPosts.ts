@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
 import { getPosts, type Post } from "../services/posts"
+import { usePostCommentCounts } from "./usePostCommentCounts"
 import { usePostLikes } from "./usePostLikes"
 
 type PaginatedPostsOptions = {
@@ -33,7 +34,7 @@ export function usePaginatedPosts({
         : 0
 
     const [retryCount, setRetryCount] = useState(0)
-
+    
     const { subscribe, getVersion, withLatestLike } = usePostLikes()
 
     useEffect(() => subscribe(event => {
@@ -43,15 +44,37 @@ export function usePaginatedPosts({
 
             if (event.type === "updated")
                 return { ...prev, posts: prev.posts.map(post => 
-                    post.id === event.postId ? { ...post, ...event.like } : post ) }
-
-            return { ...prev, 
+                    post.id === event.postId ? { ...post, ...event.like } : post
+                )}
+            return { ...prev,
                     posts: prev.posts.filter(post => post.id !== event.postId),
                     total: Math.max(0, prev.total - 1),
                     postRemoved: true
-                }
+            }
         })
     }), [subscribe])
+
+    const {
+        subscribe: subscribeCommentCounts,
+        getVersion: getCommentCountVersion,
+        withLatestCommentCount
+    } = usePostCommentCounts()
+
+    useEffect(() => subscribeCommentCounts(event => {
+        setResult(prev => {
+            if (prev.status !== "ready") return prev
+            if (!prev.posts.some(post => post.id === event.postId)) return prev
+
+            return {
+                ...prev,
+                posts: prev.posts.map(post => 
+                    post.id === event.postId
+                        ? { ...post, commentCount: event.commentCount }
+                        : post
+                )
+            }
+        })
+    }), [subscribeCommentCounts])
 
     useEffect(() => {
 
@@ -60,6 +83,7 @@ export function usePaginatedPosts({
         async function loadPosts() {
             try {
                 const since = getVersion()
+                const commentSince = getCommentCountVersion()
                 const response = await getPosts({
                     userId,
                     limit: pageSize,
@@ -89,7 +113,9 @@ export function usePaginatedPosts({
 
                 setResult({
                     status: "ready",
-                    posts: response.data.map(post => withLatestLike(post, since)),
+                    posts: response.data.map(post =>
+                        withLatestCommentCount(withLatestLike(post, since), commentSince)
+                    ),
                     total: response.pagination.total,
                     page: page
                 })
@@ -108,7 +134,8 @@ export function usePaginatedPosts({
             controller.abort()
         }
 
-    }, [userId, page, pageSize, retryCount, setSearchParams, getVersion, withLatestLike])
+    }, [userId, page, pageSize, retryCount, setSearchParams, getVersion, withLatestLike,
+        getCommentCountVersion, withLatestCommentCount])
 
     function handleRetry() {
         setResult({ status: "loading" })
