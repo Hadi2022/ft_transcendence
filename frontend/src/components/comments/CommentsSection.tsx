@@ -121,12 +121,14 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
     }
 
     return (
-        <section aria-labelledby={headingId} className="flex flex-col gap-4">
+        <section aria-labelledby={headingId} className="flex min-h-0 flex-1 flex-col gap-4">
             <h2 id={headingId} className="text-sm font-semibold uppercase tracking-wide">
                 { t("posts.comments.title") }
             </h2>
 
-            { renderList() }
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                { renderList() }
+            </div>
 
             <CommentForm postId={postId} onCreated={handleCreated} />
 

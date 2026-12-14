@@ -161,7 +161,7 @@ export default function PostPage() {
                 </div>
 
                 { /* Side panel */ }
-                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4">
+                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4 md:max-h-[80vh]">
                     <header className="flex items-center gap-3">
                         <img src={post.user.avatarUrl ?? DEFAULT_AVATAR} alt=""
                             onError={(e) => {
