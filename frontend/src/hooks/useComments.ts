@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { getComments, type Comment } from "../services/comments"
 
 export const COMMENTS_PAGE_SIZE = 20
@@ -13,6 +13,7 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
     const [result, setResult] = useState<CommentsResult>({ status: "loading" })
     const [page, setPage] = useState(0)
     const [reloadCount, setReloadCount] = useState(0)
+    const goLastRef = useRef(false)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -27,13 +28,17 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
                 onTotalChange(response.total)
 
                 const lastValidPage = Math.max(0, Math.ceil(response.total / COMMENTS_PAGE_SIZE) - 1)
-                if (page > lastValidPage) {
+                const mustMove = page > lastValidPage
+                    || (goLastRef.current && page !== lastValidPage)
+
+                if (mustMove) {
                     setPage(lastValidPage)
                     return
                 }
+                goLastRef.current = false
 
                 setResult({ status: "ready", comments: response.comments,
-                            total: response.total, page})
+                    total: response.total, page })
             } catch {
                 if (controller.signal.aborted)
                     return
@@ -47,6 +52,7 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
     }, [postId, page, reloadCount, onTotalChange])
 
     function goToPage(newPage: number) {
+        goLastRef.current = false
         setResult({ status: "loading" })
         setPage(newPage)
     }
@@ -56,8 +62,12 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
         setReloadCount(count => count + 1)
     }
 
-    function reload(targetPage: number = page) {
-        setPage(targetPage)
+    function reload() {
+        setReloadCount(count => count + 1)
+    }
+
+    function reloadLast() {
+        goLastRef.current = true
         setReloadCount(count => count + 1)
     }
 
@@ -67,5 +77,5 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
         ? Math.ceil(result.total / COMMENTS_PAGE_SIZE)
         : 0
 
-    return { result, page, totalPages, isLoading, goToPage, retry, reload }
+    return { result, page, totalPages, isLoading, goToPage, retry, reload, reloadLast }
 }

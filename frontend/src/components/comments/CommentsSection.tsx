@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { ApiError } from "../../services/api"
 import { useId, useRef, useState } from "react"
-import { COMMENTS_PAGE_SIZE, useComments } from "../../hooks/useComments"
+import { useComments } from "../../hooks/useComments"
 import { deleteComment, type Comment } from "../../services/comments"
 import CommentItem from "./CommentItem"
 import PostsPagination from "../posts/PostsPagination"
@@ -27,7 +27,7 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
     const { t } = useTranslation()
     const headingId = useId()
 
-    const { result, page, totalPages, isLoading, goToPage, retry, reload } = useComments(postId, onCountChange)
+    const { result, page, totalPages, isLoading, goToPage, retry, reload, reloadLast } = useComments(postId, onCountChange)
 
     const [toDelete, setToDelete] = useState<Comment|null>(null)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -35,10 +35,7 @@ export default function CommentsSection({ postId, myUsername, onCountChange }: C
     const deletingRef = useRef(false)
 
     function handleCreated() {
-        if (result.status === "ready")
-            reload(Math.floor(result.total / COMMENTS_PAGE_SIZE))
-        else
-            reload()
+        reloadLast()
     }
 
     function handleAskDelete(comment: Comment) {
