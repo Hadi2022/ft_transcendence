@@ -216,6 +216,28 @@
             "error": "Couldn't update the like. Try again",
             "genericError": "Something went wrong. Try again",
             "unavailable": "This post is no longer available"
+        },
+        "comments": {
+            "title": "Comments",
+            "count_one": "{{count}} comment",
+            "count_other": "{{count}} comments",
+            "label": "Write a comment",
+            "placeholder": "Add a comment...",
+            "send": "Post",
+            "sending": "Posting...",
+            "loading": "Loading comments...",
+            "loadError": "Couldn't load the comments",
+            "empty": "No comments yet. Be the first!",
+            "delete": "Delete",
+            "deleting": "Deleting...",
+            "deleteTitle": "Delete comment",
+            "deleteConfirm": "Are you sure you want to delete this comment? This can't be undone",
+            "deleteError": "Couldn't delete the comment. Try again",
+            "createError": "Couldn't post the comment. Try again",
+            "invalid": "The comment is not valid (1–500 characters)",
+            "postNotFound": "This post is no longer available",
+            "network": "Couldn't connect to the server",
+            "sessionExpired": "Your session has expired. Please log in again"
         }
     },
     "settings": {
