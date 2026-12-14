@@ -216,6 +216,28 @@
             "error": "Kon de like niet bijwerken. Probeer het opnieuw",
             "genericError": "Er is iets misgegaan. Probeer het opnieuw",
             "unavailable": "Dit bericht is niet meer beschikbaar"
+        },
+        "comments": {
+            "title": "Reacties",
+            "count_one": "{{count}} reactie",
+            "count_other": "{{count}} reacties",
+            "label": "Schrijf een reactie",
+            "placeholder": "Voeg een reactie toe...",
+            "send": "Plaatsen",
+            "sending": "Bezig met plaatsen...",
+            "loading": "Reacties laden...",
+            "loadError": "Kon de reacties niet laden",
+            "empty": "Nog geen reacties. Wees de eerste!",
+            "delete": "Verwijderen",
+            "deleting": "Bezig met verwijderen...",
+            "deleteTitle": "Reactie verwijderen",
+            "deleteConfirm": "Weet je zeker dat je deze reactie wilt verwijderen? Dit kan niet ongedaan worden gemaakt",
+            "deleteError": "Kon de reactie niet verwijderen. Probeer het opnieuw",
+            "createError": "Kon de reactie niet plaatsen. Probeer het opnieuw",
+            "invalid": "De reactie is ongeldig (1–500 tekens)",
+            "postNotFound": "Dit bericht is niet meer beschikbaar",
+            "network": "Kon geen verbinding maken met de server",
+            "sessionExpired": "Je sessie is verlopen. Log opnieuw in"
         }
     },
     "settings": {

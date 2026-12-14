@@ -5,6 +5,7 @@ import PostImage from "./PostImage"
 import UserAvatar from "./UserAvatar"
 import PostMenu from "./PostMenu"
 import LikeButton from "./LikeButton"
+import { MessageCircle } from "lucide-react"
 
 type PostCardProps = {
     post: Post
@@ -24,7 +25,7 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
     if (variant === "profile")
         return (
             <Link to={`/posts/${post.id}`}
-                    className="block overflow-hidden rounded-md
+                    className="relative block overflow-hidden rounded-md
                                 focus-visible:outline-2 focus-visible:outline-offset-2
                                 focus-visible:outline-blue-400
 								cursor-pointer transition-all duration-200 ease-out
@@ -33,6 +34,15 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
                 <PostImage src={post.thumbnailUrl ?? post.multimediaUrl}
                     alt={imageAlt}
                     className="aspect-square w-full object-cover" />
+                <span aria-hidden="true"
+                        className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full
+                                    bg-black/60 px-2 py-0.5 text-xs text-white">
+                    <MessageCircle className="size-3.5" />
+                    { post.commentCount }
+                </span>
+                <span className="sr-only">
+                    { t("posts.comments.count", { count: post.commentCount })}
+                </span>
             </Link>
         )
 
@@ -62,9 +72,20 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
                 className="aspect-square w-full object-cover" />
 
             <div className="flex flex-col gap-2 p-3">
-                <LikeButton postId={post.id}
-                            likeCount={post.likeCount}
-                            likedByMe={post.likedByMe} />
+                <div className="flex flex-wrap items-center gap-4">
+                    <LikeButton postId={post.id}
+                                likeCount={post.likeCount}
+                                likedByMe={post.likedByMe} />
+
+                    <Link to={`/posts/${post.id}`}
+                            className="flex items-center gap-1 rounded-md text-sm text-soft-text
+                                        hover:text-text hover:underline
+                                        focus-visible:outline-2 focus-visible:outline-offset-2
+                                        focus-visible:outline-blue-400">
+                        <MessageCircle aria-hidden="true" className="size-5" />
+                        { t("posts.comments.count", { count: post.commentCount }) }
+                    </Link>
+                </div>
             
                 { post.caption && (
                     <p className="whitespace-pre-line break-words">{ post.caption }</p>

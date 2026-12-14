@@ -216,6 +216,28 @@
             "error": "No se ha podido actualizar el me gusta. Inténtalo de nuevo",
             "genericError": "Algo ha ido mal. Inténtalo de nuevo",
             "unavailable": "Esta publicación ya no está disponible"
+        },
+        "comments": {
+            "title": "Comentarios",
+            "count_one": "{{count}} comentario",
+            "count_other": "{{count}} comentarios",
+            "label": "Escribe un comentario",
+            "placeholder": "Añade un comentario...",
+            "send": "Publicar",
+            "sending": "Publicando...",
+            "loading": "Cargando comentarios...",
+            "loadError": "No se han podido cargar los comentarios",
+            "empty": "Todavía no hay comentarios. ¡Sé el primero!",
+            "delete": "Eliminar",
+            "deleting": "Eliminando...",
+            "deleteTitle": "Eliminar comentario",
+            "deleteConfirm": "¿Seguro que quieres eliminar este comentario? No se puede deshacer",
+            "deleteError": "No se ha podido eliminar el comentario. Inténtalo de nuevo",
+            "createError": "No se ha podido publicar el comentario. Inténtalo de nuevo",
+            "invalid": "El comentario no es válido (entre 1 y 500 caracteres)",
+            "postNotFound": "Esta publicación ya no está disponible",
+            "network": "No se ha podido conectar con el servidor",
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión"
         }
     },
     "settings": {

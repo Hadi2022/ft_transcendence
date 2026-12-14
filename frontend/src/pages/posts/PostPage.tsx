@@ -7,6 +7,8 @@ import PostMenu from "../../components/posts/PostMenu";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
 import LikeButton from "../../components/posts/LikeButton";
 import { usePostLikes } from "../../hooks/usePostLikes";
+import CommentsSection from "../../components/comments/CommentsSection";
+import { usePostCommentCounts } from "../../hooks/usePostCommentCounts";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -46,14 +48,29 @@ export default function PostPage() {
         })
     }), [subscribe])
 
+    const {
+        subscribe: subscribeCommentCounts,
+        getVersion: getCommentCountVersion,
+        withLatestCommentCount
+    } = usePostCommentCounts()
+
+    useEffect(() => subscribeCommentCounts(event => {
+        setResult(prev => 
+            prev?.status !== "ready" || prev.post.id !== event.postId
+            ? prev
+            : { ...prev, post: { ...prev.post, commentCount: event.commentCount } }
+        )
+    }), [subscribeCommentCounts])
+
     const loadPost = useCallback((postId: string) => {
         const requestId = ++lastRequest.current
         const since = getVersion()
+        const commentSince = getCommentCountVersion()
         
         getPostById(postId)
             .then((post) => {
                 if (requestId !== lastRequest.current) return
-                setResult({ id: postId, status: "ready", post: withLatestLike(post, since) })
+                setResult({ id: postId, status: "ready", post: withLatestCommentCount(withLatestLike(post, since), commentSince) })
             })
             .catch((err: unknown) => {
                 if (requestId !== lastRequest.current) return
@@ -62,7 +79,7 @@ export default function PostPage() {
                 else
                     setResult({ id: postId, status: "error" })
             })
-    }, [getVersion, withLatestLike])
+    }, [getVersion, withLatestLike, getCommentCountVersion, withLatestCommentCount])
 
     useEffect(() => {
         if (!id) return
@@ -78,6 +95,12 @@ export default function PostPage() {
         setResult(null)
         loadPost(id)
     }
+
+    const handleCommentCount = useCallback((count: number) => {
+        setResult(prev => prev?.status !== "ready" || prev.post.commentCount === count
+            ? prev
+            : { ...prev, post: {...prev.post, commentCount: count } })
+    }, [])
 
     if (!result || result.id !== id)
         return (
@@ -154,7 +177,7 @@ export default function PostPage() {
                 </div>
 
                 { /* Side panel */ }
-                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4">
+                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4 md:max-h-[80vh]">
                     <header className="flex items-center gap-3">
                         <img src={post.user.avatarUrl ?? DEFAULT_AVATAR} alt=""
                             onError={(e) => {
@@ -173,7 +196,11 @@ export default function PostPage() {
                         </div>
                         { post.user.username === myUsername && (
                             <PostMenu postId={post.id} caption={post.caption}
-                                        onPostUpdated={(updated) => setResult(prev => prev?.status === "ready" && prev.id === updated.id ? {...prev, post: updated } : prev )}
+                                        onPostUpdated={(updated) => setResult(prev =>
+                                            prev?.status === "ready" && prev.id === updated.id
+                                            ? { ...prev, post: { ...prev.post, caption: updated.caption, updatedAt: updated.updatedAt } }
+                                            : prev
+                                        )}
                                         onDeleted={() => navigate(`/users/${post.user.username}`, { replace: true })}
                                         onRefresh={handleRetry} />
                         )}
@@ -183,14 +210,20 @@ export default function PostPage() {
                         <p className="whitespace-pre-line break-words">{ post.caption }</p>
                     )}
 
-                    { /* TODO: comments (future task) */ }
-                    <div aria-hidden="true"
-                        className="min-h-40 flex-1 rounded-lg bg-soft-text/10" />
+                    <div className="flex flex-wrap items-center gap-4">
+                        <LikeButton postId={post.id}
+                                    likeCount={post.likeCount}
+                                    likedByMe={post.likedByMe} />
+                        <p className="text-sm text-soft-text">
+                            { t("posts.comments.count", { count: post.commentCount }) }
+                        </p>
+                    </div>
 
-                    <LikeButton postId={post.id}
-                                likeCount={post.likeCount}
-                                likedByMe={post.likedByMe}
-                                />
+                    <CommentsSection key={post.id}
+                                        postId={post.id}
+                                        myUsername={myUsername}
+                                        onCountChange={handleCommentCount} />
+
                 </aside>
             </article>
         </div>
