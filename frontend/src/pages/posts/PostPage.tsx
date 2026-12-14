@@ -7,6 +7,7 @@ import PostMenu from "../../components/posts/PostMenu";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
 import LikeButton from "../../components/posts/LikeButton";
 import { usePostLikes } from "../../hooks/usePostLikes";
+import CommentsSection from "../../components/comments/CommentsSection";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -78,6 +79,12 @@ export default function PostPage() {
         setResult(null)
         loadPost(id)
     }
+
+    const handleCommentCount = useCallback((count: number) => {
+        setResult(prev => prev?.status !== "ready" || prev.post.commentCount === count
+            ? prev
+            : { ...prev, post: {...prev.post, commentCount: count } })
+    }, [])
 
     if (!result || result.id !== id)
         return (
@@ -183,14 +190,20 @@ export default function PostPage() {
                         <p className="whitespace-pre-line break-words">{ post.caption }</p>
                     )}
 
-                    { /* TODO: comments (future task) */ }
-                    <div aria-hidden="true"
-                        className="min-h-40 flex-1 rounded-lg bg-soft-text/10" />
+                    <div className="flex flex-wrap items-center gap-4">
+                        <LikeButton postId={post.id}
+                                    likeCount={post.likeCount}
+                                    likedByMe={post.likedByMe} />
+                        <p className="text-sm text-soft-text">
+                            { t("posts.comments.count", { count: post.commentCount }) }
+                        </p>
+                    </div>
 
-                    <LikeButton postId={post.id}
-                                likeCount={post.likeCount}
-                                likedByMe={post.likedByMe}
-                                />
+                    <CommentsSection key={post.id}
+                                        postId={post.id}
+                                        myUsername={myUsername}
+                                        onCountChange={handleCommentCount} />
+
                 </aside>
             </article>
         </div>

@@ -18,7 +18,7 @@ function getDeleteErrorKey(err: unknown): string {
 
 type CommentsSectionProps = {
     postId: string
-    myUsername: string
+    myUsername: string | null
     onCountChange: (count: number) => void
 }
 
