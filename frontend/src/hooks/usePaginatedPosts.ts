@@ -129,7 +129,9 @@ export function usePaginatedPosts({
         setResult(prev => prev.status !== "ready" ? prev : {
             ...prev,
             posts: prev.posts.map(post => 
-                post.id === updated.id ? updated : post
+                post.id === updated.id
+                    ? { ...post, caption: updated.caption, updatedAt: updated.updatedAt }
+                    : post
             )
         })
     }
