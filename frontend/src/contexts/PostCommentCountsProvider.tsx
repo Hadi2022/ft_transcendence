@@ -3,11 +3,15 @@ import type { Post } from "../services/posts";
 import { getComments } from "../services/comments";
 import { PostCommentCountsContext, type CommentCountEvent, type CommentCountListener } from "./PostCommentCountsContext";
 
+const MAX_REFRESH_ATTEMPTS = 3
+
 export default function PostCommentCountsProvider({ children }: { children: ReactNode }) {
     const listeners = useRef(new Set<CommentCountListener>())
     const version = useRef(0)
     const latest = useRef(new Map<string, { commentCount: number, version: number }>())
-    const lastRequest = useRef(new Map<string, number>())
+
+    const clock = useRef(0)
+    const acceptedAt = useRef(new Map<string, number>())
 
     const subscribe = useCallback((listener: CommentCountListener) => {
         listeners.current.add(listener)
@@ -23,27 +27,40 @@ export default function PostCommentCountsProvider({ children }: { children: Reac
             : post
     }, [])
 
-    const refreshCommentCount = useCallback(async (postId: string) => {
-        const requestId = (lastRequest.current.get(postId) ?? 0) + 1
-        lastRequest.current.set(postId, requestId)
+    const beginRead = useCallback(() => ++clock.current, [])
 
-        try {
-            const { total } = await getComments(postId, 1, 0)
-            if (lastRequest.current.get(postId) !== requestId) return
+    const commitTotal = useCallback((postId: string, startedAt: number, total: number): boolean => {
+        const lastAccepted = acceptedAt.current.get(postId) ?? 0
 
-            version.current += 1
-            latest.current.set(postId, { commentCount: total, version: version.current })
+        if (startedAt < lastAccepted)
+            return false
 
-            const event: CommentCountEvent = { postId, commentCount: total }
-            listeners.current.forEach(listener => listener(event))
-        } catch {
-            // Without internet or deleted post: every view will be fixed in the next reload
-        }
+        acceptedAt.current.set(postId, ++clock.current)
+        version.current += 1
+        latest.current.set(postId, { commentCount: total, version: version.current})
+
+        const event: CommentCountEvent = { postId, commentCount: total }
+        listeners.current.forEach(listener => listener(event))
+        return true
     }, [])
 
+    const refreshCommentCount = useCallback(async (postId: string) => {
+        for (let attempt = 0; attempt < MAX_REFRESH_ATTEMPTS; attempt++) {
+            const startedAt = beginRead()
+            try {
+                const { total } = await getComments(postId, 1, 0)
+                if (commitTotal(postId, startedAt, total))
+                    return
+            } catch {
+                // Without internet or deleted post: every view will be fixed in the next reload
+                return
+            }
+        }
+    }, [beginRead, commitTotal])
+
     const value = useMemo(
-        () => ({ refreshCommentCount, subscribe, getVersion, withLatestCommentCount }),
-        [refreshCommentCount, subscribe, getVersion, withLatestCommentCount]
+        () => ({ refreshCommentCount, subscribe, getVersion, withLatestCommentCount, beginRead, commitTotal}),
+        [refreshCommentCount, subscribe, getVersion, withLatestCommentCount, beginRead, commitTotal]
     )
 
     return (
@@ -51,4 +68,5 @@ export default function PostCommentCountsProvider({ children }: { children: Reac
             { children }
         </PostCommentCountsContext.Provider>
     )
+
 }

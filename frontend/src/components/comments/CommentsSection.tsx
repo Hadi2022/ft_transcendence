@@ -20,15 +20,14 @@ function getDeleteErrorKey(err: unknown): string {
 type CommentsSectionProps = {
     postId: string
     myUsername: string | null
-    onCountChange: (count: number) => void
 }
 
-export default function CommentsSection({ postId, myUsername, onCountChange }: CommentsSectionProps) {
+export default function CommentsSection({ postId, myUsername }: CommentsSectionProps) {
     
     const { t } = useTranslation()
     const headingId = useId()
 
-    const { result, page, totalPages, isLoading, goToPage, retry, reload, reloadLast } = useComments(postId, onCountChange)
+    const { result, page, totalPages, isLoading, goToPage, retry, reload, reloadLast } = useComments(postId)
     const { refreshCommentCount } = usePostCommentCounts()
 
     const [toDelete, setToDelete] = useState<Comment|null>(null)
