@@ -57,6 +57,7 @@ export default function PostPage() {
     useEffect(() => subscribeCommentCounts(event => {
         setResult(prev => 
             prev?.status !== "ready" || prev.post.id !== event.postId
+                || prev.post.commentCount === event.commentCount
             ? prev
             : { ...prev, post: { ...prev.post, commentCount: event.commentCount } }
         )
@@ -95,12 +96,6 @@ export default function PostPage() {
         setResult(null)
         loadPost(id)
     }
-
-    const handleCommentCount = useCallback((count: number) => {
-        setResult(prev => prev?.status !== "ready" || prev.post.commentCount === count
-            ? prev
-            : { ...prev, post: {...prev.post, commentCount: count } })
-    }, [])
 
     if (!result || result.id !== id)
         return (
@@ -221,8 +216,7 @@ export default function PostPage() {
 
                     <CommentsSection key={post.id}
                                         postId={post.id}
-                                        myUsername={myUsername}
-                                        onCountChange={handleCommentCount} />
+                                        myUsername={myUsername} />
 
                 </aside>
             </article>

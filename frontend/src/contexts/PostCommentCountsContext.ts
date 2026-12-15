@@ -10,6 +10,8 @@ export interface PostCommentCountsContextValue {
     subscribe: (listener: CommentCountListener) => () => void
     getVersion: () => number
     withLatestCommentCount: (post: Post, since: number) => Post
+    beginRead: () => number
+    commitTotal: (postId: string, startedAt: number, total: number) => boolean
 }
 
 export const PostCommentCountsContext =

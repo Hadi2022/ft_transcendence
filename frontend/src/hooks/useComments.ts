@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { getComments, type Comment } from "../services/comments"
+import { usePostCommentCounts } from "./usePostCommentCounts"
 
 export const COMMENTS_PAGE_SIZE = 20
 
@@ -8,24 +9,29 @@ type CommentsResult =
     | { status: "ready", comments: Comment[], total: number, page: number }
     | { status: "error", page: number }
 
-export function useComments(postId: string, onTotalChange: (total: number) => void) {
+export function useComments(postId: string) {
 
     const [result, setResult] = useState<CommentsResult>({ status: "loading" })
     const [page, setPage] = useState(0)
     const [reloadCount, setReloadCount] = useState(0)
     const goLastRef = useRef(false)
+    const { beginRead, commitTotal } = usePostCommentCounts()
 
     useEffect(() => {
         const controller = new AbortController()
 
         async function loadComments() {
             try {
+                const startedAt = beginRead()
                 const response = await getComments(postId, COMMENTS_PAGE_SIZE,
                                                     page * COMMENTS_PAGE_SIZE, controller.signal)
                 if (controller.signal.aborted)
                     return
 
-                onTotalChange(response.total)
+                if (!commitTotal(postId, startedAt, response.total)) {
+                    setReloadCount(count => count + 1)
+                    return
+                }
 
                 const lastValidPage = Math.max(0, Math.ceil(response.total / COMMENTS_PAGE_SIZE) - 1)
                 const mustMove = page > lastValidPage
@@ -49,7 +55,7 @@ export function useComments(postId: string, onTotalChange: (total: number) => vo
         void loadComments()
 
         return () => controller.abort()
-    }, [postId, page, reloadCount, onTotalChange])
+    }, [postId, page, reloadCount, beginRead, commitTotal])
 
     function goToPage(newPage: number) {
         goLastRef.current = false
