@@ -14,9 +14,10 @@ export type Follow = {
     createdAt: string
 }
 
-export async function getUserByUsername(username: string) : Promise<UserProfile> {
+export async function getUserByUsername(username: string, signal?: AbortSignal) : Promise<UserProfile> {
     const res = await fetch(`/api/users/by-username/${encodeURIComponent(username)}`, {
-        credentials: "include"
+        credentials: "include",
+        signal
     })
 
     if (!res.ok) await throwApiError(res)

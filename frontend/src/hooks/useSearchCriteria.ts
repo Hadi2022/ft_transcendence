@@ -83,7 +83,7 @@ export function useSearchCriteria() {
         })
     }, [setSearchParams])
 
-    const changePage = useCallback((page: number) => {
+    const changePage = useCallback((page: number, replace = false) => {
         setSearchParams(prev => {
             const params = new URLSearchParams(prev)
 
@@ -91,7 +91,7 @@ export function useSearchCriteria() {
             else params.delete("page")
 
             return params
-        })
+        }, { replace })
     }, [setSearchParams])
 
     const isDateRangeValid = !criteria.from || !criteria.to || criteria.from <= criteria.to
