@@ -1,5 +1,6 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
+import type { SortOrder } from "./posts"
 
 export type FollowInfo = {
     followersCount: number
@@ -139,4 +140,48 @@ export async function getFollowList(
     if (!res.ok) await throwApiError(res)
 
     return await res.json()
+}
+
+export type UserSortField = "created_at" | "username"
+
+export type SearchUsersParams = {
+    limit: number
+    offset: number
+    q?: string
+    createdFrom?: string
+    createdTo?: string
+    orderBy?: UserSortField
+    order?: SortOrder
+}
+
+export type SearchUsersResponse = {
+    data: UserProfile[]
+    pagination: {
+        total: number
+    }
+}
+
+export async function searchUsers(
+    { limit, offset, q, createdFrom, createdTo, orderBy, order }: SearchUsersParams,
+    signal?: AbortSignal
+) : Promise<SearchUsersResponse> {
+    const params = new URLSearchParams({
+        limit: String(limit),
+        offset: String(offset)
+    })
+
+    if (q) params.set("q", q)
+    if (createdFrom) params.set("createdFrom", createdFrom)
+    if (createdTo) params.set("createdTo", createdTo)
+    if (orderBy) params.set("order_by", orderBy)
+    if (order) params.set("order", order)
+
+    const res = await fetch(`/api/users?${params.toString()}`, {
+        credentials: "include",
+        signal
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    return res.json()
 }
