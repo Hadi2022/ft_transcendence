@@ -118,7 +118,14 @@ export default function SearchPage() {
         return (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 { readyResult.posts.map((post) => (
-                    <PostCard key={post.id} post={post} variant="profile" />
+                    <div key={post.id} className="flex min-w-0 flex-col gap-1">
+                        <PostCard post={post} variant="profile" />
+                        { post.caption && (
+                            <p className="line-clamp-2 break-words text-sm text-soft-text">
+                                { post.caption }
+                            </p>
+                        )}
+                    </div>
                 ))}
             </div>
         )
