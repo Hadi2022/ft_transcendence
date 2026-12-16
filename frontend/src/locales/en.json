@@ -240,6 +240,40 @@
             "sessionExpired": "Your session has expired. Please log in again"
         }
     },
+    "search": {
+        "title": "Search",
+        "label": "Search users or posts",
+        "placeholder": "Search...",
+        "tabsLabel": "Result type",
+        "tab": {
+            "users": "Users",
+            "posts": "Posts"
+        },
+        "registeredFrom": "Registered from",
+        "registeredTo": "Registered until",
+        "publishedFrom": "Published from",
+        "publishedTo": "Published until",
+        "author": "Author",
+        "authorPlaceholder": "Username",
+        "sortBy": "Sort by",
+        "sortDate": "Registration date",
+        "sortUsername": "Username",
+        "order": "Order",
+        "orderNewest": "Newest first",
+        "orderOldest": "Oldest first",
+        "orderAz": "A–Z",
+        "orderZa": "Z–A",
+        "apply": "Apply",
+        "clear": "Clear",
+        "invalidRange": "The start date can't be after the end date",
+        "invalidAuthor": "The author's username is not valid",
+        "loading": "Searching...",
+        "loadError": "Couldn't complete the search",
+        "empty": "No results",
+        "authorNotFound": "There is no user called {{username}}",
+        "resultCount_one": "{{count}} result",
+        "resultCount_other": "{{count}} results"
+    },
     "settings": {
         "title": "Settings",
         "nav": {

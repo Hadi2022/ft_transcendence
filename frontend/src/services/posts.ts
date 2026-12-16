@@ -27,10 +27,16 @@ export type ListPostsResponse = {
     }
 }
 
+export type SortOrder = "asc" | "desc"
+
 export type ListPostsParams = {
     limit: number
     offset: number
     userId?: string
+    q?: string
+    createdFrom?: string
+    createdTo?: string
+    order?: SortOrder
 }
 
 export async function createPost(image: File, caption: string, signal?: AbortSignal): Promise<Post> {
@@ -68,7 +74,7 @@ export async function getPostById(id: string): Promise<Post> {
 }
 
 export async function getPosts(
-    { limit, offset, userId }: ListPostsParams,
+    { limit, offset, userId, q, createdFrom, createdTo, order }: ListPostsParams,
 	signal?: AbortSignal
 ): Promise<ListPostsResponse> {
 
@@ -79,8 +85,12 @@ export async function getPosts(
 
 	/*  If a user identifier is provided, we add it to the query.
 		Otherwise, we retrieve posts from all authors. */
-    if (userId !== undefined)
-        params.set("userId", userId)
+    if (userId !== undefined) params.set("userId", userId)
+    
+    if (q) params.set("q", q)
+    if (createdFrom) params.set("createdFrom", createdFrom)
+    if (createdTo) params.set("createdTo", createdTo)
+    if (order) params.set("order", order)
 
     const res = await fetch(`/api/posts?${params.toString()}`, {
         credentials: "include",

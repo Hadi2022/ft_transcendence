@@ -240,6 +240,40 @@
             "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión"
         }
     },
+    "search": {
+        "title": "Buscar",
+        "label": "Buscar usuarios o publicaciones",
+        "placeholder": "Buscar...",
+        "tabsLabel": "Tipo de resultado",
+        "tab": {
+            "users": "Usuarios",
+            "posts": "Publicaciones"
+        },
+        "registeredFrom": "Registrado desde",
+        "registeredTo": "Registrado hasta",
+        "publishedFrom": "Publicado desde",
+        "publishedTo": "Publicado hasta",
+        "author": "Autor",
+        "authorPlaceholder": "Nombre de usuario",
+        "sortBy": "Ordenar por",
+        "sortDate": "Fecha de registro",
+        "sortUsername": "Nombre de usuario",
+        "order": "Orden",
+        "orderNewest": "Más recientes primero",
+        "orderOldest": "Más antiguos primero",
+        "orderAz": "A–Z",
+        "orderZa": "Z–A",
+        "apply": "Aplicar",
+        "clear": "Limpiar",
+        "invalidRange": "La fecha de inicio no puede ser posterior a la de fin",
+        "invalidAuthor": "El nombre de usuario del autor no es válido",
+        "loading": "Buscando...",
+        "loadError": "No se pudo completar la búsqueda",
+        "empty": "No hay resultados",
+        "authorNotFound": "No existe ningún usuario llamado {{username}}",
+        "resultCount_one": "{{count}} resultado",
+        "resultCount_other": "{{count}} resultados"
+    },
     "settings": {
         "title": "Ajustes",
         "nav": {

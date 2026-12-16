@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
-import { House, MessageCircle, ImagePlus, User, LogIn } from "lucide-react"
+import { House, MessageCircle, ImagePlus, User, LogIn, Search } from "lucide-react"
 
 type BottomNavigationProps = {
     isAuth: boolean;
@@ -44,6 +44,19 @@ export default function BottomNavigation({
                         aria-hidden="true"
                     />
                     <span className="w-full wrap-anywhere">{t("nav.feed")}</span>
+                </NavLink>
+
+                <NavLink
+                    to="/search"
+                    className={({ isActive }) =>
+                        `${itemClass} ${isActive ? "text-primary!" : ""}`
+                    }
+                >
+                    <Search
+                        className="size-6 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <span className="w-full wrap-anywhere">{t("nav.search")}</span>
                 </NavLink>
 
                 <NavLink
