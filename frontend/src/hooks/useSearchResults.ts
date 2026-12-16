@@ -5,6 +5,7 @@ import { SEARCH_PAGE_SIZE, type SearchCriteria } from "./useSearchCriteria";
 import { startOfDayIso, startOfNextDayIso } from "../utils/dateRange";
 import { getUserByUsername, searchUsers } from "../services/users";
 import { ApiError } from "../services/api";
+import { usePostCommentCounts } from "./usePostCommentCounts";
 
 type SearchResult = 
     | { status: "loading" }
@@ -20,8 +21,31 @@ export function useSearchResults(
 ) {
     const [result, setResult] = useState<SearchResult>({ status: "loading" })
     const [reloadCount, setReloadCount] = useState(0)
+    const {
+        subscribe: subscribeCommentCounts,
+        getVersion: getCommentCountVersion,
+        withLatestCommentCount
+    } = usePostCommentCounts()
 
     const key = JSON.stringify(criteria)
+    
+    useEffect(() => subscribeCommentCounts(event => {
+        setResult(prev => {
+            if (prev.status !== "posts") return prev
+
+            const target = prev.posts.find(post => post.id === event.postId)
+            if (!target || target.commentCount === event.commentCount) return prev
+
+            return {
+                ...prev,
+                posts: prev.posts.map(post => 
+                    post.id === event.postId
+                        ? { ...post, commentCount: event.commentCount }
+                        : post
+                )
+            }
+        })
+    }), [subscribeCommentCounts])
 
     useEffect(() => {
         if (!enabled) return
@@ -33,6 +57,7 @@ export function useSearchResults(
             const createdFrom = criteria.from ? startOfDayIso(criteria.from) : undefined
             const createdTo = criteria.to ? startOfNextDayIso(criteria.to) : undefined 
             const offset = criteria.page * SEARCH_PAGE_SIZE
+            const commentSince = getCommentCountVersion()
 
             try {
                 let next: SearchResult
@@ -69,7 +94,12 @@ export function useSearchResults(
                 }, signal)
 
                 total = response.pagination.total
-                next = { status: "posts", key, posts: response.data, total }
+                next = {
+                    status: "posts",
+                    key,
+                    posts: response.data.map(post => withLatestCommentCount(post, commentSince)),
+                    total
+                }
                 }
 
                 if (signal.aborted) return
@@ -89,7 +119,9 @@ export function useSearchResults(
         void search()
 
         return () => controller.abort()
-    }, [criteria, key, enabled, reloadCount, onPageOutOfRange])
+    }, [criteria, key, enabled, reloadCount, onPageOutOfRange,
+        getCommentCountVersion, withLatestCommentCount
+    ])
 
 
     function retry() {
