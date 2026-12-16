@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router"
-import { House, MessageCircle, User, ImagePlus, LogIn, LogOut } from "lucide-react"
+import { House, MessageCircle, User, ImagePlus, LogIn, LogOut, Search } from "lucide-react"
 import NavItem from "./NavItem"
 import LanguageSelector from "../LanguageSelector"
 import Tooltip from "../Tooltip"
@@ -53,6 +53,12 @@ export default function Navbar({
                         to="/feed"
                         label={t("nav.feed")}
                         icon={House}
+                    />
+
+                    <NavItem
+                        to="/search"
+                        label={t("nav.search")}
+                        icon={Search}
                     />
 
                     <NavItem
