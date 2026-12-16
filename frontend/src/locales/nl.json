@@ -240,6 +240,39 @@
             "sessionExpired": "Je sessie is verlopen. Log opnieuw in"
         }
     },
+    "search": {
+        "title": "Zoeken",
+        "label": "Zoek gebruikers of berichten",
+        "placeholder": "Zoeken...",
+        "tabsLabel": "Soort resultaat",
+        "tab": {
+            "users": "Gebruikers",
+            "posts": "Berichten"
+        },
+        "registeredFrom": "Geregistreerd vanaf",
+        "registeredTo": "Geregistreerd tot en met",
+        "publishedFrom": "Geplaatst vanaf",
+        "publishedTo": "Geplaatst tot en met",
+        "author": "Auteur",
+        "authorPlaceholder": "Gebruikersnaam",
+        "sortBy": "Sorteren op",
+        "sortDate": "Registratiedatum",
+        "sortUsername": "Gebruikersnaam",
+        "order": "Volgorde",
+        "orderNewest": "Nieuwste eerst",
+        "orderOldest": "Oudste eerst",
+        "orderAz": "A–Z",
+        "orderZa": "Z–A",
+        "apply": "Toepassen",
+        "clear": "Wissen",
+        "invalidRange": "De begindatum kan niet na de einddatum liggen",
+        "loading": "Zoeken...",
+        "loadError": "De zoekopdracht kon niet worden voltooid",
+        "empty": "Geen resultaten",
+        "authorNotFound": "Er is geen gebruiker met de naam {{username}}",
+        "resultCount_one": "{{count}} resultaat",
+        "resultCount_other": "{{count}} resultaten"
+    },
     "settings": {
         "title": "Settings",
         "nav": {
