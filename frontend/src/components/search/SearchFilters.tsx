@@ -3,6 +3,7 @@ import type { EditableCriteria, SearchCriteria } from "../../hooks/useSearchCrit
 import { useId, useState, type SubmitEvent } from "react"
 import type { UserSortField } from "../../services/users"
 import type { SortOrder } from "../../services/posts"
+import { usernameField } from "@transcendence/shared/schemas/user"
 
 type SearchFiltersProps = {
     criteria: SearchCriteria
@@ -26,6 +27,17 @@ export default function SearchFilters({ criteria, onApply }: SearchFiltersProps)
 
     const isPosts = criteria.tab === "posts"
     const isRangeValid = !from || !to || from <= to
+    const trimmedAuthor = author.trim()
+    const authorIssue = isPosts && trimmedAuthor
+                        ? usernameField.safeParse(trimmedAuthor).error?.issues[0]
+                        : undefined
+    const authorError = authorIssue
+                        ? t(`auth.fieldErrors.${authorIssue.message}`, {
+                            defaultValue: t("auth.fieldErrors.INVALID_VALUE")
+                        })
+                        : null
+    const authorErrorId = `${id}-author-error`
+    const canApply = isRangeValid && !authorError
 
     const orderLabels = !isPosts && sort === "username"
         ? { asc: t("search.orderAz"), desc: t("search.orderZa") }
@@ -33,10 +45,10 @@ export default function SearchFilters({ criteria, onApply }: SearchFiltersProps)
 
     function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
-        if (!isRangeValid) return
+        if (!canApply) return
 
         onApply(isPosts
-            ? { from, to, order, author: author.trim() }
+            ? { from, to, order, author: trimmedAuthor }
             : { from, to, order, sort })
     }
 
@@ -85,7 +97,16 @@ export default function SearchFilters({ criteria, onApply }: SearchFiltersProps)
                             onChange={(e) => setAuthor(e.target.value)}
                             placeholder={ t("search.authorPlaceholder") }
                             autoComplete="off"
+                            aria-invalid={Boolean(authorError)}
+                            aria-describedby={authorError ? authorErrorId : undefined}
                             className={fieldClass} />
+                    {
+                        authorError && (
+                            <p id={authorErrorId} className="text-sm text-danger">
+                                { authorError }
+                            </p>
+                        )
+                    }
                 </div>
             ) : (
                 <div className="flex flex-col gap-1">
@@ -114,7 +135,7 @@ export default function SearchFilters({ criteria, onApply }: SearchFiltersProps)
             </div>
 
             <div className="flex gap-2">
-                <button type="submit" disabled={!isRangeValid}
+                <button type="submit" disabled={!canApply}
                         className="cursor-pointer rounded-md bg-cyan-400 px-4 py-2 text-sm
                                     font-medium text-white transition-colors hover:bg-cyan-300
                                     disabled:cursor-not-allowed disabled:opacity-50

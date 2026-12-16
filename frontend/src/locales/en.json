@@ -266,6 +266,7 @@
         "apply": "Apply",
         "clear": "Clear",
         "invalidRange": "The start date can't be after the end date",
+        "invalidAuthor": "The author's username is not valid",
         "loading": "Searching...",
         "loadError": "Couldn't complete the search",
         "empty": "No results",

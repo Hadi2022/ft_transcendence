@@ -79,7 +79,7 @@ export function useSearchResults(
                         try {
                             userId = (await getUserByUsername(criteria.author, signal)).id
                         } catch (err) {
-                            if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
+                            if (err instanceof ApiError && err.status === 404) {
                                 if (!signal.aborted)
                                     setResult({ status: "authorNotFound", key })
                                 return

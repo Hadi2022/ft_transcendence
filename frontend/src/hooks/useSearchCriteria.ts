@@ -3,6 +3,7 @@ import type { SortOrder } from "../services/posts"
 import type { UserSortField } from "../services/users"
 import { isCalendarDate } from "../utils/dateRange"
 import { useCallback, useMemo } from "react"
+import { usernameField } from "@transcendence/shared/schemas/user"
 
 export const SEARCH_PAGE_SIZE = 20
 const MAX_OFFSET = 2147483647
@@ -95,6 +96,7 @@ export function useSearchCriteria() {
     }, [setSearchParams])
 
     const isDateRangeValid = !criteria.from || !criteria.to || criteria.from <= criteria.to
+    const isAuthorValid = !criteria.author || usernameField.safeParse(criteria.author).success
 
-    return { criteria, isDateRangeValid, updateCriteria, changeTab, changePage }
+    return { criteria, isDateRangeValid, isAuthorValid, updateCriteria, changeTab, changePage }
 }

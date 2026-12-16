@@ -17,7 +17,9 @@ export default function SearchPage() {
     const panelId = `${baseId}-panel`
     const tabIds = { users: `${baseId}-tab-users`, posts: `${baseId}-tab-posts` }
 
-    const { criteria, isDateRangeValid, updateCriteria, changeTab, changePage } = useSearchCriteria()
+    const { criteria, isDateRangeValid, isAuthorValid, updateCriteria, changeTab, changePage } = useSearchCriteria()
+
+    const canSearch = isDateRangeValid && isAuthorValid
 
     const handleQueryCommit = useCallback((q: string) => {
         updateCriteria({ q }, true)
@@ -27,11 +29,11 @@ export default function SearchPage() {
         changePage(lastValidPage, true)
     }, [changePage])
 
-    const { result, isLoading, totalPages, retry } = useSearchResults(criteria, isDateRangeValid, handlePageOutOfRange)
+    const { result, isLoading, totalPages, retry } = useSearchResults(criteria, canSearch, handlePageOutOfRange)
 
     const filtersKey = [criteria.tab, criteria.from, criteria.to, criteria.author, criteria.sort, criteria.order].join("|")
 
-    const readyResult = isDateRangeValid && !isLoading
+    const readyResult = canSearch && !isLoading
                         && (result.status === "users" || result.status === "posts")
                         ? result
                         : null
@@ -41,6 +43,12 @@ export default function SearchPage() {
             return (
                 <p role="alert" className="py-10 text-center text-sm text-danger">
                     { t("search.invalidRange") }
+                </p>
+            )
+        if (!isAuthorValid)
+            return (
+                <p role="alert" className="py-10 text-center text-sm text-danger">
+                    { t("search.invalidAuthor") }
                 </p>
             )
 

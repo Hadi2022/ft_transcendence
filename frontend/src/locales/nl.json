@@ -266,6 +266,7 @@
         "apply": "Toepassen",
         "clear": "Wissen",
         "invalidRange": "De begindatum kan niet na de einddatum liggen",
+        "invalidAuthor": "De gebruikersnaam van de auteur is ongeldig",
         "loading": "Zoeken...",
         "loadError": "De zoekopdracht kon niet worden voltooid",
         "empty": "Geen resultaten",
