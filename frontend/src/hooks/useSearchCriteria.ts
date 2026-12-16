@@ -21,7 +21,7 @@ export type SearchCriteria = {
     page: number
 }
 
-type EditableCriteria = Omit<SearchCriteria, "tab" | "page">
+export type EditableCriteria = Omit<SearchCriteria, "tab" | "page">
 
 const DEFAULTS: Partial<Record<keyof EditableCriteria, string>> = {
     order: "desc",
