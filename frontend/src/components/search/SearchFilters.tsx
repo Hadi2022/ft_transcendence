@@ -92,7 +92,7 @@ export default function SearchFilters({ criteria, onApply }: SearchFiltersProps)
                     <label htmlFor={`${id}-sort`} className="text-sm text-soft-text">
                         { t("search.sortBy") }
                     </label>
-                    <select id={`${id}-sor`} value={sort}
+                    <select id={`${id}-sort`} value={sort}
                             onChange={(e) => setSort(e.target.value as UserSortField)}
                             className={fieldClass}>
                         <option value="created_at">{ t("search.sortDate") }</option>
