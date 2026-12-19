@@ -310,6 +310,10 @@
             "network": "Couldn't connect to the server"
         }
     },
+    "upload": {
+        "uploading": "Uploading image...",
+        "processing": "Processing image..."
+    },
     "retry": "Retry",
     "cancel": "Cancel"
 }
