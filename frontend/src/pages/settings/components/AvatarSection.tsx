@@ -5,6 +5,8 @@ import { ApiError } from "../../../services/api"
 import { ErrorDetails } from "@transcendence/shared/errors/error-details"
 import { getCurrentUser } from "../../../services/auth"
 import canDecodeImage from "../../../utils/image"
+import type { UploadProgress } from "../../../services/upload"
+import UploadProgressBar from "../../../components/UploadProgressBar"
 
 const DEFAULT_AVATAR="/img/default-avatar.svg"
 const AVATAR_MAX_SIZE = 2 * 1024 * 1024
@@ -43,6 +45,7 @@ export default function AvatarSection({ avatarUrl, onAvatarChange, disabled, onP
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState<string|null>(null)
     const [previewUrl, setPreviewUrl] = useState<string|null>(null)
+    const [progress, setProgress] = useState<UploadProgress|null>(null)
 
     const inputRef = useRef<HTMLInputElement>(null)
     const abortRef = useRef<AbortController | null>(null)
@@ -105,7 +108,7 @@ export default function AvatarSection({ avatarUrl, onAvatarChange, disabled, onP
 
             setPreviewUrl(URL.createObjectURL(file))
 
-            const url = await uploadAvatar(file, controller.signal)
+            const url = await uploadAvatar(file, controller.signal, setProgress)
             onAvatarChange(url)
             setSuccess("settings.avatar.uploaded")
         } catch (err) {
@@ -116,6 +119,7 @@ export default function AvatarSection({ avatarUrl, onAvatarChange, disabled, onP
         } finally {
             if (!controller.signal.aborted) {
                 setPreviewUrl(null)
+                setProgress(null)
                 setStatus("idle")
                 onPendingChange(false)
             }
@@ -185,6 +189,9 @@ export default function AvatarSection({ avatarUrl, onAvatarChange, disabled, onP
                           </button>
                       )}
                   </div>
+                  { progress && (
+                    <UploadProgressBar progress={progress} />
+                  )}
                   <p className="text-xs text-soft-text">{ t("settings.avatar.hint") }</p>
                   { success && (
                     <p role="status" className="text-sm text-success">{ t(success) }</p>
