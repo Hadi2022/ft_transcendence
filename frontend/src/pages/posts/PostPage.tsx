@@ -152,7 +152,7 @@ export default function PostPage() {
             <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
                 { /* Image */ }
                 <div className="flex aspect-square w-full items-center justify-center
-                                overflow-hidden rounded-lg bg-transcendece">
+                                overflow-hidden rounded-lg bg-transcendence">
                     { failedImageUrl === post.multimediaUrl ? (
                         <div className="flex aspect-square w-full flex-col items-center
                                         justify-center gap-3 rounded-lg bg-surface text-soft-text">
