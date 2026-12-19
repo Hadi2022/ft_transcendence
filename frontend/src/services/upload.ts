@@ -1,19 +1,38 @@
 import { createApiError } from "./api"
 
+export class InvalidResponseError extends Error {
+    constructor() {
+        super("Unexpected response format")
+        this.name = "InvalidResponseError"
+    }
+}
+
+export function getResponseData(body: unknown): Record<string, unknown> | null {
+    if (typeof body !== "object" || body === null || !("data" in body))
+        return null
+
+    const { data } = body
+    if (typeof data !== "object" || data === null)
+        return null
+    
+    return data as Record<string, unknown>
+}
+
 export type UploadProgress = 
     | { phase: "uploading", percent: number | null}
     | { phase: "processing" }
 
-type UploadRequest = {
+type UploadRequest<T> = {
     method: "POST" | "PUT"
     url: string
     body: FormData
     signal?: AbortSignal
     onProgress?: (progress: UploadProgress) => void
+    parseResponse: (body: unknown) => T | null
 }
 
 export function uploadWithProgress<T>(
-    { method, url, body, signal, onProgress }: UploadRequest
+    { method, url, body, signal, onProgress, parseResponse }: UploadRequest<T>
 ): Promise<T> {
     return new Promise<T>((resolve, reject) => {
         if (signal?.aborted) {
@@ -45,17 +64,18 @@ export function uploadWithProgress<T>(
             onProgress?.({ phase: "processing" })
         }
 
-        xhr.onload= () => {
+        xhr.onload = () => {
             cleanup()
             if (xhr.status < 200 || xhr.status >= 300) {
                 reject(createApiError(xhr.status, xhr.response))
                 return
             }
-            if (xhr.response === null) {
-                reject(new SyntaxError("Invalid JSON response"))
+            const result = parseResponse(xhr.response)
+            if (result === null) {
+                reject(new InvalidResponseError())
                 return
             }
-            resolve(xhr.response as T)
+            resolve(result)
         }
 
         xhr.onerror = () => {
