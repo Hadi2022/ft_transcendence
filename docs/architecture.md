@@ -251,6 +251,8 @@ The team follows conventions for endpoint naming, request validation, HTTP statu
 
 The API contract is maintained in [`docs/openapi.yaml`](./openapi.yaml), using OpenAPI 3.1.2.
 
+The current specification documents the resource endpoints listed in section 5, including:
+
 - Status, sessions, and Google authentication.
 - User registration, profiles, avatar management, and user search.
 - Followers, following, friend requests, and friendships.
@@ -326,7 +328,7 @@ Prisma CLI configuration is maintained in:
 
 ### Migrations and Seed Data
 
-he initial schema and subsequent SQL migrations are maintained under:
+The initial schema and subsequent SQL migrations are maintained under:
 
 `backend/src/db/prisma/migrations/`
 
