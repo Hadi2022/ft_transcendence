@@ -151,7 +151,8 @@ export default function PostPage() {
 
             <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
                 { /* Image */ }
-                <div className="flex items-center justify-center">
+                <div className="flex aspect-square w-full items-center justify-center
+                                overflow-hidden rounded-lg bg-transcendence">
                     { failedImageUrl === post.multimediaUrl ? (
                         <div className="flex aspect-square w-full flex-col items-center
                                         justify-center gap-3 rounded-lg bg-surface text-soft-text">
@@ -167,7 +168,7 @@ export default function PostPage() {
                         <img src={post.multimediaUrl}
                             alt={ t("posts.view.imageAlt", { username: post.user.username }) }
                             onError={() => setFailedImageUrl(post.multimediaUrl)}
-                            className="block max-h-[80vh] w-auto max-w-full rounded-lg" />
+                            className="block size-full object-contain" />
                     )}
                 </div>
 

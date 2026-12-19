@@ -1,5 +1,6 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
+import { getResponseData, uploadWithProgress, type UploadProgress } from "./upload"
 
 export type Post = {
     id: string
@@ -39,7 +40,14 @@ export type ListPostsParams = {
     order?: SortOrder
 }
 
-export async function createPost(image: File, caption: string, signal?: AbortSignal): Promise<Post> {
+function parseCreatedPost(body: unknown): Post | null {
+    const data = getResponseData(body)
+    if (!data || typeof data.id !== "string")
+        return null
+    return data as Post
+}
+
+export async function createPost(image: File, caption: string, signal?: AbortSignal, onProgress?: (progress: UploadProgress) => void): Promise<Post> {
     const formData = new FormData()
     formData.append("image", image)
 
@@ -47,18 +55,14 @@ export async function createPost(image: File, caption: string, signal?: AbortSig
     if (trimmedCaption)
         formData.append("caption", trimmedCaption)
 
-    const res = await fetch("/api/posts", {
+    return uploadWithProgress({
         method: "POST",
-        credentials: "include",
+        url: "/api/posts",
         body: formData,
-        signal
+        signal,
+        onProgress,
+        parseResponse: parseCreatedPost
     })
-
-    if (!res.ok) await throwApiError(res)
-
-    const body = await res.json()
-    
-    return (body.data)
 }
 
 export async function getPostById(id: string): Promise<Post> {

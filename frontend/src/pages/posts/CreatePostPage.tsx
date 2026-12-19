@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from "react-router"
 import { ApiError } from "../../services/api"
 import { ErrorDetails } from "@transcendence/shared/errors/error-details"
 import { createPost } from "../../services/posts"
+import type { UploadProgress } from "../../services/upload"
+import UploadProgressBar from "../../components/UploadProgressBar"
 
 const POST_IMAGE_MAX_SIZE = 6 * 1024 * 1024
 const POST_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -43,10 +45,12 @@ export default function CreatePostPage() {
     const [caption, setCaption] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string|null>(null)
+    const [progress, setProgress] = useState<UploadProgress|null>(null)
 
     const inputRef = useRef<HTMLInputElement>(null)
     const validationIdRef = useRef(0)
     const abortRef = useRef<AbortController|null>(null)
+    const submittingRef = useRef(false)
 
     const hintId = useId()
     const captionId = useId()
@@ -114,7 +118,8 @@ export default function CreatePostPage() {
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
-        if (!image || isSubmitting) return
+        if (!image || submittingRef.current) return
+        submittingRef.current = true
 
         setSubmitError(null)
         setImageError(null)
@@ -124,7 +129,7 @@ export default function CreatePostPage() {
         abortRef.current = controller
 
         try {
-            const post = await createPost(image, caption, controller.signal)
+            const post = await createPost(image, caption, controller.signal, setProgress)
             navigate(`/posts/${post.id}`, { replace: true, state: { created: true } })
         } catch (err) {
             if (controller.signal.aborted) return
@@ -134,8 +139,11 @@ export default function CreatePostPage() {
             else
                 setSubmitError(key)
         } finally {
-            if (!controller.signal.aborted)
+            submittingRef.current = false
+            if (!controller.signal.aborted) {
                 setIsSubmitting(false)
+                setProgress(null)
+            }
         }
     }
     
@@ -241,6 +249,9 @@ export default function CreatePostPage() {
 
                 { submitError && (
                     <p role="alert" className="text-sm text-danger">{ t(submitError) }</p>
+                )}
+                { progress && (
+                    <UploadProgressBar progress={progress} />
                 )}
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

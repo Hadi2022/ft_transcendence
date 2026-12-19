@@ -1,6 +1,7 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
 import type { SortOrder } from "./posts"
+import { getResponseData, uploadWithProgress, type UploadProgress } from "./upload"
 
 export type FollowInfo = {
     followersCount: number
@@ -47,22 +48,23 @@ export async function updateCurrentUser(data: UpdateProfileData): Promise<UserPr
     return (body.data)
 }
 
-export async function uploadAvatar(file: File, signal?: AbortSignal): Promise<string> {
+function parseAvatarUrl(body: unknown): string | null {
+    const avatarUrl = getResponseData(body)?.avatarUrl
+    return typeof avatarUrl === "string" ? avatarUrl : null
+}
+
+export async function uploadAvatar(file: File, signal?: AbortSignal, onProgress?: (progress: UploadProgress) => void): Promise<string> {
     const formData = new FormData()
     formData.append("avatar", file)
 
-    const res = await fetch("/api/users/me/avatar", {
-        method: "PUT",
-        credentials: "include",
+    return uploadWithProgress({
+        method:"PUT",
+        url: "/api/users/me/avatar",
         body: formData,
-        signal
+        signal,
+        onProgress,
+        parseResponse: parseAvatarUrl
     })
-
-    if (!res.ok) await throwApiError(res)
-
-    const body = await res.json()
-
-    return (body.data.avatarUrl)
 }
 
 export async function removeAvatar(signal?: AbortSignal): Promise<void> {
