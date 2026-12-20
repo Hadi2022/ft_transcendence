@@ -7,6 +7,7 @@ import { type ValidatedImage } from '../types/image.ts';
 import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
+import * as imageCleaningService from './imageCleaningService.ts';
 
 interface queryParamsPosts {
 	q?: string | undefined,
@@ -57,9 +58,15 @@ export const createPost = async (
 			if (multimediaUrl)
 				await deleteImage(multimediaUrl, 'posts');
 		} catch (error) {
+			imageCleaningService.createLog({
+				pathToFile: multimediaUrl,
+				directory: 'posts',
+				status: 'failed',
+				lastError: 'Failed to roll back post image.'
+			});
 			throw new InternalPostError({
 				message: 'Failed to roll back post image',
-				details: 'The image must be deleted manually.',
+				details: 'Registered cleaning log for failed image.',
 				filePath: multimediaUrl
 			});
 		} finally {
@@ -67,9 +74,15 @@ export const createPost = async (
 				if (thumbnailUrl)
 					await deleteImage(thumbnailUrl, 'posts');
 			} catch (error) {
+				imageCleaningService.createLog({
+					pathToFile: thumbnailUrl,
+					directory: 'posts',
+					status: 'failed',
+					lastError: 'Failed to roll back post thumbnail.'
+				});
 				throw new InternalPostError({
 					message: 'Failed to roll back post image',
-					details: 'The image must be deleted manually.',
+					details: 'Registered cleaning log for failed thumbnail.',
 					filePath: thumbnailUrl
 				});
 			}
@@ -97,21 +110,51 @@ export const deletePost = async (postId: string, userId: string) => {
 	try {
 		await deleteImage(deletedPost.multimediaUrl, 'posts')
 	} catch (error) {
+		try {
+			await imageCleaningService.createLog({
+				pathToFile: deletedPost.multimediaUrl,
+				directory: 'posts',
+				status: 'failed',
+				lastError: 'Failed to delete post image.'
+			});
+		} catch (error) {
+			console.error('Failed to create cleaning log for failed post deletion:', error);
+		}
+		try {
+			await imageCleaningService.createLog({
+				pathToFile: deletedPost.multimediaUrl,
+				directory: 'posts',
+				status: 'failed',
+				lastError: 'Failed to delete post image.'
+			});
+		} catch (error) {
+			console.error('Failed to create cleaning log for failed post deletion:', error);
+		}
 		console.error('Deletion failed for image: ', {
 			multimediaUrl: deletedPost.multimediaUrl,
 			postId,
 		})
 	}
-	try {
-		if (deletedPost.thumbnailUrl)
-			await deleteImage(deletedPost.thumbnailUrl, 'posts')
-
-	}
-	catch (error) {
-		console.error('Deletion failed for image: ', {
-			thumbnailUrl: deletedPost.thumbnailUrl,
-			postId,
-		})
+	const thumbnailUrl = deletedPost.thumbnailUrl;
+	if (thumbnailUrl) {
+		try {
+			await deleteImage(thumbnailUrl, 'posts')
+		} catch (error) {
+			try {
+				await imageCleaningService.createLog({
+					pathToFile: thumbnailUrl,
+					directory: 'posts',
+					status: 'failed',
+					lastError: 'Failed to delete post thumbnail.'
+				});
+			} catch (error) {
+				console.error('Failed to create cleaning log for failed post thumbnail deletion:', error);
+			}
+			console.error('Deletion failed for image: ', {
+				thumbnailUrl,
+				postId,
+			})
+		}
 	}
 
 }
