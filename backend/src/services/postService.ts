@@ -58,12 +58,16 @@ export const createPost = async (
 			if (multimediaUrl)
 				await deleteImage(multimediaUrl, 'posts');
 		} catch (error) {
-			imageCleaningService.createLog({
-				pathToFile: multimediaUrl,
-				directory: 'posts',
-				status: 'failed',
-				lastError: 'Failed to roll back post image.'
-			});
+			try {
+				await imageCleaningService.createLog({
+					pathToFile: multimediaUrl,
+					directory: 'posts',
+					status: 'failed',
+					lastError: 'Failed to roll back post image.'
+				});
+			} catch (error) {
+				console.error('Failed to create cleaning log for failed post image rollback:', error);
+			}
 			throw new InternalPostError({
 				message: 'Failed to roll back post image',
 				details: 'Registered cleaning log for failed image.',
@@ -74,12 +78,16 @@ export const createPost = async (
 				if (thumbnailUrl)
 					await deleteImage(thumbnailUrl, 'posts');
 			} catch (error) {
-				imageCleaningService.createLog({
-					pathToFile: thumbnailUrl,
-					directory: 'posts',
-					status: 'failed',
-					lastError: 'Failed to roll back post thumbnail.'
-				});
+				try {
+					await imageCleaningService.createLog({
+						pathToFile: thumbnailUrl,
+						directory: 'posts',
+						status: 'failed',
+						lastError: 'Failed to roll back post thumbnail.'
+					});
+				} catch (error) {
+					console.error('Failed to create cleaning log for failed post thumbnail rollback:', error);
+				}
 				throw new InternalPostError({
 					message: 'Failed to roll back post image',
 					details: 'Registered cleaning log for failed thumbnail.',
@@ -110,16 +118,6 @@ export const deletePost = async (postId: string, userId: string) => {
 	try {
 		await deleteImage(deletedPost.multimediaUrl, 'posts')
 	} catch (error) {
-		try {
-			await imageCleaningService.createLog({
-				pathToFile: deletedPost.multimediaUrl,
-				directory: 'posts',
-				status: 'failed',
-				lastError: 'Failed to delete post image.'
-			});
-		} catch (error) {
-			console.error('Failed to create cleaning log for failed post deletion:', error);
-		}
 		try {
 			await imageCleaningService.createLog({
 				pathToFile: deletedPost.multimediaUrl,
