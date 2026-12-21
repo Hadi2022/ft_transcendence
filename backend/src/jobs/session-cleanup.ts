@@ -43,7 +43,8 @@ export const runSessionCleanup = async () => {
             console.log(
                 `[SessionCleanup] Orphan Images: ${orphanImages.deleted} deleted, ` +
                 `${orphanImages.failed} failed, ` +
-                `${orphanImages.skipped} skipped`
+                `${orphanImages.skipped} skipped` +
+                `${orphanImages.scanned} scanned`
             );
         } catch (error) {
             console.error("[SessionCleanup] Orphan image cleanup failed:", error);
