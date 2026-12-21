@@ -17,6 +17,15 @@ enum FriendStatus {
   @@map("friend_status")
 }
 
+enum CleaningStatus {
+  pending
+  processing
+  completed
+  failed
+  blocked
+  @@map("cleaning_status")
+}
+
 // ----------------------------------------------------
 // MODELOS PRINCIPALES
 // ----------------------------------------------------
@@ -172,4 +181,21 @@ model PostLike {
 
   @@id([postId, userId])
   @@map("post_likes")
+}
+
+model ImageCleaningLog {
+  id          String         @id @default(uuid()) @db.Uuid
+  pathToFile  String         @map("path_to_file") @db.VarChar(500)
+  directory   String         @db.VarChar(100)
+
+  status      CleaningStatus @default(pending)
+  attempts    Int            @default(0)
+  lastError   String?        @map("last_error") @db.VarChar(500)
+
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt DateTime?      @map("completed_at") @db.Timestamptz(6)
+  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(6)
+  @@index([status, createdAt])
+  @@map("image_cleaning_log")
 }

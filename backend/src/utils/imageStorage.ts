@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink } from 'node:fs/promises';
+import * as imageCleaningLogService from '../services/imageCleaningLogService.ts';
 
 import {
     UPLOAD_ROOT,
@@ -46,9 +47,9 @@ export async function saveImage(
     directory: ImageDirectory,
     constraints: { width: number, height: number, quality: number },
 ): Promise<string> {
-    
+
     const storageDirectory = getStorageDirectory(directory)
-    const filename = `${randomUUID()}.${'webp'}`
+    const filename = `${randomUUID()}.webp`
     const filePath = path.join(
         storageDirectory,
         filename
@@ -58,18 +59,31 @@ export async function saveImage(
             recursive: true,
         })
         await sharp(image.buffer).rotate().resize(
-            constraints.width, 
-            constraints.height, 
+            constraints.width,
+            constraints.height,
             { fit: 'inside', withoutEnlargement: true })
             .webp({ quality: constraints.quality })
-            .toFile(filePath);    
-        } catch {
+            .toFile(filePath);
+    } catch {
         try {
             await unlink(filePath);
-        } catch {
-            console.error('Errors during cleanup of failed image save:', {
-                filePath,
-            });
+        } catch (error) {
+            if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+                try {
+                    await imageCleaningLogService.createLog({
+                        pathToFile: `${UPLOAD_PUBLIC_PATH}/${directory}/${filename}`,
+                        directory: directory,
+                        status: 'failed',
+                        lastError: 'Failed to clean up after failed image save.'
+                    });
+                } catch (error) {
+                    console.error('Failed to create cleaning log for failed image save cleanup:', error);
+                }
+                console.error('Errors during cleanup of failed image save:', {
+                    filePath,
+                });
+            }
+
         }
         throw new InternalError({
             message: 'Failed to save image',
@@ -126,4 +140,8 @@ export async function deleteImage(
             message: 'Failed to delete image',
         })
     }
+}
+
+export function isValidImageFilename(filename: string): boolean {
+    return IMAGE_FILENAME_PATTERN.test(filename);
 }

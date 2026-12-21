@@ -8,6 +8,8 @@ import { ConflictError, BadRequestError, UnauthorizedError } from '../errors/Htt
 import { ErrorDetails } from '@transcendence/shared/errors/error-details';
 import { type ValidatedImage } from '../types/image.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
+import * as imageCleaningLogService from './imageCleaningLogService.ts';
+
 
 type CreateUserInput = {
     username: string
@@ -20,7 +22,7 @@ type ProfileGoogle = {
     email: string
     emailVerified: boolean
     passwordHash: null
-    name:string|null
+    name: string | null
 }
 
 interface ListUserProfilesInput {
@@ -164,55 +166,84 @@ async function createGoogleUser(profile: ProfileGoogle) {
 
 const saveAvatar = async (image: ValidatedImage, user: User) => {
 
-	const directory = 'avatars'
+    const directory = 'avatars'
 
-	const path = await saveImage(image, directory, {width: 256, height: 256, quality: 80})
+    const path = await saveImage(image, directory, { width: 256, height: 256, quality: 80 })
 
-	const oldImagePath = user.avatarUrl
+    const oldImagePath = user.avatarUrl
 
-	try {
-		const count = (await userRepository.updateUserAvatarUrl(user.id, oldImagePath, path)).count
-		if (count === 0)
-			throw new UserConcurrencyError()
-	} catch (error: any) {
+    try {
+        const count = (await userRepository.updateUserAvatarUrl(user.id, oldImagePath, path)).count
+        if (count === 0)
+            throw new UserConcurrencyError()
+    } catch (error: any) {
 
-		try {
-			await deleteImage(path, directory)
-		} catch (error) {
-			console.log(error)	
-		}
+        try {
+            await deleteImage(path, directory)
+        } catch (error) {
+            console.log(error)
+            try {
+                await imageCleaningLogService.createLog({
+                    pathToFile: path,
+                    directory: directory,
+                    status: 'failed',
+                    lastError: 'Failed to roll back avatar image.'
+                });
+            } catch (error) {
+                console.error('Failed to create cleaning log for failed avatar rollback:', error);
+            }
+        }
 
-		throw error
-	}
+        throw error
+    }
+    if (oldImagePath)
+        try {
+            await deleteImage(oldImagePath, directory)
+        } catch (error) {
+            try {
+             await imageCleaningLogService.createLog({
+                pathToFile: oldImagePath,
+                directory: directory,
+                status: 'failed',
+                lastError: 'Failed to delete old avatar image.'
+            });
+            } catch (error) {
+                console.error('Failed to create cleaning log for failed old avatar deletion:', error);
+            }
+            console.log(error)
+        }
 
-	try {
-		if (oldImagePath)
-			await deleteImage(oldImagePath, directory)
-	} catch (error) {
-		console.log(error)	
-	}
-
-	return path
+    return path
 
 }
 
 const deleteAvatar = async (user: User) => {
 
-	const oldAvatarUrl = user.avatarUrl
+    const oldAvatarUrl = user.avatarUrl
 
-	if (!oldAvatarUrl)
-		return
+    if (!oldAvatarUrl)
+        return
 
-	const count = (await userRepository.updateUserAvatarUrl(user.id, oldAvatarUrl, null)).count
+    const count = (await userRepository.updateUserAvatarUrl(user.id, oldAvatarUrl, null)).count
 
-	if (count === 0)
-		throw new UserConcurrencyError()
+    if (count === 0)
+        throw new UserConcurrencyError()
 
-	try {
-		await deleteImage(oldAvatarUrl, 'avatars')	
-	} catch (error) {
-		console.log(error)
-	}
+    try {
+        await deleteImage(oldAvatarUrl, 'avatars')
+    } catch (error) {
+        try {
+            await imageCleaningLogService.createLog({
+            pathToFile: oldAvatarUrl,
+            directory: 'avatars',
+            status: 'failed',
+            lastError: 'Failed to delete avatar image.'
+            });
+        } catch (error) {
+            console.error('Failed to create cleaning log for failed avatar deletion:', error);
+        }
+        console.log(error)
+    }
 
 }
 
@@ -223,10 +254,10 @@ export {
     listUserProfiles,
     findUserById,
     findUserProfileById,
-	findUserProfileByUsername,
+    findUserProfileByUsername,
     findUserOwnProfileById,
-	updateUser,
+    updateUser,
     createGoogleUser,
     saveAvatar,
-	deleteAvatar,
+    deleteAvatar,
 }
