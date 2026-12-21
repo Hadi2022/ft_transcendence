@@ -9,6 +9,8 @@ export type NewImageCleaningLogData = {
     directory: string;
     status: CleaningLogStatus;
     lastError?: string | null;
+    claimedAt?: Date | null;
+
 };
 
 export type ImageCleaningLog = {
@@ -191,7 +193,8 @@ export async function isImageCleaningLogRegistered(
         },
         where: {
             pathToFile,
-            directory
+            directory,
+            status: { in: ['pending', 'processing', 'failed'] }
         }
     });
 
