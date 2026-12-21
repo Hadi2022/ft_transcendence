@@ -178,22 +178,22 @@ const getPeriodPostInteractions = async (
         }
     }
 
+    const interactionFilter = {
+        userId: {
+            not: userId
+        },
+        createdAt: {
+            lt: to
+        },
+        post: postFilter
+    }
+
     const likesOnPeriodPosts = await tx.postLike.count({
-        where: {
-            userId: {
-                not: userId
-            },
-            post: postFilter
-        }
+        where: interactionFilter
     })
 
     const commentsOnPeriodPosts = await tx.comment.count({
-        where: {
-            userId: {
-                not: userId
-            },
-            post: postFilter
-        }
+        where: interactionFilter
     })
 
     return {
