@@ -8,7 +8,7 @@ import { ConflictError, BadRequestError, UnauthorizedError } from '../errors/Htt
 import { ErrorDetails } from '@transcendence/shared/errors/error-details';
 import { type ValidatedImage } from '../types/image.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
-import * as imageCleaningService from './imageCleaningService.ts';
+import * as imageCleaningLogService from './imageCleaningLogService.ts';
 
 
 type CreateUserInput = {
@@ -183,7 +183,7 @@ const saveAvatar = async (image: ValidatedImage, user: User) => {
         } catch (error) {
             console.log(error)
             try {
-                await imageCleaningService.createLog({
+                await imageCleaningLogService.createLog({
                     pathToFile: path,
                     directory: directory,
                     status: 'failed',
@@ -201,7 +201,7 @@ const saveAvatar = async (image: ValidatedImage, user: User) => {
             await deleteImage(oldImagePath, directory)
         } catch (error) {
             try {
-             await imageCleaningService.createLog({
+             await imageCleaningLogService.createLog({
                 pathToFile: oldImagePath,
                 directory: directory,
                 status: 'failed',
@@ -233,7 +233,7 @@ const deleteAvatar = async (user: User) => {
         await deleteImage(oldAvatarUrl, 'avatars')
     } catch (error) {
         try {
-            await imageCleaningService.createLog({
+            await imageCleaningLogService.createLog({
             pathToFile: oldAvatarUrl,
             directory: 'avatars',
             status: 'failed',
