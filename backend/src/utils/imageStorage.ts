@@ -68,20 +68,23 @@ export async function saveImage(
     } catch {
         try {
             await unlink(filePath);
-        } catch {
-            try {
-                await imageCleaningService.createLog({
-                    pathToFile: `${UPLOAD_PUBLIC_PATH}/${directory}/${filename}`,
-                    directory: directory,
-                    status: 'failed',
-                    lastError: 'Failed to clean up after failed image save.'
+        } catch (error) {
+            if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {            
+                try {
+                    await imageCleaningService.createLog({
+                        pathToFile: `${UPLOAD_PUBLIC_PATH}/${directory}/${filename}`,
+                        directory: directory,
+                        status: 'failed',
+                        lastError: 'Failed to clean up after failed image save.'
+                    });
+                } catch (error) {
+                    console.error('Failed to create cleaning log for failed image save cleanup:', error);
+                }
+                console.error('Errors during cleanup of failed image save:', {
+                    filePath,
                 });
-            } catch (error) {
-                console.error('Failed to create cleaning log for failed image save cleanup:', error);
             }
-            console.error('Errors during cleanup of failed image save:', {
-                filePath,
-            });
+
         }
         throw new InternalError({
             message: 'Failed to save image',

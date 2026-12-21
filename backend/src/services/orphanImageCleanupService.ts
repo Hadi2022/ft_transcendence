@@ -10,6 +10,7 @@ import {
 } from '../utils/imageStorage.ts';
 
 import type { ImageDirectory } from '../types/image.ts';
+import { UPLOAD_PUBLIC_PATH } from '../constants/imageUpload.ts';
 
 const ORPHAN_IMAGE_GRACE_PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -87,7 +88,7 @@ export async function cleanupOrphanImages(
                 file.name
             );
 
-            const publicPath = `/uploads/${directory}/${file.name}`;
+            const publicPath = `${UPLOAD_PUBLIC_PATH}/${directory}/${file.name}`;
 
             try {
                 const fileStats = await stat(filePath);
