@@ -195,7 +195,7 @@ model ImageCleaningLog {
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
   completedAt DateTime?      @map("completed_at") @db.Timestamptz(6)
-  claimedAt DateTime? @map("calimed_at") @db.Timestamptz(6)
+  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(6)
   @@index([status, createdAt])
   @@map("image_cleaning_log")
 }
