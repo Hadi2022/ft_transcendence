@@ -1,8 +1,7 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink } from 'node:fs/promises';
-import * as imageCleaningService from '../services/imageCleaningService.ts';
-
+import * as imageCleaningLogService from '../services/imageCleaningLogService.ts';
 
 import {
     UPLOAD_ROOT,
@@ -50,7 +49,7 @@ export async function saveImage(
 ): Promise<string> {
 
     const storageDirectory = getStorageDirectory(directory)
-    const filename = `${randomUUID()}.${'webp'}`
+    const filename = `${randomUUID()}.webp`
     const filePath = path.join(
         storageDirectory,
         filename
@@ -69,9 +68,9 @@ export async function saveImage(
         try {
             await unlink(filePath);
         } catch (error) {
-            if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {            
+            if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
                 try {
-                    await imageCleaningService.createLog({
+                    await imageCleaningLogService.createLog({
                         pathToFile: `${UPLOAD_PUBLIC_PATH}/${directory}/${filename}`,
                         directory: directory,
                         status: 'failed',
