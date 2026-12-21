@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client'
 import { prisma } from '../db/prisma/prisma.ts'
-import type { 
-    SocialMetrics, 
-    AnalyticsDateRange, 
-    DailyActivity, 
+import type {
+    SocialMetrics,
+    AnalyticsDateRange,
+    DailyActivity,
     AnalyticsRepositoryResult
 } from '../types/analytics.ts'
 
@@ -33,28 +33,12 @@ const countFriends = async (
     tx: Prisma.TransactionClient,
     userId: string
 ): Promise<number> => {
-    return tx.user.count({
+    return tx.friend.count({
         where: {
-            id: {
-                not: userId
-            },
+            status: 'accepted',
             OR: [
-                {
-                    friendRequestsSent: {
-                        some: {
-                            receiverId: userId,
-                            status: 'accepted'
-                        }
-                    }
-                },
-                {
-                    friendRequestsReceived: {
-                        some: {
-                            senderId: userId,
-                            status: 'accepted'
-                        }
-                    }
-                }
+                { senderId: userId },
+                { receiverId: userId }
             ]
         }
     })

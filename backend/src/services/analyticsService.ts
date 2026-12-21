@@ -1,5 +1,5 @@
 import type { AnalyticsPeriod } from '@transcendence/shared/schemas/analytics'
-import type { 
+import type {
     AnalyticsDateRange,
     DailyActivity,
     ActivityMetrics,
@@ -9,7 +9,7 @@ import type {
 } from '../types/analytics.ts'
 import * as analyticsRepository from '../repositories/analyticsRepository.ts'
 
-export const getAnalyticsDateRange = (
+const getAnalyticsDateRange = (
     period: AnalyticsPeriod,
     now: Date = new Date()
 ): AnalyticsDateRange => {
