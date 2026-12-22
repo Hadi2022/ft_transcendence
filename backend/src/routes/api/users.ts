@@ -5,12 +5,15 @@ import { loadUser } from '../../middleware/loadUser.ts'
 import { authed } from '../../utils/authed.ts'
 import { imageUpload } from '../../middleware/imageUpload.ts'
 import { AVATAR_MAX_SIZE } from '../../constants/imageUpload.ts'
+import { getUserAnalytics } from '../../controllers/analyticsController.ts'
+import { noStore } from '../../middleware/noStore.ts'
 
 const router = express.Router()
 
 router.post('/', registerUser)
 router.get('/', getUsers)
 router.get('/me', getCurrentUser)
+router.get('/me/analytics', noStore, requireAuth, authed(getUserAnalytics))
 router.patch('/me', requireAuth, authed(updateCurrentUser))
 router.put('/me/avatar', requireAuth, imageUpload('avatar', AVATAR_MAX_SIZE), authed(setAvatar))
 router.delete('/me/avatar', requireAuth, authed(clearAvatar))

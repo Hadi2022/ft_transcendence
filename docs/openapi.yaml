@@ -864,6 +864,156 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /users/me/analytics:
+    get:
+      tags:
+        - Users
+      summary: Get current user activity analytics
+      description: |
+        Returns private activity metrics, engagement statistics and
+        insights for the authenticated user.
+
+        The user identity is derived exclusively from the current session.
+
+        The selected period includes the current UTC calendar day and
+        the preceding calendar days. The current day may be partial.
+
+        Activity is returned in chronological order, including days
+        without activity.
+
+        Followers, following and friends represent the current social
+        network state, independently of the selected period.
+
+        Deleted records are excluded. Received interactions exclude
+        interactions performed by the authenticated user.
+
+        Unknown, repeated or invalid query parameters are rejected.
+
+        Responses include the Cache-Control: no-store header.
+      operationId: getUserAnalytics
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Number of UTC calendar days to include.
+          schema:
+            type: integer
+            enum: [7, 30, 90]
+            default: 30
+          example: 7
+
+      responses:
+        '200':
+          description: User analytics returned successfully
+          headers:
+            Cache-Control:
+              description: Prevents storage of private analytics responses.
+              schema:
+                type: string
+                enum: [no-store]
+              example: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserAnalytics'
+              example:
+                data:
+                  period: 7
+                  from: '2026-12-13T00:00:00.000Z'
+                  to: '2026-12-19T21:00:00.000Z'
+                  timezone: UTC
+                  metrics:
+                    postsPublished: 4
+                    likesGiven: 8
+                    commentsMade: 5
+                    likesReceived: 15
+                    commentsReceived: 9
+                    followers: 87
+                    following: 56
+                    friends: 18
+                  activity:
+                    - date: '2026-12-13'
+                      postsPublished: 1
+                      likesGiven: 2
+                      commentsMade: 1
+                      likesReceived: 3
+                      commentsReceived: 1
+                    - date: '2026-12-14'
+                      postsPublished: 0
+                      likesGiven: 0
+                      commentsMade: 0
+                      likesReceived: 0
+                      commentsReceived: 0
+                    - date: '2026-12-15'
+                      postsPublished: 1
+                      likesGiven: 1
+                      commentsMade: 2
+                      likesReceived: 4
+                      commentsReceived: 2
+                    - date: '2026-12-16'
+                      postsPublished: 0
+                      likesGiven: 2
+                      commentsMade: 0
+                      likesReceived: 2
+                      commentsReceived: 1
+                    - date: '2026-12-17'
+                      postsPublished: 0
+                      likesGiven: 0
+                      commentsMade: 0
+                      likesReceived: 1
+                      commentsReceived: 2
+                    - date: '2026-12-18'
+                      postsPublished: 1
+                      likesGiven: 1
+                      commentsMade: 1
+                      likesReceived: 2
+                      commentsReceived: 1
+                    - date: '2026-12-19'
+                      postsPublished: 1
+                      likesGiven: 2
+                      commentsMade: 1
+                      likesReceived: 3
+                      commentsReceived: 2
+                  insights:
+                    averageLikesPerPost: 3.25
+                    averageCommentsPerPost: 1.75
+                    mostActiveDay:
+                      date: '2026-12-19'
+                      activityCount: 4
+
+        '400':
+          description: Invalid, repeated or unknown query parameters
+          headers:
+            Cache-Control:
+              description: Prevents storage of private analytics responses.
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid analytics query parameters
+                  details:
+                    period: INVALID_VALUE
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /users/me/avatar:
     put:
       tags:
@@ -3190,6 +3340,187 @@ components:
           details: {}
 
   schemas:
+    AnalyticsMetrics:
+      type: object
+      description: Activity, engagement and current social network metrics.
+      required:
+        - postsPublished
+        - likesGiven
+        - commentsMade
+        - likesReceived
+        - commentsReceived
+        - followers
+        - following
+        - friends
+      properties:
+        postsPublished:
+          type: integer
+          minimum: 0
+          description: Posts published during the selected period.
+          example: 5
+        likesGiven:
+          type: integer
+          minimum: 0
+          description: Likes given during the selected period.
+          example: 12
+        commentsMade:
+          type: integer
+          minimum: 0
+          description: Comments made during the selected period.
+          example: 8
+        likesReceived:
+          type: integer
+          minimum: 0
+          description: Likes received from other users during the selected period, regardless of the post creation date.
+          example: 20
+        commentsReceived:
+          type: integer
+          minimum: 0
+          description: Comments received from other users during the selected period, regardless of the post creation date.
+          example: 10
+        followers:
+          type: integer
+          minimum: 0
+          description: Current number of followers, independent of the selected period.
+          example: 87
+        following:
+          type: integer
+          minimum: 0
+          description: Current number of followed users, independent of the selected period.
+          example: 56
+        friends:
+          type: integer
+          minimum: 0
+          description: Current number of unique accepted friendships in either direction, excluding pending requests.
+          example: 18
+
+    DailyActivity:
+      type: object
+      description: Activity and engagement recorded on a single UTC calendar day.
+      required:
+        - date
+        - postsPublished
+        - likesGiven
+        - commentsMade
+        - likesReceived
+        - commentsReceived
+      properties:
+        date:
+          type: string
+          format: date
+          description: UTC calendar date.
+          example: '2026-12-19'
+        postsPublished:
+          type: integer
+          minimum: 0
+          example: 1
+        likesGiven:
+          type: integer
+          minimum: 0
+          example: 2
+        commentsMade:
+          type: integer
+          minimum: 0
+          example: 1
+        likesReceived:
+          type: integer
+          minimum: 0
+          example: 3
+        commentsReceived:
+          type: integer
+          minimum: 0
+          example: 1
+
+    AnalyticsInsights:
+      type: object
+      description: Insights calculated from the selected period.
+      required:
+        - averageLikesPerPost
+        - averageCommentsPerPost
+        - mostActiveDay
+      properties:
+        averageLikesPerPost:
+          type: [number, 'null']
+          minimum: 0
+          description: >
+            Average number of existing likes from other users on posts
+            published during the selected period, rounded to two decimal
+            places. Returns null when no posts were published.
+          example: 3.25
+        averageCommentsPerPost:
+          type: [number, 'null']
+          minimum: 0
+          description: >
+            Average number of existing comments from other users on posts
+            published during the selected period, rounded to two decimal
+            places. Returns null when no posts were published.
+          example: 1.75
+        mostActiveDay:
+          type: [object, 'null']
+          description: >
+            UTC day with the highest combined number of published posts,
+            likes given and comments made. Ties are resolved in favor of
+            the most recent date. Returns null when there is no personal
+            activity.
+          required:
+            - date
+            - activityCount
+          properties:
+            date:
+              type: string
+              format: date
+              example: '2026-12-19'
+            activityCount:
+              type: integer
+              minimum: 1
+              example: 4
+
+    UserAnalytics:
+      type: object
+      description: Private activity analytics for the authenticated user.
+      required:
+        - period
+        - from
+        - to
+        - timezone
+        - metrics
+        - activity
+        - insights
+      properties:
+        period:
+          type: integer
+          enum: [7, 30, 90]
+          description: Number of UTC calendar days included in the response.
+          example: 7
+        from:
+          type: string
+          format: date-time
+          description: Inclusive start of the selected period at midnight UTC.
+          example: '2026-12-13T00:00:00.000Z'
+        to:
+          type: string
+          format: date-time
+          description: Exclusive end of the selected period, captured at request time.
+          example: '2026-12-19T21:00:00.000Z'
+        timezone:
+          type: string
+          enum: [UTC]
+          example: UTC
+        metrics:
+          $ref: '#/components/schemas/AnalyticsMetrics'
+        activity:
+          type: array
+          minItems: 7
+          maxItems: 90
+          description: >
+            Exactly one entry per UTC calendar day in the selected period,
+            ordered chronologically, including days with zero activity.
+            The current day may be partial.
+          items:
+            $ref: '#/components/schemas/DailyActivity'
+        insights:
+          $ref: '#/components/schemas/AnalyticsInsights'
+
     UserProfile:
       type: object
       description: Public profile of a user. Does not include the email address.

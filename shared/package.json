@@ -10,6 +10,7 @@
   	"./schemas/session": "./src/schemas/session.ts",
 	"./schemas/post": "./src/schemas/post.ts",
     "./schemas/comment": "./src/schemas/comment.ts",
+    "./schemas/analytics": "./src/schemas/analytics.ts",
 	"./errors/error-details": "./src/error-codes/ErrorDetails.ts",
 	"./errors/error-codes": "./src/error-codes/ErrorCodes.ts"
 
