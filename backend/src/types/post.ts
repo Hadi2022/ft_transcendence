@@ -1,10 +1,13 @@
 import type { UserProfile } from "./user.ts"
+import type {MediaType } from '@prisma/client'
 
 export type NewPostData = {
     userId: string
 	multimediaUrl: string
     thumbnailUrl: string | null
     caption: string | null
+    originalFileName: string | null
+    mediaType: MediaType
 }
 
 export type Post = {
@@ -12,6 +15,7 @@ export type Post = {
     userId : string;
     multimediaUrl : string;
     thumbnailUrl : string | null;
+    originalFileName: string | null;
     caption : string|null;
     createdAt : Date;
     updatedAt : Date;
@@ -19,6 +23,7 @@ export type Post = {
     likeCount: number;
     likedByMe: boolean | null;
     commentCount: number;
+    mediaType: MediaType;
 }
 
 export type PostDelete = Omit<Post,
