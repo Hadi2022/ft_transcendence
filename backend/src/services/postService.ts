@@ -3,11 +3,12 @@ import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
-import { type ValidatedImage } from '../types/image.ts';
-import { validateImage } from '../utils/imageValidation.ts';
+import { type ValidatedImage, type ValidatedText } from '../types/image.ts';
+import { validateImage, validateText } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 import * as imageCleaningLogService from './imageCleaningLogService.ts';
+import type { MediaType } from '@prisma/client';
 
 interface queryParamsPosts {
 	q?: string | undefined,
@@ -66,11 +67,25 @@ const rollbackImage = async (
 
 export const createPost = async (
 	userId: string,
-	imageBuffer: Buffer,
-	caption: string | null = null
+	buffer: Buffer,
+	caption: string | null = null,
+	originalFileName: string | null = null,
+	mediaType: MediaType
 ): Promise<Post> => {
 
-	const validatedImage: ValidatedImage = await validateImage(imageBuffer, 'image');
+	let validatedImage: ValidatedImage;
+	let validatedText: ValidatedText;
+	if (mediaType === 'IMAGE') {
+		validatedImage = await validateImage(buffer, 'image');
+	}else if (mediaType === 'TEXT') {
+		validatedText = await validateText(buffer, 'text');
+	}else {
+		throw new InternalPostError({
+			message: 'Unsupported media type',
+			details: `Media type ${mediaType} is not supported for post creation.`,
+		});
+	}
+	
 
 	let multimediaUrl = ''
 	let thumbnailUrl = ''
@@ -92,7 +107,9 @@ export const createPost = async (
 			userId,
 			multimediaUrl,
 			thumbnailUrl,
-			caption
+			caption,
+			mediaType: mediaType,
+			originalFileName
 		})
 
 	} catch (error) {

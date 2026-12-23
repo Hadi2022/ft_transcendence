@@ -6,6 +6,7 @@ import { ALLOWED_IMAGE_FORMATS, MAX_IMAGE_PIXELS } from '../constants/imageUploa
 import type {
     ImageFormat,
     ValidatedImage,
+    ValidatedText,
 } from '../types/image.ts';
 
 import { ImageInvalidFormatError, ImageInvalidContentError } from '../errors/imageErrors.ts';
@@ -18,6 +19,17 @@ function isAllowedFormat(
     return ALLOWED_IMAGE_FORMATS.some(
         allowed => allowed === format
     );
+}
+
+export async function validateText(
+    buffer: Buffer,
+    field: string
+): Promise<ValidatedText> {
+    // Placeholder for text validation logic
+    return {
+        buffer,
+        format: 'txt',
+    }
 }
 
 export async function validateImage(

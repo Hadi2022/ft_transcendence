@@ -48,6 +48,8 @@ export async function createPost(
                 multimediaUrl: _data.multimediaUrl,
                 thumbnailUrl: _data.thumbnailUrl,
                 caption: _data.caption ?? null,
+                originalFileName: _data.originalFileName ?? null,
+                mediaType: _data.mediaType,  
             },
             include: {
                 user: {
@@ -80,6 +82,8 @@ export async function deletePost(
                 userId: true,
                 multimediaUrl: true,
                 thumbnailUrl: true,
+                originalFileName: true,
+                mediaType: true
             }
         });
         return deletedPost;
@@ -106,6 +110,8 @@ export async function getPostById(
             userId: true,
             multimediaUrl: true,
             thumbnailUrl: true,
+            originalFileName: true,
+            mediaType: true
         }
     });
 }
