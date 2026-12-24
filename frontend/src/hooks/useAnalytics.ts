@@ -32,7 +32,7 @@ export function useAnalytics(period: AnalyticsPeriod, userId: string | null) {
                 )
             })
             return () => controller.abort()
-    }, [key, period, userId])
+    }, [key, period])
 
     const currentResult = result?.key === key ? result : null
 
