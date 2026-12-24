@@ -123,10 +123,10 @@ function AnalyticsDashboard({ data }: { data: UserAnalytics }) {
                         <MetricCard key={ item.key } label={item.label} value={metrics[item.key]} />
                     ))}
                 </dl>
-                { hasPeriodActivity && (
-                    <ActivityChart title={ t("analytics.chart.personal") }
-                                    activity={activity} series={personalSeries} />
-                )}
+
+                <ActivityChart title={ t("analytics.chart.personal") }
+                                activity={activity} series={personalSeries} />
+
             </DashboardSection>
 
             <DashboardSection title={ t("analytics.sections.received") } note={periodNote}>
@@ -135,10 +135,10 @@ function AnalyticsDashboard({ data }: { data: UserAnalytics }) {
                         <MetricCard key={ item.key } label={item.label} value={metrics[item.key]} />
                     ))}
                 </dl>
-                { hasPeriodActivity && (
-                    <ActivityChart title={ t("analytics.chart.received") }
-                                    activity={activity} series={receivedSeries} />
-                )}
+
+                <ActivityChart title={ t("analytics.chart.received") }
+                                activity={activity} series={receivedSeries} />
+
             </DashboardSection>
 
             <DashboardSection title={ t("analytics.sections.social") } note={ t("analytics.socialNote") }>
