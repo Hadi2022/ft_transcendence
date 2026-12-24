@@ -21,17 +21,7 @@ function isAllowedFormat(
     );
 }
 
-export async function validateText(
-    buffer: Buffer,
-    field: string
-): Promise<ValidatedText> {
-    // Placeholder for text validation logic
-    
-    return {
-        buffer,
-        format: 'txt',
-    }
-}
+
 
 export async function validateImage(
     buffer: Buffer,
