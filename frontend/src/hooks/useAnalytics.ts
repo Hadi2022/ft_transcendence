@@ -15,8 +15,6 @@ export function useAnalytics(period: AnalyticsPeriod, userId: string | null) {
     const key = `${userId}|${period}|${attempt}`
 
     useEffect(() => {
-        if (!userId) return
-
         const controller = new AbortController()
 
         getMyAnalytics(period, controller.signal)
