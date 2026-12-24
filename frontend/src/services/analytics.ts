@@ -43,6 +43,19 @@ export type UserAnalytics = {
     insights: AnalyticsInsights
 }
 
+function isUserAnalytics(value: unknown): value is UserAnalytics {
+    if (typeof value !== "object" || value === null)
+        return (false)
+
+    const data = value as Record<string, unknown>
+
+    return (typeof data.metrics === "object" && data.metrics !== null
+            && Array.isArray(data.activity)
+            && typeof data.insights === "object" && data.insights !== null
+    )
+
+}
+
 export async function getMyAnalytics(
     period: AnalyticsPeriod,
     signal?: AbortSignal
@@ -55,6 +68,9 @@ export async function getMyAnalytics(
     if (!res.ok) await throwApiError(res)
 
     const body = await res.json()
+
+    if (!isUserAnalytics(body?.data))
+        throw new Error("Unexpected analytics response")
 
     return (body.data)
 }
