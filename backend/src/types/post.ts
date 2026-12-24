@@ -34,8 +34,7 @@ export type PostDelete = Omit<Post,
     'likeCount' |
     'likedByMe' |
     'commentCount' |
-    'originalFileName' |
-    'mediaType'
+    'originalFileName' 
 >
 
 export type UpdatePostData = {
