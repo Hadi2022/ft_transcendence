@@ -9,6 +9,7 @@ import {
     getComments,
     deleteComment
 } from '../../controllers/commentController.ts'
+import { postUpload } from '../../middleware/postUpload.ts'
 
 const router = express.Router()
 
@@ -39,7 +40,7 @@ router.get(
 router.post(
 	'/',
 	requireAuth,
-	imageUpload('image', POST_MAX_SIZE),
+	postUpload,
 	authed(uploadPost)
 )
 

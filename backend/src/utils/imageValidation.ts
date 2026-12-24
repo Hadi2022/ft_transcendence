@@ -26,6 +26,7 @@ export async function validateText(
     field: string
 ): Promise<ValidatedText> {
     // Placeholder for text validation logic
+    
     return {
         buffer,
         format: 'txt',

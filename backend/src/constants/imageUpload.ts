@@ -35,4 +35,12 @@ export const UPLOAD_DIRECTORIES = {
 // Maximum number of pixels allowed during image decoding (25 megapixels)
 export const MAX_IMAGE_PIXELS = 25_000_000
 
-export const POST_MAX_SIZE = 6 * 1024 * 1024
+export const POST_IMAGE_MAX_SIZE = 6 * 1024 * 1024;
+export const POST_TEXT_MAX_SIZE = 100 * 1024;
+export const ALLOWED_IMAGE_MIMES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+];
+
+export const ALLOWED_TEXT_MIME = 'text/plain';

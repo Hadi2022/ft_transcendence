@@ -6,7 +6,7 @@ import { ErrorCodes } from "@transcendence/shared/errors/error-codes";
 import { formatZodErrors } from "../utils/zod.ts";
 import * as postService from '../services/postService.ts'
 import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
-import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
+import { createPostSchema, updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
 
 
@@ -79,16 +79,22 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 			message: 'Image is required.'
 		});
 
-	const captionParsed = uploadPostSchema.safeParse(req.body)
-	if (!captionParsed.success)
+	const dataPostParsed = createPostSchema.safeParse(req.body)
+	if (!dataPostParsed.success)
 		throw new BadRequestError({
 			code: ErrorCodes.VALIDATION_ERROR,
-			message: 'Caption malformed',
-			details: formatZodErrors(captionParsed.error),
+			message: 'Post data malformed',
+			details: formatZodErrors(dataPostParsed.error),
 		})
 	let postCreated;
 	try {
-		postCreated = await postService.createPost(userId, req.file.buffer, captionParsed.data.caption ?? null)
+		postCreated = await postService.createPost(
+			userId, 
+			req.file.buffer, 
+			dataPostParsed.data.caption ?? null, 
+			dataPostParsed.data.mediaType, 
+			dataPostParsed.data.originalFileName
+		)
 	} catch (error) {
 		throw error;
 	}
