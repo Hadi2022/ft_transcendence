@@ -9,8 +9,7 @@ import {
     UPLOAD_DIRECTORIES,
 } from '../constants/imageUpload.ts';
 
-import {
-    TypeImage,
+import {    
     type ImageDirectory,
     type ValidatedImage,
 } from '../types/image.ts';

@@ -9,6 +9,7 @@ import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 import * as imageCleaningLogService from './imageCleaningLogService.ts';
 import type { MediaType } from '@prisma/client';
+import { saveText } from '../utils/txtStorage.ts';
 
 interface queryParamsPosts {
 	q?: string | undefined,
@@ -65,6 +66,8 @@ const rollbackImage = async (
 }
 
 
+
+
 export const createPost = async (
 	postData: PostUpload,
 	userId: string,
@@ -73,40 +76,52 @@ export const createPost = async (
 
 	let validatedImage: ValidatedImage;
 	let validatedText: ValidatedText;
-	if (mediaType === 'IMAGE') {
-		validatedImage = await validateImage(buffer, 'image');
-	}else if (mediaType === 'TEXT') {
-		validatedText = await validateText(buffer, 'text');
-	}else {
+	let mediaType: MediaType;
+	let originalFileName: string | null = null;
+	if (postData.type === 'image') {
+		validatedImage = await validateImage(postData.buffer, 'image');
+		mediaType = 'IMAGE';
+	} else if (postData.type === 'text') {
+		validatedText = await validateText(postData.buffer, 'text');
+		mediaType = 'TEXT';
+		originalFileName = postData.originalFileName;
+	} else {
 		throw new InternalPostError({
 			message: 'Unsupported media type',
-			details: `Media type ${mediaType} is not supported for post creation.`,
+			details: `This media type is not supported for post creation.`,
 		});
 	}
-	
+
 
 	let multimediaUrl = ''
 	let thumbnailUrl = ''
 
 	try {
-		multimediaUrl = await saveImage(
-			validatedImage,
-			'posts',
-			{ width: 1080, height: 1350, quality: 80 }
-		)
+		if (mediaType === 'IMAGE') {
+			multimediaUrl = await saveImage(
+				validatedImage!,
+				'posts',
+				{ width: 1080, height: 1350, quality: 80 }
+			)
 
-		thumbnailUrl = await saveImage(
-			validatedImage,
-			'posts',
-			{ width: 300, height: 300, quality: 75 }
-		)
+			thumbnailUrl = await saveImage(
+				validatedImage!,
+				'posts',
+				{ width: 300, height: 300, quality: 75 }
+			)
+		}else if (mediaType === 'TEXT') {
+			multimediaUrl = await saveText(
+				validatedText!,
+				'posts',
+			)
+		}
 
 		return await postRepository.createPost({
 			userId,
 			multimediaUrl,
 			thumbnailUrl,
 			caption,
-			mediaType: mediaType,
+			mediaType,
 			originalFileName
 		})
 
