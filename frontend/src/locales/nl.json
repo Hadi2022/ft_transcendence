@@ -78,7 +78,8 @@
         "mobileNavigation": "Mobile navigation",
         "mainNavigation": "Main navigation",
         "language": "Language",
-        "publish": "Post"
+        "publish": "Post",
+        "analytics": "Statistieken"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",
@@ -238,6 +239,53 @@
             "postNotFound": "Dit bericht is niet meer beschikbaar",
             "network": "Kon geen verbinding maken met de server",
             "sessionExpired": "Je sessie is verlopen. Log opnieuw in"
+        }
+    },
+    "analytics": {
+        "title": "Statistieken",
+        "subtitle": "Je activiteit, de interactie die je ontvangt en je sociale netwerk",
+        "loading": "Statistieken laden...",
+        "loadError": "Kon je statistieken niet laden",
+        "unauthorized": "Je sessie is verlopen. Log opnieuw in om je statistieken te bekijken",
+        "empty": "Geen activiteit in deze periode",
+        "notAvailable": "N.v.t.",
+        "range": "Van {{from}} tot {{to}} (UTC-datums)",
+        "periodNote_one": "Afgelopen dag",
+        "periodNote_other": "Afgelopen {{count}} dagen",
+        "socialNote": "Huidige totalen; niet afhankelijk van de gekozen periode",
+        "period": {
+            "label": "Periode",
+            "days_one": "{{count}} dag",
+            "days_other": "{{count}} dagen"
+        },
+        "sections": {
+            "personal": "Persoonlijke activiteit",
+            "received": "Ontvangen interactie",
+            "social": "Sociaal netwerk",
+            "insights": "Inzichten"
+        },
+        "metrics": {
+            "postsPublished": "Gepubliceerde berichten",
+            "likesGiven": "Gegeven likes",
+            "commentsMade": "Geplaatste reacties",
+            "likesReceived": "Ontvangen likes",
+            "commentsReceived": "Ontvangen reacties",
+            "followers": "Volgers",
+            "following": "Volgend",
+            "friends": "Vrienden"
+        },
+        "chart": {
+            "personal": "Persoonlijke activiteit per dag",
+            "received": "Ontvangen interactie per dag",
+            "showTable": "Gegevens als tabel tonen",
+            "date": "Datum (UTC)"
+        },
+        "insights": {
+            "averageLikes": "Gemiddeld aantal likes per bericht",
+            "averageComments": "Gemiddeld aantal reacties per bericht",
+            "mostActiveDay": "Meest actieve dag",
+            "mostActiveDayValue_one": "{{date}} ({{count}} actie)",
+            "mostActiveDayValue_other": "{{date}} ({{count}} acties)"
         }
     },
     "search": {

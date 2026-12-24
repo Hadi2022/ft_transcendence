@@ -78,7 +78,8 @@
         "mobileNavigation": "Mobile navigation",
         "mainNavigation": "Main navigation",
         "language": "Language",
-        "publish": "Post"
+        "publish": "Post",
+        "analytics": "Analytics"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",
@@ -238,6 +239,53 @@
             "postNotFound": "This post is no longer available",
             "network": "Couldn't connect to the server",
             "sessionExpired": "Your session has expired. Please log in again"
+        }
+    },
+    "analytics": {
+        "title": "Analytics",
+        "subtitle": "Your activity, the engagement you receive and your social network",
+        "loading": "Loading analytics...",
+        "loadError": "Couldn't load your analytics",
+        "unauthorized": "Your session has expired. Log in again to see your analytics",
+        "empty": "No activity in this period",
+        "notAvailable": "N/A",
+        "range": "From {{from}} to {{to}} (UTC dates)",
+        "periodNote_one": "Last day",
+        "periodNote_other": "Last {{count}} days",
+        "socialNote": "Current totals; not affected by the selected period",
+        "period": {
+            "label": "Period",
+            "days_one": "{{count}} day",
+            "days_other": "{{count}} days"
+        },
+        "sections": {
+            "personal": "Personal activity",
+            "received": "Engagement received",
+            "social": "Social network",
+            "insights": "Insights"
+        },
+        "metrics": {
+            "postsPublished": "Posts published",
+            "likesGiven": "Likes given",
+            "commentsMade": "Comments made",
+            "likesReceived": "Likes received",
+            "commentsReceived": "Comments received",
+            "followers": "Followers",
+            "following": "Following",
+            "friends": "Friends"
+        },
+        "chart": {
+            "personal": "Daily personal activity",
+            "received": "Daily engagement received",
+            "showTable": "Show data as a table",
+            "date": "Date (UTC)"
+        },
+        "insights": {
+            "averageLikes": "Average likes per post",
+            "averageComments": "Average comments per post",
+            "mostActiveDay": "Most active day",
+            "mostActiveDayValue_one": "{{date}} ({{count}} action)",
+            "mostActiveDayValue_other": "{{date}} ({{count}} actions)"
         }
     },
     "search": {
