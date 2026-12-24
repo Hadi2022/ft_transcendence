@@ -10,6 +10,7 @@ import PostCommentCountsProvider from "../contexts/PostCommentCountsProvider";
 
 export type MainLayoutContext = {
     myUsername: string | null
+    myUserId: string | null
 }
 
 export default function MainLayout() {
@@ -93,7 +94,7 @@ export default function MainLayout() {
                                         pr-[calc(1rem+env(safe-area-inset-right,0px))]
                                         md:px-4">
 
-                            <Outlet context={{myUsername}}/>
+                            <Outlet context={{myUsername, myUserId}}/>
 
                         </main>
 
