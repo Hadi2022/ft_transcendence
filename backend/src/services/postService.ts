@@ -2,7 +2,7 @@ import * as postRepository from '../repositories/postRepository.ts';
 import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '../errors/postErrors.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
+import type { ListPostsResult, Post, PostUpload, UpdatePostData } from '../types/post.ts';
 import { type ValidatedImage, type ValidatedText } from '../types/image.ts';
 import { validateImage, validateText } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
@@ -66,11 +66,9 @@ const rollbackImage = async (
 
 
 export const createPost = async (
+	postData: PostUpload,
 	userId: string,
-	buffer: Buffer,
-	caption: string | null = null,
-	originalFileName: string | null = null,
-	mediaType: MediaType
+	caption: string | null,
 ): Promise<Post> => {
 
 	let validatedImage: ValidatedImage;

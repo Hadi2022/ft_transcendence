@@ -49,3 +49,14 @@ export type ListPostsResult = {
     }
 
 }
+
+export type PostUpload =
+    | {
+        type: 'image';
+        buffer: Buffer;
+    }
+    | {
+        type: 'text';
+        buffer: Buffer;
+        originalFileName: string;
+    };

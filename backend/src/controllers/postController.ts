@@ -8,6 +8,7 @@ import * as postService from '../services/postService.ts'
 import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
 import { createPostSchema, updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
+import type { PostUpload } from "../types/post.ts";
 
 
 const deletePost = async (
@@ -72,36 +73,55 @@ const updatePost = async (
 
 const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 
-	const userId = req.user.id;
-	if (!req.file)
-		throw new BadRequestError({
-			code: ErrorCodes.BAD_REQUEST,
-			message: 'Image is required.'
-		});
+    const userId = req.user.id;
 
-	const dataPostParsed = createPostSchema.safeParse(req.body)
-	if (!dataPostParsed.success)
-		throw new BadRequestError({
-			code: ErrorCodes.VALIDATION_ERROR,
-			message: 'Post data malformed',
-			details: formatZodErrors(dataPostParsed.error),
-		})
-	let postCreated;
-	try {
-		postCreated = await postService.createPost(
-			userId, 
-			req.file.buffer, 
-			dataPostParsed.data.caption ?? null, 
-			dataPostParsed.data.mediaType, 
-			dataPostParsed.data.originalFileName
-		)
-	} catch (error) {
-		throw error;
-	}
-	return res.status(201).json({
-		data: postCreated
-	});
-}
+    const dataPostParsed = createPostSchema.safeParse(req.body);
+
+    if (!dataPostParsed.success)
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: 'Caption malformed',
+            details: formatZodErrors(dataPostParsed.error),
+        });
+
+    const files = req.files as {
+        image?: Express.Multer.File[];
+        text?: Express.Multer.File[];
+    };
+
+    const image = files?.image?.[0];
+    const text = files?.text?.[0];
+
+    let postUpload: PostUpload;
+
+    if (image) {
+        postUpload = {
+            type: 'image',
+            buffer: image.buffer
+        };
+    } else if (text) {
+        postUpload = {
+            type: 'text',
+            buffer: text.buffer,
+            originalFileName: text.originalname
+        };
+    } else {
+        throw new BadRequestError({
+            code: ErrorCodes.BAD_REQUEST,
+            message: 'Image or text is required.'
+        });
+    }
+
+    const postCreated = await postService.createPost(
+        postUpload,
+        userId,
+        dataPostParsed.data.caption ?? null,
+    );
+
+    return res.status(201).json({
+        data: postCreated
+    });
+};
 
 const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 
