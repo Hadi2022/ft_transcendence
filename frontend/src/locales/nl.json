@@ -248,7 +248,7 @@
         "loadError": "Kon je statistieken niet laden",
         "unauthorized": "Je sessie is verlopen. Log opnieuw in om je statistieken te bekijken",
         "empty": "Geen activiteit in deze periode",
-        "notAvailable": "N.v.t.",
+        "notAvailable": "N/A",
         "range": "Van {{from}} tot {{to}} (UTC-datums)",
         "periodNote_one": "Afgelopen dag",
         "periodNote_other": "Afgelopen {{count}} dagen",
