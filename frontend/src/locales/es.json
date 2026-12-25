@@ -78,7 +78,8 @@
         "mobileNavigation": "Navegación móvil",
         "mainNavigation": "Navegación principal",
         "language": "Idioma",
-        "publish": "Publicar"
+        "publish": "Publicar",
+        "analytics": "Estadísticas"
     },
     "profile": {
         "notFoundTitle": "Este perfil no existe",
@@ -238,6 +239,53 @@
             "postNotFound": "Esta publicación ya no está disponible",
             "network": "No se ha podido conectar con el servidor",
             "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión"
+        }
+    },
+    "analytics": {
+        "title": "Estadísticas",
+        "subtitle": "Tu actividad, la interacción que recibes y tu red social",
+        "loading": "Cargando estadísticas...",
+        "loadError": "No se han podido cargar las estadísticas",
+        "unauthorized": "Tu sesión ha caducado. Inicia sesión de nuevo para ver tus estadísticas",
+        "empty": "No hay actividad en este periodo",
+        "notAvailable": "N/A",
+        "range": "Del {{from}} al {{to}} (fechas en UTC)",
+        "periodNote_one": "Último día",
+        "periodNote_other": "Últimos {{count}} días",
+        "socialNote": "Totales actuales; no dependen del periodo seleccionado",
+        "period": {
+            "label": "Periodo",
+            "days_one": "{{count}} día",
+            "days_other": "{{count}} días"
+        },
+        "sections": {
+            "personal": "Actividad personal",
+            "received": "Interacción recibida",
+            "social": "Red social",
+            "insights": "Datos destacados"
+        },
+        "metrics": {
+            "postsPublished": "Publicaciones",
+            "likesGiven": "Me gusta dados",
+            "commentsMade": "Comentarios hechos",
+            "likesReceived": "Me gusta recibidos",
+            "commentsReceived": "Comentarios recibidos",
+            "followers": "Seguidores",
+            "following": "Siguiendo",
+            "friends": "Amigos"
+        },
+        "chart": {
+            "personal": "Actividad personal por día",
+            "received": "Interacción recibida por día",
+            "showTable": "Ver los datos en una tabla",
+            "date": "Fecha (UTC)"
+        },
+        "insights": {
+            "averageLikes": "Media de me gusta por publicación",
+            "averageComments": "Media de comentarios por publicación",
+            "mostActiveDay": "Día más activo",
+            "mostActiveDayValue_one": "{{date}} ({{count}} acción)",
+            "mostActiveDayValue_other": "{{date}} ({{count}} acciones)"
         }
     },
     "search": {

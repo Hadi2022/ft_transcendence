@@ -23,3 +23,14 @@ export function isCalendarDate(value: string): boolean {
             && date.getMonth() === month - 1
             && date.getDate() === day
 }
+
+export function formatUtcDay(
+    day: string,
+    locale: string,
+    options: Intl.DateTimeFormatOptions
+) : string {
+    return (new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
+        ...options,
+        timeZone: "UTC"
+    }))
+}
