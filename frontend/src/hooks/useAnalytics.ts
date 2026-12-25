@@ -14,6 +14,13 @@ export function useAnalytics(period: AnalyticsPeriod, userId: string | null) {
 
     const key = `${userId}|${period}|${attempt}`
 
+    const [activeKey, setActiveKey] = useState(key)
+
+    if (activeKey !== key) {
+        setActiveKey(key)
+        setResult(null)
+    }
+
     useEffect(() => {
         const controller = new AbortController()
 
