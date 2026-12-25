@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next"
-import type { ActivityCounts, DailyActivity } from "../../services/analytics"
+import type { ActivityMetrics, DailyActivity } from "../../services/analytics"
 import { useId } from "react"
 import { formatUtcDay } from "../../utils/dateRange"
 
 export type ChartSeries = {
-    key: keyof ActivityCounts
+    key: keyof ActivityMetrics
     label: string
     colorClass: string
 }
