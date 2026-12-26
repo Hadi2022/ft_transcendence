@@ -1,13 +1,33 @@
+import path from 'node:path';
 import * as imageCleaningLogRepository from '../repositories/imageCleaningLogRepository.ts';
-import type { ImageCleaningLog, } from '../repositories/imageCleaningLogRepository.ts';
+import type { FileCleaningLog, } from '../repositories/imageCleaningLogRepository.ts';
 import { deleteImage } from '../utils/imageStorage.ts';
 import * as imageCleaningLogService from './imageCleaningLogService.ts';
+import { deleteText, isValidTextFilename } from '../utils/txtStorage.ts';
 
 const CLEANING_LEASE_DURATION_MS = 5 * 60 * 1000;
 
-async function cleanImage(log: ImageCleaningLog): Promise<void> {
+async function cleanFile(log: FileCleaningLog): Promise<void> {
+
     if (log.directory !== 'posts' && log.directory !== 'avatars') {
         throw new Error(`Unknown directory type: ${log.directory}`);
+    }
+
+    const filename = path.basename(log.pathToFile);
+    const extension = path.extname(filename).toLowerCase();
+
+    if (extension === '.txt') {
+
+        if (log.directory !== 'posts') {
+            throw new Error('Text files are not allowed in avatars directory.');
+        }
+
+        if (!isValidTextFilename(filename)) {
+            throw new Error(`Invalid text filename: ${filename}`);
+        }
+
+        await deleteText(log.pathToFile, 'posts');
+        return;
     }
 
     await deleteImage(log.pathToFile, log.directory);
@@ -57,7 +77,7 @@ export async function processPendingLogs(): Promise<CleaningResult> {
     const pendingLogs = await imageCleaningLogService.getPendingLogs();
 
     for (const log of pendingLogs) {
-        let claimedLog: ImageCleaningLog | null;
+        let claimedLog: FileCleaningLog | null;
 
         try {
             claimedLog = await imageCleaningLogRepository.claimCleaningLog(log.id, leaseExpiredBefore);
@@ -73,7 +93,7 @@ export async function processPendingLogs(): Promise<CleaningResult> {
         }
 
         try {
-            const isReferenced = await imageCleaningLogRepository.isImageReferenced(
+            const isReferenced = await imageCleaningLogRepository.isFileReferenced(
                 claimedLog.pathToFile,
                 claimedLog.directory
             );
@@ -82,14 +102,14 @@ export async function processPendingLogs(): Promise<CleaningResult> {
                 await registerCleaningResult(
                     claimedLog.id,
                     'blocked',
-                    new Error('Image is still referenced in the database.')
+                    new Error('File is still referenced in the database.')
                 );
 
                 result.blocked++;
                 continue;
             }
 
-            await cleanImage(claimedLog);
+            await cleanFile(claimedLog);
 
             await registerCleaningResult(claimedLog.id, 'completed');
             result.cleaned++;

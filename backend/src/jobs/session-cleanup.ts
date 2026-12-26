@@ -1,7 +1,7 @@
 import { purgeExpiredSessionsJob } from "../services/sessionService.ts";
 import { CLEANUP_INTERVAL_MS } from "../constants/session.ts";
 import { processPendingLogs } from "../services/imageCleaningService.ts";
-import { cleanupOrphanImages } from "../services/orphanImageCleanupService.ts";
+import { cleanupOrphanFiles } from "../services/orphanImageCleanupService.ts";
 
 
 let isRunning = false;
@@ -38,7 +38,7 @@ export const runSessionCleanup = async () => {
         }
 
         try {
-            const orphanImages = await cleanupOrphanImages();
+            const orphanImages = await cleanupOrphanFiles();
 
             console.log(
                 `[SessionCleanup] Orphan Images: ${orphanImages.deleted} deleted, ` +

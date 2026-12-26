@@ -4,12 +4,13 @@ import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
 import type { ListPostsResult, Post, PostUpload, UpdatePostData } from '../types/post.ts';
 import { type ImageDirectory, type ValidatedImage, type ValidatedText } from '../types/image.ts';
-import { validateImage, validateText } from '../utils/imageValidation.ts';
+import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 import * as imageCleaningLogService from './imageCleaningLogService.ts';
 import type { MediaType } from '@prisma/client';
 import { deleteText, saveText } from '../utils/txtStorage.ts';
+import { validateText } from '../utils/txtValidations.ts';
 
 interface queryParamsPosts {
 	q?: string | undefined,
