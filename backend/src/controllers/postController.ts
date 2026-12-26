@@ -8,6 +8,9 @@ import * as postService from '../services/postService.ts'
 import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
 import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
+import type { PostUpload } from "../types/post.ts";
+import { ALLOWED_TEXT_MIME, ORIGINAL_FILE_NAME_MAX_LENGTH } from "../constants/imageUpload.ts";
+import { FileNameTooLongError } from "../errors/fileTxtError.ts";
 
 
 const deletePost = async (
@@ -72,30 +75,54 @@ const updatePost = async (
 
 const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 
-	const userId = req.user.id;
-	if (!req.file)
-		throw new BadRequestError({
-			code: ErrorCodes.BAD_REQUEST,
-			message: 'Image is required.'
-		});
+    const userId = req.user.id;
 
-	const captionParsed = uploadPostSchema.safeParse(req.body)
-	if (!captionParsed.success)
-		throw new BadRequestError({
-			code: ErrorCodes.VALIDATION_ERROR,
-			message: 'Caption malformed',
-			details: formatZodErrors(captionParsed.error),
-		})
-	let postCreated;
-	try {
-		postCreated = await postService.createPost(userId, req.file.buffer, captionParsed.data.caption ?? null)
-	} catch (error) {
-		throw error;
-	}
-	return res.status(201).json({
-		data: postCreated
-	});
-}
+    const dataPostParsed = uploadPostSchema.safeParse(req.body);
+
+    if (!dataPostParsed.success)
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: 'Caption malformed',
+            details: formatZodErrors(dataPostParsed.error),
+        });
+
+    const file = req.file;
+
+    if (!file) {
+        throw new BadRequestError({
+            code: ErrorCodes.BAD_REQUEST,
+            message: 'Image or text is required.'
+        });
+    }
+
+    let postUpload: PostUpload;
+
+    if (file.mimetype === ALLOWED_TEXT_MIME) {
+		if (file.originalname.length > ORIGINAL_FILE_NAME_MAX_LENGTH) {
+			throw new FileNameTooLongError('file');
+		}
+        postUpload = {
+            type: 'text',
+            buffer: file.buffer,
+            originalFileName: file.originalname
+        };
+    } else {
+        postUpload = {
+            type: 'image',
+            buffer: file.buffer
+        };
+    }
+
+    const postCreated = await postService.createPost(
+        postUpload,
+        userId,
+        dataPostParsed.data.caption ?? null,
+    );
+
+    return res.status(201).json({
+        data: postCreated
+    });
+};
 
 const getPostById = async (req: AuthenticatedRequest, res: Response) => {
 

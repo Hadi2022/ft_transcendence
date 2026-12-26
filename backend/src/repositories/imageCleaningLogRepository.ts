@@ -3,7 +3,7 @@ import { prisma } from "../db/prisma/prisma.ts";
 import type { CleaningStatus } from "@prisma/client";
 
 export type CleaningLogStatus = CleaningStatus;
-export type NewImageCleaningLogData = {
+export type NewFileCleaningLogData = {
 
     pathToFile: string;
     directory: string;
@@ -13,7 +13,7 @@ export type NewImageCleaningLogData = {
 
 };
 
-export type ImageCleaningLog = {
+export type FileCleaningLog = {
     id: string;
     pathToFile: string;
     directory: string;
@@ -28,8 +28,8 @@ export type ImageCleaningLog = {
 
 
 export async function createCleaningLog(
-    _data: NewImageCleaningLogData
-): Promise<ImageCleaningLog> {
+    _data: NewFileCleaningLogData
+): Promise<FileCleaningLog> {
 
     try {
         const log = await prisma.imageCleaningLog.create({
@@ -44,7 +44,7 @@ export async function createCleaningLog(
 
 export async function getPendingCleaningLogs(
     leaseExpiredBefore: Date
-): Promise<ImageCleaningLog[]> {
+): Promise<FileCleaningLog[]> {
     return prisma.imageCleaningLog.findMany({
         where: {
             OR: [
@@ -69,7 +69,7 @@ export async function updateCleaningLogStatus(
     logId: string,
     status: CleaningLogStatus,
     lastError?: string | null,
-): Promise<ImageCleaningLog> {
+): Promise<FileCleaningLog> {
 
     try {
         const updatedLog = await prisma.imageCleaningLog.update({
@@ -89,7 +89,7 @@ export async function updateCleaningLogStatus(
 
 export async function incrementCleaningLogAttempts(
     logId: string
-): Promise<ImageCleaningLog> {
+): Promise<FileCleaningLog> {
 
     try {
         return await prisma.imageCleaningLog.update({
@@ -117,7 +117,7 @@ export async function deleteCleaningLog(logId: string): Promise<void> {
     }
 }
 
-export async function isImageReferenced(pathTofile: string, directory: string): Promise<boolean> {
+export async function isFileReferenced(pathTofile: string, directory: string): Promise<boolean> {
 
     if (directory !== 'posts' && directory !== 'avatars') {
         throw new Error(`Unknown directory type: ${directory}`);
@@ -153,7 +153,7 @@ export async function isImageReferenced(pathTofile: string, directory: string): 
 export async function claimCleaningLog(
     logId: string,
     leaseExpiredBefore: Date
-): Promise<ImageCleaningLog | null> {
+): Promise<FileCleaningLog | null> {
     const result = await prisma.imageCleaningLog.updateMany({
         where: {
             id: logId,
@@ -182,7 +182,7 @@ export async function claimCleaningLog(
     });
 }
 
-export async function isImageCleaningLogRegistered(
+export async function isFileCleaningLogRegistered(
     pathToFile: string,
     directory: string
 ): Promise<boolean> {

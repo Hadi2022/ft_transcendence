@@ -2,12 +2,15 @@ import * as postRepository from '../repositories/postRepository.ts';
 import { PostNotFoundError, ForbiddenAccessPostError, InternalPostError } from '../errors/postErrors.ts';
 import { deleteImage, saveImage } from '../utils/imageStorage.ts';
 import { RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { ListPostsResult, Post, UpdatePostData } from '../types/post.ts';
-import { type ValidatedImage } from '../types/image.ts';
+import type { ListPostsResult, Post, PostUpload, UpdatePostData } from '../types/post.ts';
+import { type ImageDirectory, type ValidatedImage, type ValidatedText } from '../types/image.ts';
 import { validateImage } from '../utils/imageValidation.ts';
 import { UserNotFoundError } from '../errors/userErrors.ts';
 import * as postLikeRepository from '../repositories/postLikeRepository.ts';
 import * as imageCleaningLogService from './imageCleaningLogService.ts';
+import type { MediaType } from '@prisma/client';
+import { deleteText, saveText } from '../utils/txtStorage.ts';
+import { validateText } from '../utils/txtValidations.ts';
 
 interface queryParamsPosts {
 	q?: string | undefined,
@@ -34,139 +37,189 @@ export const getPosts = async (
 	return await postRepository.listPosts(params, viewerId)
 }
 
-
-const rollbackImage = async (
+const rollbackImage = (
 	imageUrl: string,
 	lastError: string
 ): Promise<void> => {
-	if (!imageUrl)
-		return
+	return rollbackFile(imageUrl, lastError, deleteImage);
+};
+
+const rollbackText = (
+	textUrl: string,
+	lastError: string
+): Promise<void> => {
+	return rollbackFile(textUrl, lastError, deleteText);
+};
+
+const rollbackFile = async (
+	fileUrl: string,
+	lastError: string,
+	deleteOperation: (url: string, directory: ImageDirectory) => Promise<void>
+): Promise<void> => {
+
+	if (!fileUrl)
+		return;
 
 	try {
-		await deleteImage(imageUrl, 'posts');
+		await deleteOperation(fileUrl, 'posts');
 	} catch (error) {
-		console.error(`Failed to delete image during rollback: ${imageUrl}`, error)
+		console.error(`Failed to delete file during rollback: ${fileUrl}`, error);
 
 		try {
 			await imageCleaningLogService.createLog({
-				pathToFile: imageUrl,
+				pathToFile: fileUrl,
 				directory: 'posts',
 				status: 'failed',
 				lastError
-			})
+			});
 		} catch (logError) {
 			console.error(
-				`Failed to register image cleaning log: ${imageUrl}`,
+				`Failed to register file cleaning log: ${fileUrl}`,
 				logError
-			)
+			);
 		}
 	}
-}
-
+};
 
 export const createPost = async (
-	userId: string,
-	imageBuffer: Buffer,
-	caption: string | null = null
+    postData: PostUpload,
+    userId: string,
+    caption: string | null,
 ): Promise<Post> => {
 
-	const validatedImage: ValidatedImage = await validateImage(imageBuffer, 'image');
+    let multimediaUrl = '';
+    let thumbnailUrl: string | null = null;
+    let mediaType: MediaType;
+    let originalFileName: string | null = null;
+	let uploadedMediaType: MediaType | null = null;
 
-	let multimediaUrl = ''
-	let thumbnailUrl = ''
+    try {
 
-	try {
-		multimediaUrl = await saveImage(
-			validatedImage,
-			'posts',
-			{ width: 1080, height: 1350, quality: 80 }
-		)
+        if (postData.type === 'image') {
 
-		thumbnailUrl = await saveImage(
-			validatedImage,
-			'posts',
-			{ width: 300, height: 300, quality: 75 }
-		)
+            const validatedImage = await validateImage(
+                postData.buffer,
+                'image'
+            );
+            uploadedMediaType = 'IMAGE';
+            mediaType = 'IMAGE';
 
-		return await postRepository.createPost({
-			userId,
-			multimediaUrl,
-			thumbnailUrl,
-			caption
-		})
+            multimediaUrl = await saveImage(
+                validatedImage,
+                'posts',
+                { width: 1080, height: 1350, quality: 80 }
+            );
 
-	} catch (error) {
+            thumbnailUrl = await saveImage(
+                validatedImage,
+                'posts',
+                { width: 300, height: 300, quality: 75 }
+            );
 
-		await rollbackImage(
-			multimediaUrl,
-			'Failed to roll back post image.'
-		)
+        } else if (postData.type === 'text') {
 
-		await rollbackImage(
-			thumbnailUrl,
-			'Failed to roll back post thumbnail.'
-		)
+            const validatedText = await validateText(
+                postData.buffer,
+                'text'
+            );
+            uploadedMediaType = 'TEXT';
+            mediaType = 'TEXT';
+            originalFileName = postData.originalFileName;
 
-		if (error instanceof RecordNotFoundError)
-			throw new UserNotFoundError(error.message);
+            multimediaUrl = await saveText(
+                validatedText,
+                'posts'
+            );
 
-		throw error
-	}
-}
+        } else {
+
+            throw new InternalPostError({
+                message: 'Unsupported media type',
+                details: 'This media type is not supported for post creation.',
+            });
+        }
+
+        return await postRepository.createPost({
+            userId,
+            multimediaUrl,
+            thumbnailUrl,
+            caption,
+            mediaType,
+            originalFileName
+        });
+
+    } catch (error) {
+
+        if (uploadedMediaType === 'IMAGE') {
+
+            if (multimediaUrl) {
+                await rollbackImage(
+                    multimediaUrl,
+                    'Failed to roll back post image.'
+                );
+            }
+
+            if (thumbnailUrl) {
+                await rollbackImage(
+                    thumbnailUrl,
+                    'Failed to roll back post thumbnail.'
+                );
+            }
+
+        } else if (uploadedMediaType === 'TEXT' && multimediaUrl) {
+
+            await rollbackText(
+                multimediaUrl,
+                'Failed to roll back post text file.'
+            );
+        }
+
+        if (error instanceof RecordNotFoundError) {
+            throw new UserNotFoundError(error.message);
+        }
+
+        throw error;
+    }
+};
 
 
-export const deletePost = async (postId: string, userId: string) => {
+export const deletePost = async (
+    postId: string,
+    userId: string
+) => {
 
-	let deletedPost;
-	try {
-		deletedPost = await postRepository.deletePost(postId, userId);
-	} catch (error) {
-		if (error instanceof RecordNotFoundError) {
-			throw new PostNotFoundError('Post not found');
-		}
-		throw error;
-	}
+    let deletedPost
 
-	try {
-		await deleteImage(deletedPost.multimediaUrl, 'posts')
-	} catch (error) {
-		try {
-			await imageCleaningLogService.createLog({
-				pathToFile: deletedPost.multimediaUrl,
-				directory: 'posts',
-				status: 'failed',
-				lastError: 'Failed to delete post image.'
-			});
-		} catch (error) {
-			console.error('Failed to create cleaning log for failed post deletion:', error);
-		}
-		console.error('Deletion failed for image: ', {
-			multimediaUrl: deletedPost.multimediaUrl,
-			postId,
-		})
-	}
-	const thumbnailUrl = deletedPost.thumbnailUrl;
-	if (thumbnailUrl) {
-		try {
-			await deleteImage(thumbnailUrl, 'posts')
-		} catch (error) {
-			try {
-				await imageCleaningLogService.createLog({
-					pathToFile: thumbnailUrl,
-					directory: 'posts',
-					status: 'failed',
-					lastError: 'Failed to delete post thumbnail.'
-				});
-			} catch (error) {
-				console.error('Failed to create cleaning log for failed post thumbnail deletion:', error);
-			}
-			console.error('Deletion failed for image: ', {
-				thumbnailUrl,
-				postId,
-			})
-		}
-	}
+    try {
+        deletedPost = await postRepository.deletePost(postId, userId);
+    } catch (error) {
+        if (error instanceof RecordNotFoundError) {
+            throw new PostNotFoundError('Post not found')
+        }
+        throw error
+    }
 
+    if (deletedPost.mediaType === 'TEXT') {
+        await rollbackFile(
+            deletedPost.multimediaUrl,
+            'Failed to delete post text file.',
+            deleteText
+        )
+    } else {
+        await rollbackFile(
+            deletedPost.multimediaUrl,
+            'Failed to delete post image.',
+            deleteImage
+        )
+
+        if (deletedPost.thumbnailUrl) {
+            await rollbackFile(
+                deletedPost.thumbnailUrl,
+                'Failed to delete post thumbnail.',
+                deleteImage
+            );
+        }
+    }
 }
 
 export const updatePost = async (postId: string, userId: string, data: UpdatePostData) => {

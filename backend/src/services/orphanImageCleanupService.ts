@@ -2,12 +2,11 @@ import path from 'node:path';
 import { readdir, stat } from 'node:fs/promises';
 import type { Dirent } from 'node:fs';
 import * as imageCleaningLogRepository from '../repositories/imageCleaningLogRepository.ts';
-
 import {
     getStorageDirectory,
     deleteImage,
-    isValidImageFilename
-} from '../utils/imageStorage.ts';
+    isValidImageFilename,} from '../utils/imageStorage.ts';
+import {deleteText, isValidTextFilename} from '../utils/txtStorage.ts';
 
 import type { ImageDirectory } from '../types/image.ts';
 import { UPLOAD_PUBLIC_PATH } from '../constants/imageUpload.ts';
@@ -26,7 +25,26 @@ const IMAGE_DIRECTORIES: ImageDirectory[] = [
     'avatars'
 ];
 
-export async function cleanupOrphanImages(
+function isValidUploadFilename(filename: string, directory: ImageDirectory): boolean {
+    if (isValidImageFilename(filename)) {
+        return true;
+    }
+    if (directory === 'posts' && isValidTextFilename(filename)) {
+        return true;
+    }
+    return false;
+}
+
+async function deleteOrphanFile(publicPath: string, filename: string, directory: ImageDirectory): Promise<void> {
+    
+    if (directory === 'posts' && isValidTextFilename(filename)) {
+        await deleteText(publicPath, directory);
+        return;
+    }
+    await deleteImage(publicPath, directory);
+}
+
+export async function cleanupOrphanFiles(
     gracePeriodMs: number = ORPHAN_IMAGE_GRACE_PERIOD_MS
 ): Promise<OrphanCleanupResult> {
 
@@ -62,7 +80,7 @@ export async function cleanupOrphanImages(
             }
 
             console.error(
-                `Failed to read image directory ${directory}:`,
+                `Failed to read file directory ${directory}:`,
                 error
             );
 
@@ -78,7 +96,7 @@ export async function cleanupOrphanImages(
 
             result.scanned++;
 
-            if (!isValidImageFilename(file.name)) {
+            if (!isValidUploadFilename(file.name, directory)) {
                 result.skipped++;
                 continue;
             }
@@ -99,7 +117,7 @@ export async function cleanupOrphanImages(
                 }
 
                 const hasCleaningLog =
-                    await imageCleaningLogRepository.isImageCleaningLogRegistered(
+                    await imageCleaningLogRepository.isFileCleaningLogRegistered(
                         publicPath,
                         directory
                     );
@@ -110,7 +128,7 @@ export async function cleanupOrphanImages(
                 }
 
                 const isReferenced =
-                    await imageCleaningLogRepository.isImageReferenced(
+                    await imageCleaningLogRepository.isFileReferenced(
                         publicPath,
                         directory
                     );
@@ -120,13 +138,13 @@ export async function cleanupOrphanImages(
                     continue;
                 }
 
-                await deleteImage(publicPath, directory);
+                await deleteOrphanFile(publicPath, file.name, directory);
 
                 result.deleted++;
 
             } catch (error) {
                 console.error(
-                    `Failed to process possible orphan image ${publicPath}:`,
+                    `Failed to process possible orphan file ${publicPath}:`,
                     error
                 );
 

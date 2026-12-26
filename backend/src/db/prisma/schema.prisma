@@ -24,8 +24,14 @@ enum CleaningStatus {
   failed
   blocked
   @@map("cleaning_status")
+
 }
 
+ enum MediaType{
+    IMAGE
+    TEXT
+    @@map("media_type")
+  }
 // ----------------------------------------------------
 // MODELOS PRINCIPALES
 // ----------------------------------------------------
@@ -119,12 +125,15 @@ model Category {
   @@map("categories")
 }
 */
+
 model Post {
   id             String          @id @default(uuid()) @db.Uuid
   userId         String          @map("user_id") @db.Uuid
   multimediaUrl  String          @map("multimedia_url") @db.VarChar(500)
   caption        String?         @db.VarChar(400)
   thumbnailUrl   String?         @map("thumbnail_url") @db.VarChar(500)
+  originalFileName   String?         @map("original_file_name") @db.VarChar(500)
+  mediaType      MediaType       @map("media_type") @default(IMAGE)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -136,6 +145,7 @@ model Post {
   @@index([userId, createdAt(sort: Desc)])
   @@map("posts")
 }
+
 /*
 model PostCategory {
   postId      String    @map("post_id") @db.Uuid
