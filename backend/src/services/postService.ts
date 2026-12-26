@@ -108,7 +108,7 @@ export const createPost = async (
 
 
 	let multimediaUrl = ''
-	let thumbnailUrl = ''
+	let thumbnailUrl : string | null = null
 
 	try {
 		if (mediaType === 'IMAGE') {
@@ -128,6 +128,7 @@ export const createPost = async (
 				validatedText!,
 				'posts',
 			)
+
 		}
 
 		return await postRepository.createPost({
@@ -142,16 +143,20 @@ export const createPost = async (
 	} catch (error) {
 
 		if (mediaType === 'IMAGE') {
+			if (multimediaUrl) {
+				await rollbackImage(
+					multimediaUrl,
+					'Failed to roll back post image.'
+				)
+			}
 
-			await rollbackImage(
-				multimediaUrl,
-				'Failed to roll back post image.'
-			)
-
-			await rollbackImage(
-				thumbnailUrl,
-				'Failed to roll back post thumbnail.'
-			)
+			if (thumbnailUrl) {
+				await rollbackImage(
+					thumbnailUrl,
+					'Failed to roll back post thumbnail.'
+				)
+			}
+			 
 		} else if (mediaType === 'TEXT') {
 			await rollbackText(
 				multimediaUrl,

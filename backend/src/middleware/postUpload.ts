@@ -20,27 +20,17 @@ const upload = multer({
     },
 
     fileFilter: (_req, file, callback) => {
-        if (file.fieldname === 'image') {
-            if (!ALLOWED_IMAGE_MIMES.includes(file.mimetype)) {
-                return callback(
-                    new ImageInvalidFormatError(file.fieldname)
-                );
-            }
-
+        if (ALLOWED_IMAGE_MIMES.includes(file.mimetype)) {
             return callback(null, true);
         }
 
-        if (file.fieldname === 'text') {
-            if (file.mimetype !== ALLOWED_TEXT_MIME) {
-                return callback(
-                    new FileInvalidFormatError(file.fieldname)
-                );
-            }
-
+        if (file.mimetype === ALLOWED_TEXT_MIME) {
             return callback(null, true);
         }
 
-        return callback(null, false);
+        return callback(
+            new FileInvalidFormatError(file.fieldname)
+        );
     }
 });
 
@@ -49,37 +39,28 @@ export function postUpload(
     res: Response,
     next: NextFunction
 ) {
-    upload.fields([
-        { name: 'image', maxCount: 1 },
-        { name: 'text', maxCount: 1 }
-    ])(req, res, (error) => {
+    upload.single('image')(req, res, (error) => {
         if (error) {
             return next(error);
         }
 
-        const files = req.files as {
-            image?: Express.Multer.File[];
-            text?: Express.Multer.File[];
-        } | undefined;
+        const file = req.file;
 
-        const image = files?.image?.[0];
-        const text = files?.text?.[0];
-
-        if (!image && !text) {
-            return next(new ImageRequiredError("file"));
+        if (!file) {
+            return next(new ImageRequiredError('file'));
         }
 
-        if (image && image.size > POST_IMAGE_MAX_SIZE) {
-            return next(new ImageTooLargeError("image"));
-        }
-
-        if (text) {
-            if (text.size > POST_TEXT_MAX_SIZE) {
-                return next(new FileTooLargeError("text"));
+        if (file.mimetype === ALLOWED_TEXT_MIME) {
+            if (file.size > POST_TEXT_MAX_SIZE) {
+                return next(new FileTooLargeError('text'));
             }
 
-            if (path.extname(text.originalname).toLowerCase() !== '.txt') {
-                return next(new FileInvalidFormatError("text"));
+            if (path.extname(file.originalname).toLowerCase() !== '.txt') {
+                return next(new FileInvalidFormatError('text'));
+            }
+        } else {
+            if (file.size > POST_IMAGE_MAX_SIZE) {
+                return next(new ImageTooLargeError('image'));
             }
         }
 

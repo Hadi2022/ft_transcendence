@@ -9,6 +9,7 @@ import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postError
 import { createPostSchema, updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
 import type { PostUpload } from "../types/post.ts";
+import { ALLOWED_TEXT_MIME } from "../constants/imageUpload.ts";
 
 
 const deletePost = async (
@@ -75,7 +76,7 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
 
     const userId = req.user.id;
 
-    const dataPostParsed = createPostSchema.safeParse(req.body);
+    const dataPostParsed = uploadPostSchema.safeParse(req.body);
 
     if (!dataPostParsed.success)
         throw new BadRequestError({
@@ -84,32 +85,28 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
             details: formatZodErrors(dataPostParsed.error),
         });
 
-    const files = req.files as {
-        image?: Express.Multer.File[];
-        text?: Express.Multer.File[];
-    };
+    const file = req.file;
 
-    const image = files?.image?.[0];
-    const text = files?.text?.[0];
-
-    let postUpload: PostUpload;
-
-    if (image) {
-        postUpload = {
-            type: 'image',
-            buffer: image.buffer
-        };
-    } else if (text) {
-        postUpload = {
-            type: 'text',
-            buffer: text.buffer,
-            originalFileName: text.originalname
-        };
-    } else {
+    if (!file) {
         throw new BadRequestError({
             code: ErrorCodes.BAD_REQUEST,
             message: 'Image or text is required.'
         });
+    }
+
+    let postUpload: PostUpload;
+
+    if (file.mimetype === ALLOWED_TEXT_MIME) {
+        postUpload = {
+            type: 'text',
+            buffer: file.buffer,
+            originalFileName: file.originalname
+        };
+    } else {
+        postUpload = {
+            type: 'image',
+            buffer: file.buffer
+        };
     }
 
     const postCreated = await postService.createPost(
