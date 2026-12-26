@@ -2506,7 +2506,7 @@ paths:
                   multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                   caption: Atardecer en la costa
                   thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
-                  originalFileName: "null",
+                  originalFileName: "null"
                   mediaType: IMAGE
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
@@ -2524,8 +2524,7 @@ paths:
         '400':
           description: >-
             The request is not valid multipart/form-data, the image or text file is
-            missing, the image or text content is invalid, the text file has an
-            invalid extension or encoding, or the caption fails validation.
+            missing, the image or text content is invalid, or the caption fails validation.
           content:
             application/json:
               schema:
@@ -2569,7 +2568,7 @@ paths:
                       code: BAD_REQUEST
                       message: Invalid multipart request
                       details:
-                        image: INVALID_MULTIPART
+                        file: INVALID_MULTIPART
         '401':
           $ref: '#/components/responses/Unauthorized'
         '413':
@@ -2583,18 +2582,31 @@ paths:
                   code: "PAYLOAD_TOO_LARGE"
                   message: File exceeds the maximum allowed size
                   details:
-                    image: IMAGE_TOO_LARGE
+                    text: FILE_TOO_LARGE
         '415':
-          description: Unsupported image format
+          description: Unsupported image format or the text file has an
+            invalid extension or encoding
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              example:
-                error:
-                  code: UNSUPPORTED_MEDIA_TYPE
-                  message: "Unsupported file format"
-                  details: {}
+              examples:
+                unsupportedImageFormat:
+                  summary: Unsupported image format
+                  value:
+                    error:
+                      code: UNSUPPORTED_MEDIA_TYPE
+                      message: "Unsupported file format"
+                      details: 
+                        file: FILE_INVALID_FORMAT
+                invalidTextFile:
+                  summary: Invalid text file extension or encoding
+                  value:
+                    error:
+                      code: UNSUPPORTED_MEDIA_TYPE
+                      message: "Unsupported file format"
+                      details: 
+                        file: FILE_INVALID_FORMAT
         '500':
           $ref: '#/components/responses/InternalServerError'
 

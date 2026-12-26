@@ -9,7 +9,7 @@ import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postError
 import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
 import type { PostUpload } from "../types/post.ts";
-import { ALLOWED_TEXT_MIME } from "../constants/imageUpload.ts";
+import { ALLOWED_TEXT_MIME, ORIGINAL_FILE_NAME_MAX_LENGTH } from "../constants/imageUpload.ts";
 import { FileNameTooLongError } from "../errors/fileTxtError.ts";
 
 
@@ -98,7 +98,7 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
     let postUpload: PostUpload;
 
     if (file.mimetype === ALLOWED_TEXT_MIME) {
-		if (file.originalname.length > 500) {
+		if (file.originalname.length > ORIGINAL_FILE_NAME_MAX_LENGTH) {
 			throw new FileNameTooLongError('file');
 		}
         postUpload = {

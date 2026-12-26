@@ -1,5 +1,5 @@
 import { POST_TEXT_MAX_SIZE } from "../constants/imageUpload.ts";
-import { FileInvalidContentError, FileInvalidFormatError, FileTooLargeError } from "../errors/fileTxtError.ts";
+import { FileInvalidContentError, FileTooLargeError } from "../errors/fileTxtError.ts";
 
 import type { ValidatedText } from "../types/image.ts";
 

@@ -38,6 +38,7 @@ export const ErrorDetails = {
 	FILE_NAME_TOO_LONG: 'FILE_NAME_TOO_LONG',
 
 	CANNOT_TARGET_SELF: 'CANNOT_TARGET_SELF',
+	
 } as const
 
 export type ErrorDetails = (typeof ErrorDetails)[keyof typeof ErrorDetails]
