@@ -25,29 +25,29 @@ export const runSessionCleanup = async () => {
         }
 
         try {
-            const imageResult = await processPendingLogs();
+            const fileResult = await processPendingLogs();
 
             console.log(
-                `[SessionCleanup] Images: ${imageResult.cleaned} cleaned, ` +
-                `${imageResult.failed} failed, ` +
-                `${imageResult.blocked} blocked, ` +
-                `${imageResult.skipped} skipped`
+                `[SessionCleanup] Files: ${fileResult.cleaned} cleaned, ` +
+                `${fileResult.failed} failed, ` +
+                `${fileResult.blocked} blocked, ` +
+                `${fileResult.skipped} skipped`
             );
         } catch (error) {
             console.error("[SessionCleanup] Image log cleanup failed:", error);
         }
 
         try {
-            const orphanImages = await cleanupOrphanFiles();
+            const orphanFiles = await cleanupOrphanFiles();
 
             console.log(
-                `[SessionCleanup] Orphan Images: ${orphanImages.deleted} deleted, ` +
-                `${orphanImages.failed} failed, ` +
-                `${orphanImages.skipped} skipped` +
-                `${orphanImages.scanned} scanned`
+                `[SessionCleanup] Orphan Files: ${orphanFiles.deleted} deleted, ` +
+                `${orphanFiles.failed} failed, ` +
+                `${orphanFiles.skipped} skipped ` +
+                `${orphanFiles.scanned} scanned`
             );
         } catch (error) {
-            console.error("[SessionCleanup] Orphan image cleanup failed:", error);
+            console.error("[SessionCleanup] Orphan file cleanup failed:", error);
         }
 
     } finally {
