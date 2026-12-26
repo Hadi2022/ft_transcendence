@@ -4,13 +4,15 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+	"./schemas/chat": "./src/schemas/chat.ts",
 	"./schemas/user": "./src/schemas/user.ts",
 	"./schemas/common": "./src/schemas/common.ts",
 	"./schemas/friend": "./src/schemas/friend.ts",
   	"./schemas/session": "./src/schemas/session.ts",
 	"./schemas/post": "./src/schemas/post.ts",
 	"./errors/error-details": "./src/error-codes/ErrorDetails.ts",
-	"./errors/error-codes": "./src/error-codes/ErrorCodes.ts"
+	"./errors/error-codes": "./src/error-codes/ErrorCodes.ts",
+	"./errors/socket-errors": "./src/error-codes/SocketErrors.ts"
 
 	},
 	"peerDependencies": {
