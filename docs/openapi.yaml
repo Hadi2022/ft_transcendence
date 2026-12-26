@@ -2358,6 +2358,8 @@ paths:
                         multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                         caption: Atardecer en la costa
                         thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                        originalFilename: null
+                        mediaType: IMAGE
                         createdAt: '2026-11-22T10:00:00.000Z'
                         updatedAt: '2026-11-22T10:00:00.000Z'
                         user:
@@ -2371,6 +2373,26 @@ paths:
                         likeCount: 1
                         likedByMe: true
                         commentCount: 3
+                      - id: c6b2de0d-74d0-4257-85a4-e7cfe27ad675
+                        userId: 550e8400-e29b-41d4-a716-446655440001
+                        multimediaUrl: /uploads/posts/4aa8af8f-6ce7-47d4-84d7-b4333be5f020.txt
+                        caption: Atardecer en la costa
+                        thumbnailUrl:
+                        originalFilename: valid.txt
+                        mediaType: TEXT
+                        createdAt: '2026-12-22T10:00:00.000Z'
+                        updatedAt: '2026-12-22T10:00:00.000Z'
+                        user:
+                          id: 550e8400-e29b-41d4-a716-446655440001
+                          username: random_user
+                          name: Random User
+                          biography: null
+                          avatarUrl: null
+                          isVerified: true
+                          createdAt: '2026-11-09T10:00:00.000Z'
+                        likeCount: 1
+                        likedByMe: true
+                        commentCount: 1
                     pagination:
                       total: 42
                 emptyList:
@@ -2437,8 +2459,6 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required:
-                - image
               properties:
                 image:
                   type: string
@@ -2448,15 +2468,30 @@ paths:
                     Maximum file size: 6 MiB (6291456 bytes).
                     Maximum pixel count: 25000000.
                     Animated and multi-page images are not supported.
+                text:
+                  type: string
+                  format: binary
+                  description: >-
+                    Plain text file (.txt).
+                    MIME type: text/plain.
+                    UTF-8 encoding required.
+                    Maximum file size: 100 KiB (102400 bytes).
                 caption:
                   type: string
                   maxLength: 400
                   description: >-
                     Optional text caption for the post.
                     Omit this field if no caption is provided.
+              oneOf:
+                - required:
+                    - image
+                - required:
+                    - text
             encoding:
               image:
                 contentType: image/jpeg, image/png, image/webp
+              text:
+                contentType: text/plain
       responses:
         '201':
           description: Post created successfully
@@ -2476,6 +2511,8 @@ paths:
                   multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                   caption: Atardecer en la costa
                   thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  originalFilename: null,
+                  mediaType: IMAGE
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -2491,15 +2528,16 @@ paths:
                   commentCount: 3
         '400':
           description: >-
-            The request is not valid multipart/form-data, the image file is
-            missing, the image content is invalid, or the caption fails validation.
+            The request is not valid multipart/form-data, the image or text file is
+            missing, the image or text content is invalid, the text file has an
+            invalid extension or encoding, or the caption fails validation.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               examples:
                 missingImage:
-                  summary: Missing image file
+                  summary: Missing image or text file
                   value:
                     error:
                       code: "VALIDATION_ERROR"
@@ -2522,6 +2560,13 @@ paths:
                       message: "Invalid image content"
                       details:
                         image: "IMAGE_INVALID_CONTENT"
+                invvalid field name:
+                  summary: Invalid field name in multipart/form-data
+                  value:
+                    error:
+                      code: "BAD_REQUEST"
+                      message: "Unexpected file field."
+                      details: {}        
                 invalidMultipart:
                   summary: Not multipart/form-data, or malformed multipart body
                   value:
@@ -2533,7 +2578,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '413':
-          description: Image exceeds the maximum allowed size
+          description: Image or text file exceeds the maximum allowed size
           content:
             application/json:
               schema:
@@ -2541,7 +2586,7 @@ paths:
               example:
                 error:
                   code: "PAYLOAD_TOO_LARGE"
-                  message: Image exceeds the maximum allowed size
+                  message: File exceeds the maximum allowed size
                   details:
                     image: IMAGE_TOO_LARGE
         '415':
@@ -2553,9 +2598,8 @@ paths:
               example:
                 error:
                   code: UNSUPPORTED_MEDIA_TYPE
-                  message: "Unsupported image format"
-                  details:
-                    image: IMAGE_INVALID_FORMAT
+                  message: "Unsupported file format"
+                  details: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -2565,7 +2609,7 @@ paths:
         - Posts
       operationId: deletePost
       summary: Delete a post.
-      description: Safely delete a post and its associated image.
+      description: Safely delete a post and its associated image or text.
       security:
         - sessionCookie: []
       parameters:
@@ -2634,9 +2678,11 @@ paths:
                 data:
                   id: 550e8400-e29b-41d4-a716-446655440000
                   userId: 550e8400-e29b-41d4-a716-446655440001
-                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
-                  caption: Atardecer en la costa
-                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
+                  caption: lorem ipsum
+                  thumbnailUrl: null
+                  originalFilename: valid.txt
+                  mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -2731,9 +2777,11 @@ paths:
                 data:
                   id: 550e8400-e29b-41d4-a716-446655440000
                   userId: 550e8400-e29b-41d4-a716-446655440001
-                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
-                  caption: Atardecer en la costa
-                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
+                  caption: lorem ipsum
+                  thumbnailUrl: null
+                  originalFilename: valid.txt
+                  mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -3810,6 +3858,8 @@ components:
         - multimediaUrl
         - caption
         - thumbnailUrl
+        - originalFilename
+        - mediaType
         - createdAt
         - updatedAt
         - user
@@ -3840,6 +3890,16 @@ components:
             - string
             - 'null'
           maxLength: 400
+        originalFilename:
+          type:
+            - string
+            - 'null'
+          maxLength: 500
+          examples:
+            - "valid.txt"
+        mediaType:
+          type: string
+          enum: [IMAGE, TEXT]
         createdAt:
           type: string
           format: date-time

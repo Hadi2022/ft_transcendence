@@ -1,8 +1,10 @@
 import multer from 'multer';
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
-import { FileInvalidFormatError, FileTooLargeError, ImageInvalidFormatError, ImageRequiredError, ImageTooLargeError } from '../errors/imageErrors.ts';
+import { FileInvalidFormatError, FileTooLargeError, ImageRequiredError, ImageTooLargeError, InvalidMultipartError } from '../errors/imageErrors.ts';
 import { ALLOWED_IMAGE_MIMES, ALLOWED_TEXT_MIME, POST_IMAGE_MAX_SIZE, POST_TEXT_MAX_SIZE } from '../constants/imageUpload.ts';
+import { BadRequestError } from '../errors/HttpErrors.ts';
+import { ErrorCodes } from '@transcendence/shared/errors/error-codes';
 
 const MAX_FILE_SIZE = Math.max(
     POST_IMAGE_MAX_SIZE,
@@ -39,11 +41,33 @@ export function postUpload(
     res: Response,
     next: NextFunction
 ) {
+    if (!req.is('multipart/form-data')) {
+        return next(new InvalidMultipartError('file'));
+    }
     upload.single('image')(req, res, (error) => {
-        if (error) {
+
+         if (error instanceof Error && error.name === 'FileInvalidFormatError') {
+                return next(new FileInvalidFormatError('file'));
+            }
+        if (error instanceof multer.MulterError) {
+            if (error.code === 'LIMIT_FILE_SIZE') {
+                return next(new FileTooLargeError('file'));
+            }
+            if (error.code === 'LIMIT_FILE_COUNT') {
+                return next(new BadRequestError({
+                    message: 'Only one image or text file is allowed.',
+                    code: ErrorCodes.BAD_REQUEST,
+                }));
+            }
+            if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+                return next(new BadRequestError({
+                    message: 'Unexpected file field.',
+                    code: ErrorCodes.BAD_REQUEST,
+                }));
+            }
+           
             return next(error);
         }
-
         const file = req.file;
 
         if (!file) {
