@@ -2358,7 +2358,7 @@ paths:
                         multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                         caption: Atardecer en la costa
                         thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
-                        originalFilename: null
+                        originalFileName: null
                         mediaType: IMAGE
                         createdAt: '2026-11-22T10:00:00.000Z'
                         updatedAt: '2026-11-22T10:00:00.000Z'
@@ -2378,7 +2378,7 @@ paths:
                         multimediaUrl: /uploads/posts/4aa8af8f-6ce7-47d4-84d7-b4333be5f020.txt
                         caption: Atardecer en la costa
                         thumbnailUrl:
-                        originalFilename: valid.txt
+                        originalFileName: valid.txt
                         mediaType: TEXT
                         createdAt: '2026-12-22T10:00:00.000Z'
                         updatedAt: '2026-12-22T10:00:00.000Z'
@@ -2450,7 +2450,7 @@ paths:
         - Posts
       operationId: createPost
       summary: Create a new post with an image and an optional caption
-      description: Uploads an image file and creates a new post associated with the authenticated user.
+      description: Uploads an image file or a text file and creates a new post associated with the authenticated user.
       security:
         - sessionCookie: []
       requestBody:
@@ -2464,34 +2464,29 @@ paths:
                   type: string
                   format: binary
                   description: >-
-                    Image file (JPEG, PNG or WebP).
-                    Maximum file size: 6 MiB (6291456 bytes).
-                    Maximum pixel count: 25000000.
-                    Animated and multi-page images are not supported.
-                text:
-                  type: string
-                  format: binary
-                  description: >-
-                    Plain text file (.txt).
-                    MIME type: text/plain.
-                    UTF-8 encoding required.
-                    Maximum file size: 100 KiB (102400 bytes).
+                    A single file is required. This field accepts either an image
+                    (JPEG, PNG or WebP) or a plain text file (.txt).
+
+                    Image requirements:
+                    - Maximum file size: 6 MiB (6291456 bytes).
+                    - Maximum pixel count: 25000000.
+                    - Animated and multi-page images are not supported.
+
+                    Text file requirements:
+                    - File extension: .txt.
+                    - MIME type: text/plain.
+                    - UTF-8 encoding required.
+                    - Maximum file size: 100 KiB (102400 bytes).
+
+                    Only one file is allowed per request.
                 caption:
                   type: string
                   maxLength: 400
                   description: >-
                     Optional text caption for the post.
                     Omit this field if no caption is provided.
-              oneOf:
-                - required:
-                    - image
-                - required:
-                    - text
-            encoding:
-              image:
-                contentType: image/jpeg, image/png, image/webp
-              text:
-                contentType: text/plain
+              required:
+                - image
       responses:
         '201':
           description: Post created successfully
@@ -2511,7 +2506,7 @@ paths:
                   multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                   caption: Atardecer en la costa
                   thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
-                  originalFilename: null,
+                  originalFileName: "null",
                   mediaType: IMAGE
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
@@ -2560,7 +2555,7 @@ paths:
                       message: "Invalid image content"
                       details:
                         image: "IMAGE_INVALID_CONTENT"
-                invvalid field name:
+                invalid field name:
                   summary: Invalid field name in multipart/form-data
                   value:
                     error:
@@ -2681,7 +2676,7 @@ paths:
                   multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
                   caption: lorem ipsum
                   thumbnailUrl: null
-                  originalFilename: valid.txt
+                  originalFileName: valid.txt
                   mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
@@ -2780,7 +2775,7 @@ paths:
                   multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
                   caption: lorem ipsum
                   thumbnailUrl: null
-                  originalFilename: valid.txt
+                  originalFileName: valid.txt
                   mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
@@ -3858,7 +3853,7 @@ components:
         - multimediaUrl
         - caption
         - thumbnailUrl
-        - originalFilename
+        - originalFileName
         - mediaType
         - createdAt
         - updatedAt
@@ -3890,7 +3885,7 @@ components:
             - string
             - 'null'
           maxLength: 400
-        originalFilename:
+        originalFileName:
           type:
             - string
             - 'null'

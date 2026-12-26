@@ -44,3 +44,5 @@ export const ALLOWED_IMAGE_MIMES = [
 ];
 
 export const ALLOWED_TEXT_MIME = 'text/plain';
+
+export const ORIGINAL_FILE_NAME_MAX_LENGTH = 500;

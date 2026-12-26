@@ -27,18 +27,6 @@ export class ImageTooLargeError extends PayloadTooLargeError {
     }
 }
 
-export class FileTooLargeError extends PayloadTooLargeError {
-
-    constructor(field: string) {
-        super({
-            message: 'File exceeds the maximum allowed size',
-            details: {
-                [field]: ErrorDetails.FILE_TOO_LARGE,
-            },
-        })
-    }
-}
-
 export class ImageInvalidFormatError extends UnsupportedMediaTypeError {
 
     constructor(field: string) {
@@ -46,18 +34,6 @@ export class ImageInvalidFormatError extends UnsupportedMediaTypeError {
             message: 'Unsupported image format',
             details: {
                 [field]: ErrorDetails.IMAGE_INVALID_FORMAT,
-            },
-        })
-    }
-}
-
-export class FileInvalidFormatError extends UnsupportedMediaTypeError {
-
-    constructor(field: string) {
-        super({
-            message: 'Unsupported file format',
-            details: {
-                [field]: ErrorDetails.FILE_INVALID_FORMAT,
             },
         })
     }

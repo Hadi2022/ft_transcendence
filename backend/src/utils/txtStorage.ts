@@ -6,6 +6,7 @@ import { writeFile, mkdir, unlink } from "node:fs/promises";
 import { UPLOAD_PUBLIC_PATH } from "../constants/imageUpload.ts";
 import { BadRequestError, InternalError } from "../errors/HttpErrors.ts";
 import * as imageCleaningLogService from '../services/imageCleaningLogService.ts';
+import { deleteStoredFile } from "./fileStorage.ts";
 
 const TXT_FILENAME_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(txt)$/
@@ -80,27 +81,7 @@ export async function deleteText(
         })
     }
 
-    const filePath = path.join(
-        storageDirectory,
-        filename
-    )
-
-    try {
-        await unlink(filePath);
-    } catch (error) {
-
-        if (
-            error instanceof Error &&
-            'code' in error &&
-            error.code === 'ENOENT'
-        ) {
-            return;
-        }
-
-        throw new InternalError({
-            message: 'Failed to delete text file',
-        })
-    }
+    await deleteStoredFile(storageDirectory, filename, 'text');
 }
 
 export function isValidTextFilename(filename: string): boolean {

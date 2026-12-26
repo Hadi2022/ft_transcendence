@@ -6,10 +6,11 @@ import { ErrorCodes } from "@transcendence/shared/errors/error-codes";
 import { formatZodErrors } from "../utils/zod.ts";
 import * as postService from '../services/postService.ts'
 import { ForbiddenAccessPostError, PostNotFoundError } from "../errors/postErrors.ts";
-import { createPostSchema, updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
+import { updatePostSchema, uploadPostSchema } from "@transcendence/shared/schemas/post";
 import { ErrorDetails } from "@transcendence/shared/errors/error-details";
 import type { PostUpload } from "../types/post.ts";
 import { ALLOWED_TEXT_MIME } from "../constants/imageUpload.ts";
+import { FileNameTooLongError } from "../errors/fileTxtError.ts";
 
 
 const deletePost = async (
@@ -97,6 +98,9 @@ const uploadPost = async (req: AuthenticatedRequest, res: Response) => {
     let postUpload: PostUpload;
 
     if (file.mimetype === ALLOWED_TEXT_MIME) {
+		if (file.originalname.length > 500) {
+			throw new FileNameTooLongError('file');
+		}
         postUpload = {
             type: 'text',
             buffer: file.buffer,

@@ -19,6 +19,7 @@ import {
     InternalError,
 } from '../errors/HttpErrors.ts';
 import sharp from 'sharp';
+import { deleteStoredFile } from './fileStorage.ts';
 
 
 const IMAGE_FILENAME_PATTERN =
@@ -118,27 +119,7 @@ export async function deleteImage(
         })
     }
 
-    const filePath = path.join(
-        storageDirectory,
-        filename
-    )
-
-    try {
-        await unlink(filePath);
-    } catch (error) {
-
-        if (
-            error instanceof Error &&
-            'code' in error &&
-            error.code === 'ENOENT'
-        ) {
-            return;
-        }
-
-        throw new InternalError({
-            message: 'Failed to delete image',
-        })
-    }
+    await deleteStoredFile(storageDirectory, filename, 'image');
 }
 
 export function isValidImageFilename(filename: string): boolean {

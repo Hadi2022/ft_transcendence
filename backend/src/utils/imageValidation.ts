@@ -6,7 +6,6 @@ import { ALLOWED_IMAGE_FORMATS, MAX_IMAGE_PIXELS } from '../constants/imageUploa
 import type {
     ImageFormat,
     ValidatedImage,
-    ValidatedText,
 } from '../types/image.ts';
 
 import { ImageInvalidFormatError, ImageInvalidContentError } from '../errors/imageErrors.ts';

@@ -1,10 +1,11 @@
 import multer from 'multer';
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
-import { FileInvalidFormatError, FileTooLargeError, ImageRequiredError, ImageTooLargeError, InvalidMultipartError } from '../errors/imageErrors.ts';
+import {  ImageRequiredError, ImageTooLargeError, InvalidMultipartError } from '../errors/imageErrors.ts';
 import { ALLOWED_IMAGE_MIMES, ALLOWED_TEXT_MIME, POST_IMAGE_MAX_SIZE, POST_TEXT_MAX_SIZE } from '../constants/imageUpload.ts';
 import { BadRequestError } from '../errors/HttpErrors.ts';
 import { ErrorCodes } from '@transcendence/shared/errors/error-codes';
+import { FileInvalidFormatError, FileTooLargeError } from '../errors/fileTxtError.ts';
 
 const MAX_FILE_SIZE = Math.max(
     POST_IMAGE_MAX_SIZE,
@@ -65,8 +66,11 @@ export function postUpload(
                     code: ErrorCodes.BAD_REQUEST,
                 }));
             }
+            return next(new InvalidMultipartError('file'));
            
-            return next(error);
+        }
+        if (error) {
+            return next(new InvalidMultipartError('file'));
         }
         const file = req.file;
 

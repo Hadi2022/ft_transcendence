@@ -81,95 +81,106 @@ const rollbackFile = async (
 	}
 };
 
-
 export const createPost = async (
-	postData: PostUpload,
-	userId: string,
-	caption: string | null,
+    postData: PostUpload,
+    userId: string,
+    caption: string | null,
 ): Promise<Post> => {
 
-	let validatedImage: ValidatedImage;
-	let validatedText: ValidatedText;
-	let mediaType: MediaType;
-	let originalFileName: string | null = null;
-	if (postData.type === 'image') {
-		validatedImage = await validateImage(postData.buffer, 'image');
-		mediaType = 'IMAGE';
-	} else if (postData.type === 'text') {
-		validatedText = await validateText(postData.buffer, 'text');
-		mediaType = 'TEXT';
-		originalFileName = postData.originalFileName;
-	} else {
-		throw new InternalPostError({
-			message: 'Unsupported media type',
-			details: `This media type is not supported for post creation.`,
-		});
-	}
+    let multimediaUrl = '';
+    let thumbnailUrl: string | null = null;
+    let mediaType: MediaType;
+    let originalFileName: string | null = null;
+	let uploadedMediaType: MediaType | null = null;
 
+    try {
 
-	let multimediaUrl = ''
-	let thumbnailUrl : string | null = null
+        if (postData.type === 'image') {
 
-	try {
-		if (mediaType === 'IMAGE') {
-			multimediaUrl = await saveImage(
-				validatedImage!,
-				'posts',
-				{ width: 1080, height: 1350, quality: 80 }
-			)
+            const validatedImage = await validateImage(
+                postData.buffer,
+                'image'
+            );
+            uploadedMediaType = 'IMAGE';
+            mediaType = 'IMAGE';
 
-			thumbnailUrl = await saveImage(
-				validatedImage!,
-				'posts',
-				{ width: 300, height: 300, quality: 75 }
-			)
-		} else if (mediaType === 'TEXT') {
-			multimediaUrl = await saveText(
-				validatedText!,
-				'posts',
-			)
+            multimediaUrl = await saveImage(
+                validatedImage,
+                'posts',
+                { width: 1080, height: 1350, quality: 80 }
+            );
 
-		}
+            thumbnailUrl = await saveImage(
+                validatedImage,
+                'posts',
+                { width: 300, height: 300, quality: 75 }
+            );
 
-		return await postRepository.createPost({
-			userId,
-			multimediaUrl,
-			thumbnailUrl,
-			caption,
-			mediaType,
-			originalFileName
-		})
+        } else if (postData.type === 'text') {
 
-	} catch (error) {
+            const validatedText = await validateText(
+                postData.buffer,
+                'text'
+            );
+            uploadedMediaType = 'TEXT';
+            mediaType = 'TEXT';
+            originalFileName = postData.originalFileName;
 
-		if (mediaType === 'IMAGE') {
-			if (multimediaUrl) {
-				await rollbackImage(
-					multimediaUrl,
-					'Failed to roll back post image.'
-				)
-			}
+            multimediaUrl = await saveText(
+                validatedText,
+                'posts'
+            );
 
-			if (thumbnailUrl) {
-				await rollbackImage(
-					thumbnailUrl,
-					'Failed to roll back post thumbnail.'
-				)
-			}
-			 
-		} else if (mediaType === 'TEXT') {
-			await rollbackText(
-				multimediaUrl,
-				'Failed to roll back post text file.'
-			);
-		}
+        } else {
 
-		if (error instanceof RecordNotFoundError)
-			throw new UserNotFoundError(error.message);
+            throw new InternalPostError({
+                message: 'Unsupported media type',
+                details: 'This media type is not supported for post creation.',
+            });
+        }
 
-		throw error
-	}
-}
+        return await postRepository.createPost({
+            userId,
+            multimediaUrl,
+            thumbnailUrl,
+            caption,
+            mediaType,
+            originalFileName
+        });
+
+    } catch (error) {
+
+        if (uploadedMediaType === 'IMAGE') {
+
+            if (multimediaUrl) {
+                await rollbackImage(
+                    multimediaUrl,
+                    'Failed to roll back post image.'
+                );
+            }
+
+            if (thumbnailUrl) {
+                await rollbackImage(
+                    thumbnailUrl,
+                    'Failed to roll back post thumbnail.'
+                );
+            }
+
+        } else if (uploadedMediaType === 'TEXT' && multimediaUrl) {
+
+            await rollbackText(
+                multimediaUrl,
+                'Failed to roll back post text file.'
+            );
+        }
+
+        if (error instanceof RecordNotFoundError) {
+            throw new UserNotFoundError(error.message);
+        }
+
+        throw error;
+    }
+};
 
 
 export const deletePost = async (

@@ -1,5 +1,6 @@
 import { POST_TEXT_MAX_SIZE } from "../constants/imageUpload.ts";
-import { FileInvalidFormatError, FileTooLargeError } from "../errors/imageErrors.ts";
+import { FileInvalidContentError, FileInvalidFormatError, FileTooLargeError } from "../errors/fileTxtError.ts";
+
 import type { ValidatedText } from "../types/image.ts";
 
 export async function validateText(
@@ -8,7 +9,7 @@ export async function validateText(
 ): Promise<ValidatedText> {
 
     if (!buffer || buffer.length === 0) {
-        throw new FileInvalidFormatError(field);
+        throw new FileInvalidContentError(field);
     }
 
     if (buffer.length > POST_TEXT_MAX_SIZE) {
@@ -25,15 +26,15 @@ export async function validateText(
         content = decoder.decode(buffer);
 
     } catch {
-        throw new FileInvalidFormatError(field);
+        throw new FileInvalidContentError(field);
     }
 
     if (content.trim().length === 0) {
-        throw new FileInvalidFormatError(field);
+        throw new FileInvalidContentError(field);
     }
 
     if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(content)) {
-        throw new FileInvalidFormatError(field);
+        throw new FileInvalidContentError(field);
     }
 
     return {
