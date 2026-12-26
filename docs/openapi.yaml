@@ -2537,7 +2537,7 @@ paths:
                       code: "VALIDATION_ERROR"
                       message: "Image is required"
                       details:
-                        image: IMAGE_REQUIRED
+                        file: IMAGE_REQUIRED
                 captionTooLong:
                   summary: Caption exceeds 400 characters
                   value:
@@ -2585,7 +2585,7 @@ paths:
                     text: FILE_TOO_LARGE
         '415':
           description: Unsupported image format or the text file has an
-            invalid extension or encoding
+            invalid extension
           content:
             application/json:
               schema:
@@ -2598,15 +2598,15 @@ paths:
                       code: UNSUPPORTED_MEDIA_TYPE
                       message: "Unsupported file format"
                       details: 
-                        file: FILE_INVALID_FORMAT
+                        text: FILE_INVALID_FORMAT
                 invalidTextFile:
-                  summary: Invalid text file extension or encoding
+                  summary: Invalid text file extension
                   value:
                     error:
                       code: UNSUPPORTED_MEDIA_TYPE
                       message: "Unsupported file format"
                       details: 
-                        file: FILE_INVALID_FORMAT
+                        text: FILE_INVALID_FORMAT
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -4135,3 +4135,5 @@ components:
         - CANNOT_TARGET_SELF
         - FILE_TOO_LARGE
         - FILE_INVALID_FORMAT
+        - FILE_INVALID_CONTENT
+        - FILE_NAME_TOO_LONG
