@@ -2,7 +2,7 @@
 import type { Socket, Server } from "socket.io";
 import { userRoom, sessionRoom } from "../services/socketService.ts";
 import { removeRateCounter } from "./utils/rateLimit.ts";
-import { syncPresence, removeUserConnection, getOnlineFriends, addUserConnection } from "./services.ts/presenceService.ts";
+import { syncPresence, removeUserConnection, getOnlineFriends, addUserConnection } from "./services/presenceService.ts";
 
 const isAuthenticated = (socket: Socket) => {
 	if (!socket.data.user || !socket.data.session)

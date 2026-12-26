@@ -1,5 +1,5 @@
 
-import { getOnlineFriends } from '../socket/connectionHandler.ts'
+import { getOnlineFriends } from '../socket/services/presenceService.ts'
 import { getIo } from '../socket/socket.ts'
 
 export const userRoom = (userId: string) => `user:${userId}`
