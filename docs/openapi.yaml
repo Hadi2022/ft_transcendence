@@ -2506,7 +2506,7 @@ paths:
                   multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                   caption: Atardecer en la costa
                   thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
-                  originalFileName: "null"
+                  originalFileName: null
                   mediaType: IMAGE
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
@@ -2547,13 +2547,13 @@ paths:
                       details:
                         caption: INVALID_VALUE
                 invalidImageContent:
-                  summary: Corrupted file or invalid magic bytes
+                  summary: Corrupted file or invalid magic bytes or encoding txt file
                   value:
                     error:
                       code: "VALIDATION_ERROR"
-                      message: "Invalid image content"
+                      message: "File content is invalid"
                       details:
-                        image: "IMAGE_INVALID_CONTENT"
+                        text: "FILE_INVALID_CONTENT"
                 invalid field name:
                   summary: Invalid field name in multipart/form-data
                   value:
