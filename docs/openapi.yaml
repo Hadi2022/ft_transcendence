@@ -4126,3 +4126,5 @@ components:
         - IMAGE_INVALID_CONTENT
         - INVALID_MULTIPART
         - CANNOT_TARGET_SELF
+        - FILE_TOO_LARGE
+        - FILE_INVALID_FORMAT
