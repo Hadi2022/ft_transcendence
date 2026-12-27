@@ -10,7 +10,12 @@ export const registerChat = (io: Server, socket: Socket) => {
 
 	const user = socket.data.user
 
-	socket.on('chat:send', async (data, ack) => {
+	socket.on('chat:send', async (data, callback) => {
+		const	ack = (reply: unknown) => {
+			if (typeof callback === 'function')
+				callback(reply)
+		}
+
 		if (rateLimit(user.id))
 			return ack({ ok: false, error: chatErrors.rateLimited })
 
@@ -21,15 +26,15 @@ export const registerChat = (io: Server, socket: Socket) => {
 
 		const { to, content, } = parsed.data
 
-		if (!userPresent(to))
-			return ack({ ok: false, error: parsed.error })
-
 		try {
 			if ((await getFriendStatus(user.id, to)).status !== 'accepted')
 				return ack({ ok: false, error: chatErrors.forbidden })
 		} catch (error) {
 			return ack({ ok: false, error: chatErrors.internalError })
 		}
+
+		if (!userPresent(to))
+			return ack({ ok: false, error: chatErrors.offline })
 
 		const	response = {
 			from: user.id,
