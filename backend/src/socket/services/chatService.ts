@@ -16,38 +16,41 @@ export const registerChat = (io: Server, socket: Socket) => {
 				callback(reply)
 		}
 
-		if (rateLimit(user.id))
-			return ack({ ok: false, error: chatErrors.rateLimited })
-
-		const parsed = messageSchema.safeParse(data)
-
-		if (!parsed.success)
-			return ack({ ok: false, error: parsed.error })
-
-		const { to, content, } = parsed.data
-
 		try {
+			if (rateLimit(user.id))
+				return ack({ ok: false, error: chatErrors.rateLimited })
+
+			const parsed = messageSchema.safeParse(data)
+
+			if (!parsed.success)
+				return ack({ ok: false, error: parsed.error })
+
+			const { to, content, } = parsed.data
+
 			if ((await getFriendStatus(user.id, to)).status !== 'accepted')
 				return ack({ ok: false, error: chatErrors.forbidden })
+
+			if (!userPresent(to))
+				return ack({ ok: false, error: chatErrors.offline })
+
+			const	response = {
+				from: user.id,
+				to,
+				timeSent: Date.now(),
+				content
+			}
+
+			io.to(userRoom(to)).emit('chat:message', response)
+
+			io.in(userRoom(user.id)).except(socket.id).emit('chat:message', response)
+
+			ack({ ok: true, timeSent: response.timeSent })
+
 		} catch (error) {
+			console.error('[socket] chat:send failed', error)
 			return ack({ ok: false, error: chatErrors.internalError })
 		}
 
-		if (!userPresent(to))
-			return ack({ ok: false, error: chatErrors.offline })
-
-		const	response = {
-			from: user.id,
-			to,
-			timeSent: Date.now(),
-			content
-		}
-
-		io.to(userRoom(to)).emit('chat:message', response)
-
-		io.in(userRoom(user.id)).except(socket.id).emit('chat:message', response)
-
-		ack({ ok: true, timeSent: response.timeSent })
 	})
 
 }
