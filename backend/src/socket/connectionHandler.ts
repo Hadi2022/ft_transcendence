@@ -1,7 +1,6 @@
 
 import type { Socket, Server } from "socket.io";
 import { userRoom, sessionRoom } from "../services/socketService.ts";
-import { removeRateCounter } from "./utils/rateLimit.ts";
 import { syncPresence, removeUserConnection, getOnlineFriends, addUserConnection } from "./services/presenceService.ts";
 
 const isAuthenticated = (socket: Socket) => {
@@ -46,7 +45,6 @@ export const connectionHandler = async (io: Server, socket: Socket) => {
 
 	socket.on('disconnect', async () => {
 		clearTimeout(expiryTimer)
-		removeRateCounter(user.id)
 		const connectionAmount = removeUserConnection(user.id, socket.id)
 		if (connectionAmount < 1) {
 			try {

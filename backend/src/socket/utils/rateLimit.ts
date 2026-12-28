@@ -6,6 +6,17 @@ const userRequests = new Map<string, {
 const limitPerTimeout = 10
 const timeoutAmountMs = 5000
 
+setInterval(() => {
+
+	const now = Date.now()
+
+	for (const [id, value] of userRequests) {
+		if (value.resetAt <= now)
+			userRequests.delete(id)
+	}
+
+}, 60_000).unref()
+
 export const rateLimit = (userId: string): boolean => {
 	const now = Date.now()
 	const user = userRequests.get(userId)
@@ -27,5 +38,3 @@ export const rateLimit = (userId: string): boolean => {
 
 	return false
 }
-
-export const removeRateCounter = (userId: string) => userRequests.delete(userId)
