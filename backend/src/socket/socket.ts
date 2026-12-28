@@ -3,6 +3,7 @@ import { Server, Socket } from 'socket.io'
 import type http from 'node:http'
 import { connectionHandler } from './connectionHandler.ts'
 import { loadSession, requireAuth } from './middleware.ts'
+import { registerChat } from './services/chatService.ts'
 
 let io: Server
 
@@ -18,6 +19,7 @@ export const initSocket = (server: http.Server) => {
 			console.error('[socket] connectionHandler failed:', err)
 			socket.disconnect(true)
 		})
+		registerChat(io, socket)
 	})
 
 }
