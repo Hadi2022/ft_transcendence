@@ -97,7 +97,7 @@ function PostTextContent({
                                     font-mono text-xs leading-relaxed
                                     text-soft-text"
                     >
-                        {state.content.slice(0, 500)}
+                        {Array.from(state.content).slice(0, 500).join("")}
                     </pre>
                 )}
             </div>
