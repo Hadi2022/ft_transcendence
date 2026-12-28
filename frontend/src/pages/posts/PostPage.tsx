@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useOutletContext, useParams } from "rea
 import { getPostById, type Post } from "../../services/posts";
 import { ApiError } from "../../services/api";
 import PostMenu from "../../components/posts/PostMenu";
+import PostText from "../../components/posts/PostText";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
 import LikeButton from "../../components/posts/LikeButton";
 import { usePostLikes } from "../../hooks/usePostLikes";
@@ -150,27 +151,35 @@ export default function PostPage() {
             )}
 
             <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
-                { /* Image */ }
-                <div className="flex aspect-square w-full items-center justify-center
-                                overflow-hidden rounded-lg bg-transcendence">
-                    { failedImageUrl === post.multimediaUrl ? (
-                        <div className="flex aspect-square w-full flex-col items-center
-                                        justify-center gap-3 rounded-lg bg-surface text-soft-text">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                                className="size-10" aria-hidden="true">
-                                <rect x="3" y="4" width="18" height="16" rx="2" />
-                                <circle cx="9" cy="10" r="2" />
-                                <path d="m21 16-5-5-9 9" />
-                            </svg>
-                            <p className="text-sm">{ t("posts.view.imageError") }</p>
-                        </div>
-                    ) : (
-                        <img src={post.multimediaUrl}
-                            alt={ t("posts.view.imageAlt", { username: post.user.username }) }
-                            onError={() => setFailedImageUrl(post.multimediaUrl)}
-                            className="block size-full object-contain" />
-                    )}
-                </div>
+                { /* Post media */ }
+                { post.mediaType === "TEXT" ? (
+                    <PostText
+                        src={post.multimediaUrl}
+                        originalFileName={post.originalFileName}
+                        variant="detail"
+                    />
+                ) : (
+                    <div className="flex aspect-square w-full items-center justify-center
+                                    overflow-hidden rounded-lg bg-transcendence">
+                        { failedImageUrl === post.multimediaUrl ? (
+                            <div className="flex aspect-square w-full flex-col items-center
+                                            justify-center gap-3 rounded-lg bg-surface text-soft-text">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    strokeWidth="1.5" className="size-10" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                    <circle cx="9" cy="10" r="2" />
+                                    <path d="m21 16-5-5-9 9" />
+                                </svg>
+                                <p className="text-sm">{ t("posts.view.imageError") }</p>
+                            </div>
+                        ) : (
+                            <img src={post.multimediaUrl}
+                                alt={ t("posts.view.imageAlt", { username: post.user.username }) }
+                                onError={() => setFailedImageUrl(post.multimediaUrl)}
+                                className="block size-full object-contain" />
+                        )}
+                    </div>
+                )}
 
                 { /* Side panel */ }
                 <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4 md:max-h-[80vh]">

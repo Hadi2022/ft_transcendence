@@ -148,6 +148,12 @@
         }
     },
     "posts": {
+        "text": {
+            "loading": "Loading document...",
+            "loadError": "Couldn't load the document",
+            "download": "Download {{fileName}}",
+            "content": "Contents of {{fileName}}"
+        },
         "create": {
             "title": "Create post",
             "subtitle": "Share an image or a text document with the community",

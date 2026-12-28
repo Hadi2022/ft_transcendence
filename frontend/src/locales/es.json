@@ -148,6 +148,12 @@
         }
     },
     "posts": {
+        "text": {
+            "loading": "Cargando documento...",
+            "loadError": "No se ha podido cargar el documento",
+            "download": "Descargar {{fileName}}",
+            "content": "Contenido del documento {{fileName}}"
+        },
         "create": {
             "title": "Crear publicación",
             "subtitle": "Comparte una imagen o un documento de texto con la comunidad",
