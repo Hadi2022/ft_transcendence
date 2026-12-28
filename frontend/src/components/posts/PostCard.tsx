@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import type { Post } from "../../services/posts"
 import { Link } from "react-router"
 import PostImage from "./PostImage"
+import PostText from "./PostText"
 import UserAvatar from "./UserAvatar"
 import PostMenu from "./PostMenu"
 import LikeButton from "./LikeButton"
@@ -21,6 +22,7 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
 
     const { t, i18n } = useTranslation()
     const imageAlt = t("posts.view.imageAlt", { username: post.user.username })
+    const isText = post.mediaType === "TEXT"
 
     if (variant === "profile")
         return (
@@ -31,9 +33,19 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
 								cursor-pointer transition-all duration-200 ease-out
 								motion-safe:hover:scale-[0.96] hover:brightness-90
 								motion-safe:active:scale-95">
-                <PostImage src={post.thumbnailUrl ?? post.multimediaUrl}
-                    alt={imageAlt}
-                    className="aspect-square w-full object-cover" />
+                { isText ? (
+                    <PostText
+                        src={post.multimediaUrl}
+                        originalFileName={post.originalFileName}
+                        variant="profile"
+                    />
+                ) : (
+                    <PostImage
+                        src={post.thumbnailUrl ?? post.multimediaUrl}
+                        alt={imageAlt}
+                        className="aspect-square w-full object-cover"
+                    />
+                )}
                 <span aria-hidden="true"
                         className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full
                                     bg-black/60 px-2 py-0.5 text-xs text-white">
@@ -53,7 +65,7 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
     })
 
     return (
-        <article className="flex w-full flex-col overflow-hidden rounded-xl bg-surface">
+        <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-surface">
             <header className="flex items-center gap-3 p-3">
                 <UserAvatar src={post.user.avatarUrl} className="size-9" />
                 <Link to={`/users/${post.user.username}`}
@@ -68,8 +80,19 @@ export default function PostCard({ post, variant = "feed", isOwner = false, onPo
                 )}
             </header>
 
-            <PostImage src={post.multimediaUrl} alt={imageAlt}
-                className="aspect-square w-full object-cover" />
+            { isText ? (
+                <PostText
+                    src={post.multimediaUrl}
+                    originalFileName={post.originalFileName}
+                    variant="feed"
+                />
+            ) : (
+                <PostImage
+                    src={post.multimediaUrl}
+                    alt={imageAlt}
+                    className="aspect-square w-full object-cover"
+                />
+            )}
 
             <div className="flex flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-center gap-4">

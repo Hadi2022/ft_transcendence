@@ -2,11 +2,15 @@ import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
 import { getResponseData, uploadWithProgress, type UploadProgress } from "./upload"
 
+export type MediaType = "IMAGE" | "TEXT"
+
 export type Post = {
     id: string
     userId: string
     multimediaUrl: string
     thumbnailUrl: string | null
+    mediaType: MediaType
+    originalFileName: string | null
     caption: string | null
     createdAt: string
     updatedAt: string
@@ -47,9 +51,14 @@ function parseCreatedPost(body: unknown): Post | null {
     return data as Post
 }
 
-export async function createPost(image: File, caption: string, signal?: AbortSignal, onProgress?: (progress: UploadProgress) => void): Promise<Post> {
+export async function createPost(
+    file: File,
+    caption: string,
+    signal?: AbortSignal,
+    onProgress?: (progress: UploadProgress) => void
+): Promise<Post> {
     const formData = new FormData()
-    formData.append("image", image)
+    formData.append("image", file)
 
     const trimmedCaption = caption.trim()
     if (trimmedCaption)
