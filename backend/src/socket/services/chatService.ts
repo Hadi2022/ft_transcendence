@@ -22,10 +22,15 @@ export const registerChat = (io: Server, socket: Socket) => {
 
 			const parsed = messageSchema.safeParse(data)
 
-			if (!parsed.success)
-				return ack({ ok: false, error: parsed.error })
-
+			if (!parsed.success) {
+				const tooLong = parsed.error.issues.some(i => i.message === chatErrors.tooLong)
+				return ack({ ok: false, error: tooLong ? chatErrors.tooLong : chatErrors.invalid })
+			}
+		
 			const { to, content, } = parsed.data
+
+			if (to === user.id)
+				return ack({ ok: false, error: chatErrors.invalid })
 
 			if ((await getFriendStatus(user.id, to)).status !== 'accepted')
 				return ack({ ok: false, error: chatErrors.forbidden })
