@@ -15,6 +15,8 @@ const MAX_FILE_SIZE = Math.max(
 const upload = multer({
     storage: multer.memoryStorage(),
 
+    defParamCharset: 'utf-8',
+
     limits: {
         files: 1,
         fileSize: MAX_FILE_SIZE,
@@ -35,7 +37,7 @@ const upload = multer({
             new FileInvalidFormatError(file.fieldname)
         );
     }
-});
+})
 
 export function postUpload(
     req: Request,
