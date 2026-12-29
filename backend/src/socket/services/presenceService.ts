@@ -67,5 +67,3 @@ export const syncPresence = (userId: string): string | null => {
 }
 
 export const userPresent = (userId: string) => connectedUsers.has(userId)
-
-export const getUserSockets = (userId: string) => connectedUsers.get(userId)
