@@ -5,6 +5,7 @@ import { chatErrors } from '@transcendence/shared/errors/socket-errors'
 import { userPresent } from './presenceService.ts'
 import { getFriendStatus } from '../../services/friendService.ts'
 import { userRoom } from '../../services/socketService.ts'
+import type { ChatAck, ChatMessage } from '@transcendence/shared/types/chat'
 
 export const registerChat = (io: Server, socket: Socket) => {
 
@@ -21,7 +22,7 @@ export const registerChat = (io: Server, socket: Socket) => {
 			? args[0]
 			: undefined
 
-		const	ack = (reply: unknown) => {
+		const	ack = (reply: ChatAck) => {
 			if (typeof callback === 'function')
 				callback(reply)
 		}
@@ -48,11 +49,11 @@ export const registerChat = (io: Server, socket: Socket) => {
 			if (!userPresent(to))
 				return ack({ ok: false, error: chatErrors.offline })
 
-			const	response = {
+			const	response: ChatMessage = {
 				from: user.id,
 				to,
+				content,
 				timeSent: Date.now(),
-				content
 			}
 
 			io.to(userRoom(to)).emit('chat:message', response)
