@@ -10,7 +10,17 @@ export const registerChat = (io: Server, socket: Socket) => {
 
 	const user = socket.data.user
 
-	socket.on('chat:send', async (data, callback) => {
+	socket.on('chat:send', async (...args) => {
+
+		const callback =
+			typeof args.at(-1) === 'function'
+			? args.pop()
+			: undefined
+
+		const data = args.length === 1
+			? args[0]
+			: undefined
+
 		const	ack = (reply: unknown) => {
 			if (typeof callback === 'function')
 				callback(reply)
