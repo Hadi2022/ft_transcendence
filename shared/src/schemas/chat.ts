@@ -8,6 +8,6 @@ export const messageContentField = z.string(chatErrors.invalid)
     .max(200, chatErrors.tooLong)
 
 export const messageSchema = z.object({
-    to: z.uuid(chatErrors.invalid),
+    to: z.uuid(chatErrors.invalid).toLowerCase(),
     content: messageContentField,
 })
