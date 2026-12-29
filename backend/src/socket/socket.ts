@@ -9,7 +9,10 @@ let io: Server
 
 export const initSocket = (server: http.Server) => {
 
-	io = new Server(server, { path: '/api/socket.io' })
+	io = new Server(server, {
+		path: '/api/socket.io',
+		maxHttpBufferSize: 4 * 1024
+	})
 
 	io.use(loadSession)
 	io.use(requireAuth)
