@@ -14,13 +14,25 @@ export class ApiError extends Error {
     }
 }
 
-export async function throwApiError(res: Response): Promise<never> {
-    const body = await res.json().catch(() => null)
+type ApiErrorBody = {
+    error?: {
+        message?: string
+        code?: string
+        details?: Record<string, string>
+    }
+}
 
-    throw new ApiError(
-        res.status,
+export function createApiError(status: number, body: ApiErrorBody | null): ApiError {
+    return new ApiError(
+        status,
         body?.error?.message ?? "Unexpected server error",
         body?.error?.code ?? "UNKNOWN",
         body?.error?.details ?? {}
     )
+}
+
+export async function throwApiError(res: Response): Promise<never> {
+    const body = await res.json().catch(() => null)
+
+    throw createApiError(res.status, body)
 }

@@ -14,6 +14,11 @@ export interface ValidatedImage {
     format: ImageFormat;
 }
 
+export interface ValidatedText {
+    buffer: Buffer;
+    format: 'txt';
+}
+
 export const TypeImage = {
     POST: 'posts',
     thumbnail : 'thumbnails',

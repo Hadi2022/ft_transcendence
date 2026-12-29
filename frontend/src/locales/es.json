@@ -78,7 +78,8 @@
         "mobileNavigation": "Navegación móvil",
         "mainNavigation": "Navegación principal",
         "language": "Idioma",
-        "publish": "Publicar"
+        "publish": "Publicar",
+        "analytics": "Estadísticas"
     },
     "profile": {
         "notFoundTitle": "Este perfil no existe",
@@ -147,16 +148,22 @@
         }
     },
     "posts": {
+        "text": {
+            "loading": "Cargando documento...",
+            "loadError": "No se ha podido cargar el documento",
+            "download": "Descargar {{fileName}}",
+            "content": "Contenido del documento {{fileName}}"
+        },
         "create": {
             "title": "Crear publicación",
-            "subtitle": "Comparte una imagen con la comunidad",
-            "selectImage": "Elegir imagen",
-            "changeImage" : "Cambiar imagen",
-            "imageLabel": "Imagen",
-            "removeImage": "Quitar",
-            "imageHint": "JPG, PNG o WEBP · máx. 6 MB",
+            "subtitle": "Comparte una imagen o un documento de texto con la comunidad",
+            "selectFile": "Elegir archivo",
+            "changeFile": "Cambiar archivo",
+            "fileLabel": "Archivo",
+            "removeFile": "Quitar",
+            "fileHint": "JPG, PNG o WebP · máx. 6 MB | TXT (UTF-8) · máx. 100 KB",
             "caption": "Descripción",
-            "captionPlaceholder": "Escribe algo sobre tu imagen (opcional)",
+            "captionPlaceholder": "Escribe algo sobre tu publicación (opcional)",
             "cancel": "Cancelar",
             "publish": "Publicar",
             "publishing": "Publicando...",
@@ -165,10 +172,15 @@
             "invalidCaption": "La descripción no es válida",
             "publishError": "No se ha podido publicar. Inténtalo de nuevo",
             "previewAlt": "Vista previa de la imagen",
-            "invalidType": "Formato no válido. Usa JPG, PNG o WEBP",
+            "textPreview": "Vista previa del documento de texto",
+            "invalidType": "Formato no válido. Usa JPG, PNG, WebP o TXT",
             "tooLarge": "La imagen pesa más de 6 MB",
             "tooManyPixels": "La imagen tiene demasiada resolución (máx. 25 megapíxeles)",
-            "invalidImage":"El archivo no es una imagen válida"
+            "invalidImage": "El archivo no es una imagen válida",
+            "textTooLarge": "El documento supera los 100 KB",
+            "invalidText": "El documento debe contener texto UTF-8 válido, sin contenido binario ni caracteres de control no permitidos",
+            "readError": "No se ha podido leer el archivo",
+            "fileNameTooLong": "El nombre del archivo es demasiado largo"
         },
         "view": {
             "created": "¡Publicado!",
@@ -208,7 +220,118 @@
 			"empty": "Todavía no hay publicaciones.",
 			"previous": "Anterior",
 			"next": "Siguiente"
-		}
+		},
+        "like": {
+            "button": "Me gusta",
+            "count_one": "{{count}} me gusta",
+            "count_other": "{{count}} me gusta",
+            "error": "No se ha podido actualizar el me gusta. Inténtalo de nuevo",
+            "genericError": "Algo ha ido mal. Inténtalo de nuevo",
+            "unavailable": "Esta publicación ya no está disponible"
+        },
+        "comments": {
+            "title": "Comentarios",
+            "count_one": "{{count}} comentario",
+            "count_other": "{{count}} comentarios",
+            "label": "Escribe un comentario",
+            "placeholder": "Añade un comentario...",
+            "send": "Publicar",
+            "sending": "Publicando...",
+            "loading": "Cargando comentarios...",
+            "loadError": "No se han podido cargar los comentarios",
+            "empty": "Todavía no hay comentarios. ¡Sé el primero!",
+            "delete": "Eliminar",
+            "deleting": "Eliminando...",
+            "deleteTitle": "Eliminar comentario",
+            "deleteConfirm": "¿Seguro que quieres eliminar este comentario? No se puede deshacer",
+            "deleteError": "No se ha podido eliminar el comentario. Inténtalo de nuevo",
+            "createError": "No se ha podido publicar el comentario. Inténtalo de nuevo",
+            "invalid": "El comentario no es válido (entre 1 y 500 caracteres)",
+            "postNotFound": "Esta publicación ya no está disponible",
+            "network": "No se ha podido conectar con el servidor",
+            "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión"
+        }
+    },
+    "analytics": {
+        "title": "Estadísticas",
+        "subtitle": "Tu actividad, la interacción que recibes y tu red social",
+        "loading": "Cargando estadísticas...",
+        "loadError": "No se han podido cargar las estadísticas",
+        "unauthorized": "Tu sesión ha caducado. Inicia sesión de nuevo para ver tus estadísticas",
+        "empty": "No hay actividad en este periodo",
+        "notAvailable": "N/A",
+        "range": "Del {{from}} al {{to}} (fechas en UTC)",
+        "periodNote_one": "Último día",
+        "periodNote_other": "Últimos {{count}} días",
+        "socialNote": "Totales actuales; no dependen del periodo seleccionado",
+        "period": {
+            "label": "Periodo",
+            "days_one": "{{count}} día",
+            "days_other": "{{count}} días"
+        },
+        "sections": {
+            "personal": "Actividad personal",
+            "received": "Interacción recibida",
+            "social": "Red social",
+            "insights": "Datos destacados"
+        },
+        "metrics": {
+            "postsPublished": "Publicaciones",
+            "likesGiven": "Me gusta dados",
+            "commentsMade": "Comentarios hechos",
+            "likesReceived": "Me gusta recibidos",
+            "commentsReceived": "Comentarios recibidos",
+            "followers": "Seguidores",
+            "following": "Siguiendo",
+            "friends": "Amigos"
+        },
+        "chart": {
+            "personal": "Actividad personal por día",
+            "received": "Interacción recibida por día",
+            "showTable": "Ver los datos en una tabla",
+            "date": "Fecha (UTC)"
+        },
+        "insights": {
+            "averageLikes": "Media de me gusta por publicación",
+            "averageComments": "Media de comentarios por publicación",
+            "mostActiveDay": "Día más activo",
+            "mostActiveDayValue_one": "{{date}} ({{count}} acción)",
+            "mostActiveDayValue_other": "{{date}} ({{count}} acciones)"
+        }
+    },
+    "search": {
+        "title": "Buscar",
+        "label": "Buscar usuarios o publicaciones",
+        "placeholder": "Buscar...",
+        "tabsLabel": "Tipo de resultado",
+        "tab": {
+            "users": "Usuarios",
+            "posts": "Publicaciones"
+        },
+        "registeredFrom": "Registrado desde",
+        "registeredTo": "Registrado hasta",
+        "publishedFrom": "Publicado desde",
+        "publishedTo": "Publicado hasta",
+        "author": "Autor",
+        "authorPlaceholder": "Nombre de usuario",
+        "sortBy": "Ordenar por",
+        "sortDate": "Fecha de registro",
+        "sortUsername": "Nombre de usuario",
+        "order": "Orden",
+        "orderNewest": "Más recientes primero",
+        "orderOldest": "Más antiguos primero",
+        "orderAz": "A–Z",
+        "orderZa": "Z–A",
+        "apply": "Aplicar",
+        "clear": "Limpiar",
+        "invalidRange": "La fecha de inicio no puede ser posterior a la de fin",
+        "invalidAuthor": "El nombre de usuario del autor no es válido",
+        "loading": "Buscando...",
+        "loadError": "No se pudo completar la búsqueda",
+        "empty": "No hay resultados",
+        "authorNotFound": "No existe ningún usuario llamado {{username}}",
+        "resultCount_one": "{{count}} resultado",
+        "resultCount_other": "{{count}} resultados"
     },
     "settings": {
         "title": "Ajustes",
@@ -245,6 +368,10 @@
             "conflict": "Tu foto ha cambiado desde otra pestaña o dispositivo a la vez. Vuelve a intentarlo.",
             "network": "No se ha podido conectar con el servidor"
         }
+    },
+    "upload": {
+        "uploading": "Subiendo imagen...",
+        "processing": "Procesando imagen..."
     },
     "cancel": "Cancelar",
     "retry": "Reintentar"

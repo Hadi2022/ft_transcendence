@@ -17,6 +17,21 @@ enum FriendStatus {
   @@map("friend_status")
 }
 
+enum CleaningStatus {
+  pending
+  processing
+  completed
+  failed
+  blocked
+  @@map("cleaning_status")
+
+}
+
+ enum MediaType{
+    IMAGE
+    TEXT
+    @@map("media_type")
+  }
 // ----------------------------------------------------
 // MODELOS PRINCIPALES
 // ----------------------------------------------------
@@ -110,12 +125,15 @@ model Category {
   @@map("categories")
 }
 */
+
 model Post {
   id             String          @id @default(uuid()) @db.Uuid
   userId         String          @map("user_id") @db.Uuid
   multimediaUrl  String          @map("multimedia_url") @db.VarChar(500)
   caption        String?         @db.VarChar(400)
   thumbnailUrl   String?         @map("thumbnail_url") @db.VarChar(500)
+  originalFileName   String?         @map("original_file_name") @db.VarChar(500)
+  mediaType      MediaType       @map("media_type") @default(IMAGE)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -127,6 +145,7 @@ model Post {
   @@index([userId, createdAt(sort: Desc)])
   @@map("posts")
 }
+
 /*
 model PostCategory {
   postId      String    @map("post_id") @db.Uuid
@@ -172,4 +191,21 @@ model PostLike {
 
   @@id([postId, userId])
   @@map("post_likes")
+}
+
+model ImageCleaningLog {
+  id          String         @id @default(uuid()) @db.Uuid
+  pathToFile  String         @map("path_to_file") @db.VarChar(500)
+  directory   String         @db.VarChar(100)
+
+  status      CleaningStatus @default(pending)
+  attempts    Int            @default(0)
+  lastError   String?        @map("last_error") @db.VarChar(500)
+
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt DateTime?      @map("completed_at") @db.Timestamptz(6)
+  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(6)
+  @@index([status, createdAt])
+  @@map("image_cleaning_log")
 }

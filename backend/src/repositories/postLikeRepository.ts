@@ -3,6 +3,32 @@ import { prisma } from '../db/prisma/prisma.ts'
 import { RecordNotFoundError, UniqueConstraintError } from '../errors/RepositoryErrors.ts'
 import type { LikeKey } from '../types/like.ts'
 
+// Temporary workaround for Prisma issue #30580.
+function isWriteConflict(error: unknown): boolean {
+	if (typeof error !== 'object' || error === null)
+		return false
+
+	if ('code' in error && error.code === 'P2034')
+		return true
+
+	const adapterError = error as {
+		name?: unknown
+		cause?: { kind?: unknown }
+		meta?: {
+			driverAdapterError?: {
+				cause?: { kind?: unknown }
+			}
+		}
+	}
+
+	const cause = adapterError.meta?.driverAdapterError?.cause
+		?? (adapterError.name === 'DriverAdapterError'
+			? adapterError.cause
+			: undefined)
+
+	return cause?.kind === 'TransactionWriteConflict'
+}
+
 export const create = async (data: LikeKey) => {
 	try {
 		return await prisma.postLike.create({
@@ -59,7 +85,7 @@ export const likePost = async (postId: string, userId: string) => {
 				return { likeCount, likedByMe: true, created: create.count > 0 }
 			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 		}catch (error) {
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034' && attempt < 4) {
+			if (isWriteConflict(error) && attempt < 4) {
 				await new Promise(resolve => setTimeout(resolve, 10 * (attempt + 1)))
 				continue
 			}
@@ -90,7 +116,7 @@ export const unLikePost = async (postId: string, userId: string) => {
 				return { likeCount, likedByMe: false }
 			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 		} catch (error) {
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034' && attempt < 4) {
+			if (isWriteConflict(error) && attempt < 4) {
 				await new Promise(resolve => setTimeout(resolve, 10 * (attempt + 1)))
 				continue
 			}

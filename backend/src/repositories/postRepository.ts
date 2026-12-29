@@ -3,11 +3,15 @@ import type { NewPostData, Post, PostDelete, ListPostsResult } from '../types/po
 import { Prisma } from '@prisma/client';
 import { userProfileOmit } from './userRepository.ts';
 import { GenericConstraintError, RecordNotFoundError } from '../errors/RepositoryErrors.ts';
-import type { ListParams } from '../types/query.ts';
+import type { searchSortedListParams } from '../types/query.ts';
 
-const likeInfoInclude = (userId: string) => ({
+/** Includes interaction counts and the viewer's like status. */
+const interactionInfoInclude = (userId: string) => ({
     _count: {
-        select: { likes: true }
+        select: {
+            likes: true,
+            comments: true
+        }
     },
     likes: {
         where: { userId },
@@ -16,15 +20,21 @@ const likeInfoInclude = (userId: string) => ({
     }
 });
 
-const withLikeInfo = <T extends {
-    _count: { likes: number };
+/** Maps internal interaction data to the public post representation. */
+const withInteractionInfo = <T extends {
+    _count: {
+        likes: number;
+        comments: number;
+    };
     likes: { userId: string }[];
 }>(post: T) => {
     const { _count, likes, ...postData } = post;
+
     return {
         ...postData,
         likeCount: _count.likes,
-        likedByMe: likes.length > 0
+        likedByMe: likes.length > 0,
+        commentCount: _count.comments
     };
 };
 
@@ -38,15 +48,17 @@ export async function createPost(
                 multimediaUrl: _data.multimediaUrl,
                 thumbnailUrl: _data.thumbnailUrl,
                 caption: _data.caption ?? null,
+                originalFileName: _data.originalFileName ?? null,
+                mediaType: _data.mediaType,  
             },
             include: {
                 user: {
                     omit: userProfileOmit
                 },
-                ...likeInfoInclude(_data.userId)
+                ...interactionInfoInclude(_data.userId)
             }
         });
-        return withLikeInfo(post);
+        return withInteractionInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === 'P2003')
@@ -70,6 +82,8 @@ export async function deletePost(
                 userId: true,
                 multimediaUrl: true,
                 thumbnailUrl: true,
+                originalFileName: true,
+                mediaType: true
             }
         });
         return deletedPost;
@@ -96,6 +110,8 @@ export async function getPostById(
             userId: true,
             multimediaUrl: true,
             thumbnailUrl: true,
+            originalFileName: true,
+            mediaType: true
         }
     });
 }
@@ -110,10 +126,10 @@ export async function getPublicPostById(
             user: {
                 omit: userProfileOmit
             },
-            ...likeInfoInclude(viewerId)
+            ...interactionInfoInclude(viewerId)
         }
     });
-    return post ? withLikeInfo(post) : null;
+    return post ? withInteractionInfo(post) : null;
 }
 
 export async function updatePost(
@@ -129,10 +145,10 @@ export async function updatePost(
             },
             include: {
                 user: { omit: userProfileOmit },
-                ...likeInfoInclude(viewerId)
+                ...interactionInfoInclude(viewerId)
             }
         });
-        return withLikeInfo(post);
+        return withInteractionInfo(post);
     } catch (error: unknown) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
             throw new RecordNotFoundError('Post not found');
@@ -140,29 +156,45 @@ export async function updatePost(
     }
 }
 
-export async function listPosts(
-    { limit, offset, userId }: ListParams,
-    viewerId: string
-): Promise<ListPostsResult> {
+export async function listPosts(postParams: searchSortedListParams, viewerId: string): Promise<ListPostsResult> {
+     const { q, createdFrom, createdTo, order, order_by, limit, offset, userId } = postParams;
+    const searchTerm = q?.trim();
     const where: Prisma.PostWhereInput = {};
 
     if (userId !== undefined)
         where.userId = userId;
 
+    if (searchTerm) {
+        const escapedSearchTerm = searchTerm.replace(/[\\%_]/g, '\\$&');
+        where.caption = {
+            contains: escapedSearchTerm,
+            mode: 'insensitive',
+        };
+    }
+    if (createdFrom || createdTo) {
+        where.createdAt = {
+            ...(createdFrom && { gte: createdFrom }),
+            ...(createdTo && { lt: createdTo }),
+        };
+    }
+    const orderByClause: Prisma.PostOrderByWithRelationInput[] = [
+        order_by === 'createdAt'
+            ? { createdAt: order ?? 'desc' }
+            : { createdAt: order ?? 'desc' },
+        { id: order ?? 'desc' },
+    ];
+
     const [data, total] = await Promise.all([
         prisma.post.findMany({
             where,
-            orderBy: [
-                { createdAt: 'desc' },
-                { id: 'desc' }
-            ],
+            orderBy: orderByClause,
             take: limit,
             skip: offset,
             include: {
                 user: {
                     omit: userProfileOmit
                 },
-                ...likeInfoInclude(viewerId)
+                ...interactionInfoInclude(viewerId)
             }
         }),
         prisma.post.count({
@@ -170,5 +202,5 @@ export async function listPosts(
         })
     ]);
 
-    return { data: data.map(withLikeInfo), pagination: { total } };
+    return { data: data.map(withInteractionInfo), pagination: { total } };
 }

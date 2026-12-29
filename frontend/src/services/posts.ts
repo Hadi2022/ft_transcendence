@@ -1,15 +1,28 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
+import { getResponseData, uploadWithProgress, type UploadProgress } from "./upload"
+
+export type MediaType = "IMAGE" | "TEXT"
 
 export type Post = {
     id: string
     userId: string
     multimediaUrl: string
     thumbnailUrl: string | null
+    mediaType: MediaType
+    originalFileName: string | null
     caption: string | null
     createdAt: string
     updatedAt: string
     user: UserProfile
+    likeCount: number
+    likedByMe: boolean | null
+    commentCount: number
+}
+
+export type PostLikeState = {
+    likeCount: number
+    likedByMe: boolean
 }
 
 export type ListPostsResponse = {
@@ -19,32 +32,46 @@ export type ListPostsResponse = {
     }
 }
 
+export type SortOrder = "asc" | "desc"
+
 export type ListPostsParams = {
     limit: number
     offset: number
     userId?: string
+    q?: string
+    createdFrom?: string
+    createdTo?: string
+    order?: SortOrder
 }
 
-export async function createPost(image: File, caption: string, signal?: AbortSignal): Promise<Post> {
+function parseCreatedPost(body: unknown): Post | null {
+    const data = getResponseData(body)
+    if (!data || typeof data.id !== "string")
+        return null
+    return data as Post
+}
+
+export async function createPost(
+    file: File,
+    caption: string,
+    signal?: AbortSignal,
+    onProgress?: (progress: UploadProgress) => void
+): Promise<Post> {
     const formData = new FormData()
-    formData.append("image", image)
+    formData.append("image", file)
 
     const trimmedCaption = caption.trim()
     if (trimmedCaption)
         formData.append("caption", trimmedCaption)
 
-    const res = await fetch("/api/posts", {
+    return uploadWithProgress({
         method: "POST",
-        credentials: "include",
+        url: "/api/posts",
         body: formData,
-        signal
+        signal,
+        onProgress,
+        parseResponse: parseCreatedPost
     })
-
-    if (!res.ok) await throwApiError(res)
-
-    const body = await res.json()
-    
-    return (body.data)
 }
 
 export async function getPostById(id: string): Promise<Post> {
@@ -60,7 +87,7 @@ export async function getPostById(id: string): Promise<Post> {
 }
 
 export async function getPosts(
-    { limit, offset, userId }: ListPostsParams,
+    { limit, offset, userId, q, createdFrom, createdTo, order }: ListPostsParams,
 	signal?: AbortSignal
 ): Promise<ListPostsResponse> {
 
@@ -71,8 +98,12 @@ export async function getPosts(
 
 	/*  If a user identifier is provided, we add it to the query.
 		Otherwise, we retrieve posts from all authors. */
-    if (userId !== undefined)
-        params.set("userId", userId)
+    if (userId !== undefined) params.set("userId", userId)
+    
+    if (q) params.set("q", q)
+    if (createdFrom) params.set("createdFrom", createdFrom)
+    if (createdTo) params.set("createdTo", createdTo)
+    if (order) params.set("order", order)
 
     const res = await fetch(`/api/posts?${params.toString()}`, {
         credentials: "include",
@@ -84,6 +115,30 @@ export async function getPosts(
     const body = await res.json()
 
     return body
+}
+
+export async function likePost(id: string): Promise<PostLikeState> {
+    const res = await fetch(`/api/posts/${encodeURIComponent(id)}/likes`, {
+        method: "POST",
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+    return body.data
+}
+
+export async function unlikePost(id: string): Promise<PostLikeState> {
+    const res = await fetch(`/api/posts/${encodeURIComponent(id)}/likes`, {
+        method: "DELETE",
+        credentials: "include"
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    const body = await res.json()
+    return body.data
 }
 
 export async function updatePostCaption(id:  string, caption: string | null): Promise<Post> {

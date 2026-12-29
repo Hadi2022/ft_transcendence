@@ -25,7 +25,11 @@ export default function EditProfilePage() {
         getCurrentUser()
             .then((user) => {
                 if (requestId !== lastRequest.current) return
-                setState({ status: "ready", user })
+                
+                if (user)
+                    setState({ status: "ready", user })
+                else
+                    setState({ status: "error" })                    
             })
             .catch(() => {
                 if (requestId !== lastRequest.current) return

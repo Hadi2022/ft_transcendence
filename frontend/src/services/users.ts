@@ -1,5 +1,7 @@
 import { throwApiError } from "./api"
 import type { UserProfile } from "./auth"
+import type { SortOrder } from "./posts"
+import { getResponseData, uploadWithProgress, type UploadProgress } from "./upload"
 
 export type FollowInfo = {
     followersCount: number
@@ -13,9 +15,10 @@ export type Follow = {
     createdAt: string
 }
 
-export async function getUserByUsername(username: string) : Promise<UserProfile> {
+export async function getUserByUsername(username: string, signal?: AbortSignal) : Promise<UserProfile> {
     const res = await fetch(`/api/users/by-username/${encodeURIComponent(username)}`, {
-        credentials: "include"
+        credentials: "include",
+        signal
     })
 
     if (!res.ok) await throwApiError(res)
@@ -45,22 +48,23 @@ export async function updateCurrentUser(data: UpdateProfileData): Promise<UserPr
     return (body.data)
 }
 
-export async function uploadAvatar(file: File, signal?: AbortSignal): Promise<string> {
+function parseAvatarUrl(body: unknown): string | null {
+    const avatarUrl = getResponseData(body)?.avatarUrl
+    return typeof avatarUrl === "string" ? avatarUrl : null
+}
+
+export async function uploadAvatar(file: File, signal?: AbortSignal, onProgress?: (progress: UploadProgress) => void): Promise<string> {
     const formData = new FormData()
     formData.append("avatar", file)
 
-    const res = await fetch("/api/users/me/avatar", {
-        method: "PUT",
-        credentials: "include",
+    return uploadWithProgress({
+        method:"PUT",
+        url: "/api/users/me/avatar",
         body: formData,
-        signal
+        signal,
+        onProgress,
+        parseResponse: parseAvatarUrl
     })
-
-    if (!res.ok) await throwApiError(res)
-
-    const body = await res.json()
-
-    return (body.data.avatarUrl)
 }
 
 export async function removeAvatar(signal?: AbortSignal): Promise<void> {
@@ -139,4 +143,48 @@ export async function getFollowList(
     if (!res.ok) await throwApiError(res)
 
     return await res.json()
+}
+
+export type UserSortField = "created_at" | "username"
+
+export type SearchUsersParams = {
+    limit: number
+    offset: number
+    q?: string
+    createdFrom?: string
+    createdTo?: string
+    orderBy?: UserSortField
+    order?: SortOrder
+}
+
+export type SearchUsersResponse = {
+    data: UserProfile[]
+    pagination: {
+        total: number
+    }
+}
+
+export async function searchUsers(
+    { limit, offset, q, createdFrom, createdTo, orderBy, order }: SearchUsersParams,
+    signal?: AbortSignal
+) : Promise<SearchUsersResponse> {
+    const params = new URLSearchParams({
+        limit: String(limit),
+        offset: String(offset)
+    })
+
+    if (q) params.set("q", q)
+    if (createdFrom) params.set("createdFrom", createdFrom)
+    if (createdTo) params.set("createdTo", createdTo)
+    if (orderBy) params.set("order_by", orderBy)
+    if (order) params.set("order", order)
+
+    const res = await fetch(`/api/users?${params.toString()}`, {
+        credentials: "include",
+        signal
+    })
+
+    if (!res.ok) await throwApiError(res)
+
+    return res.json()
 }

@@ -21,6 +21,7 @@ export default function FeedPage() {
 		handleRetry,
 		handlePageChange,
 		updatePost,
+		postRemoved,
 	} = usePaginatedPosts({
 		pageSize: PAGE_SIZE
 	})
@@ -78,6 +79,11 @@ export default function FeedPage() {
 
 	return (
 		<section className="mx-auto w-full max-w-lg">
+			{ postRemoved && (
+				<p role="status" className="mb-4 rounded-md bg-soft-text/10 px-4 py-2">
+					{ t("posts.like.unavailable") }
+				</p>
+			)}
 			<div className="flex flex-col gap-6">
 				{result.posts.map((post) => (
 					<PostCard

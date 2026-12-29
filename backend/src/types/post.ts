@@ -1,23 +1,29 @@
 import type { UserProfile } from "./user.ts"
+import type {MediaType } from '@prisma/client'
 
 export type NewPostData = {
     userId: string
 	multimediaUrl: string
     thumbnailUrl: string | null
     caption: string | null
+    originalFileName: string | null
+    mediaType: MediaType
 }
 
 export type Post = {
-  id : string;
-  userId : string;
-  multimediaUrl : string;
-  thumbnailUrl : string | null;
-  caption : string|null;
-  createdAt : Date;
-  updatedAt : Date;
-  user:UserProfile;
-  likeCount: number;
-  likedByMe: boolean | null;
+    id : string;
+    userId : string;
+    multimediaUrl : string;
+    thumbnailUrl : string | null;
+    originalFileName: string | null;
+    caption : string|null;
+    createdAt : Date;
+    updatedAt : Date;
+    user:UserProfile;
+    likeCount: number;
+    likedByMe: boolean | null;
+    commentCount: number;
+    mediaType: MediaType;
 }
 
 export type PostDelete = Omit<Post,
@@ -26,7 +32,9 @@ export type PostDelete = Omit<Post,
     'updatedAt' |
     'user' |
     'likeCount' |
-    'likedByMe'
+    'likedByMe' |
+    'commentCount' |
+    'originalFileName' 
 >
 
 export type UpdatePostData = {
@@ -40,3 +48,14 @@ export type ListPostsResult = {
     }
 
 }
+
+export type PostUpload =
+    | {
+        type: 'image';
+        buffer: Buffer;
+    }
+    | {
+        type: 'text';
+        buffer: Buffer;
+        originalFileName: string;
+    };

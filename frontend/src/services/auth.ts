@@ -56,13 +56,16 @@ export async function logout(): Promise<void> {
     if (!res.ok) await throwApiError(res)
 }
 
-export async function getCurrentUser(signal?: AbortSignal): Promise<UserProfile>{
+export async function getCurrentUser(signal?: AbortSignal): Promise<UserProfile | null>{
     const res = await fetch("/api/users/me", {
         credentials: "include",
         signal
     })
 
     if (!res.ok) await throwApiError(res)
+
+    if (res.status === 204)
+        return null
 
     const body = await res.json()
 

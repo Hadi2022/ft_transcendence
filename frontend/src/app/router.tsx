@@ -14,6 +14,8 @@ import PostPage from "../pages/posts/PostPage";
 import FeedPage from "../pages/feed/FeedPage";
 import FollowListPage from "../pages/follows/FollowListPage";
 import FriendsPage from "../pages/friends/FriendsPage";
+import SearchPage from "../pages/search/SearchPage";
+import AnalyticsPage from "../pages/analytics/AnalyticsPage";
 
 export const router = createBrowserRouter([
     {
@@ -36,6 +38,8 @@ export const router = createBrowserRouter([
                 element: <ProtectedRoute />,
                 children: [
 					{ path: "feed", element: <FeedPage /> },
+                    { path: "search", element: <SearchPage /> },
+                    { path: "analytics", element: <AnalyticsPage /> },
                     { path: "posts/new", element: <CreatePostPage /> },
                     { path: "posts/:id", element: <PostPage /> },
                     { path: "users/:username/followers", element: <FollowListPage type="followers" />},

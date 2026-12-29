@@ -78,7 +78,8 @@
         "mobileNavigation": "Mobile navigation",
         "mainNavigation": "Main navigation",
         "language": "Language",
-        "publish": "Post"
+        "publish": "Post",
+        "analytics": "Analytics"
     },
     "profile": {
         "notFoundTitle": "This profile doesn't exist",
@@ -147,16 +148,22 @@
         }
     },
     "posts": {
+        "text": {
+            "loading": "Loading document...",
+            "loadError": "Couldn't load the document",
+            "download": "Download {{fileName}}",
+            "content": "Contents of {{fileName}}"
+        },
         "create": {
             "title": "Create post",
-            "subtitle": "Share an image with the community",
-            "selectImage": "Select image",
-            "changeImage" : "Change image",
-            "imageLabel": "Image",
-            "removeImage": "Remove",
-            "imageHint": "JPG, PNG or WEBP · max. 6 MB",
+            "subtitle": "Share an image or a text document with the community",
+            "selectFile": "Select file",
+            "changeFile": "Change file",
+            "fileLabel": "File",
+            "removeFile": "Remove",
+            "fileHint": "JPG, PNG or WebP · max. 6 MB | TXT (UTF-8) · max. 100 KB",
             "caption": "Caption",
-            "captionPlaceholder": "Write something about your image (optional)",
+            "captionPlaceholder": "Write something about your post (optional)",
             "cancel": "Cancel",
             "publish": "Publish",
             "publishing": "Publishing...",
@@ -165,10 +172,15 @@
             "invalidCaption": "The caption is not valid",
             "publishError": "Couldn't publish the post. Please try again",
             "previewAlt": "Image preview",
-            "invalidType": "Invalid format. Use JPG, PNG or WEBP",
+            "textPreview": "Text document preview",
+            "invalidType": "Invalid format. Use JPG, PNG, WebP or TXT",
             "tooLarge": "The image is larger than 6 MB",
             "tooManyPixels": "The image resolution is too high (max. 25 megapixels)",
-            "invalidImage":"The file is not a valid image"
+            "invalidImage": "The file is not a valid image",
+            "textTooLarge": "The document exceeds 100 KB",
+            "invalidText": "The document must contain valid UTF-8 text without binary content or unsupported control characters",
+            "readError": "Couldn't read the file",
+            "fileNameTooLong": "The file name is too long"
         },
         "view": {
             "created": "Posted!",
@@ -208,7 +220,118 @@
 			"empty": "No posts yet.",
 			"previous": "Previous",
 			"next": "Next"
-		}
+		},
+        "like": {
+            "button": "Like",
+            "count_one": "{{count}} like",
+            "count_other": "{{count}} likes",
+            "error": "Couldn't update the like. Try again",
+            "genericError": "Something went wrong. Try again",
+            "unavailable": "This post is no longer available"
+        },
+        "comments": {
+            "title": "Comments",
+            "count_one": "{{count}} comment",
+            "count_other": "{{count}} comments",
+            "label": "Write a comment",
+            "placeholder": "Add a comment...",
+            "send": "Post",
+            "sending": "Posting...",
+            "loading": "Loading comments...",
+            "loadError": "Couldn't load the comments",
+            "empty": "No comments yet. Be the first!",
+            "delete": "Delete",
+            "deleting": "Deleting...",
+            "deleteTitle": "Delete comment",
+            "deleteConfirm": "Are you sure you want to delete this comment? This can't be undone",
+            "deleteError": "Couldn't delete the comment. Try again",
+            "createError": "Couldn't post the comment. Try again",
+            "invalid": "The comment is not valid (1–500 characters)",
+            "postNotFound": "This post is no longer available",
+            "network": "Couldn't connect to the server",
+            "sessionExpired": "Your session has expired. Please log in again"
+        }
+    },
+    "analytics": {
+        "title": "Analytics",
+        "subtitle": "Your activity, the engagement you receive and your social network",
+        "loading": "Loading analytics...",
+        "loadError": "Couldn't load your analytics",
+        "unauthorized": "Your session has expired. Log in again to see your analytics",
+        "empty": "No activity in this period",
+        "notAvailable": "N/A",
+        "range": "From {{from}} to {{to}} (UTC dates)",
+        "periodNote_one": "Last day",
+        "periodNote_other": "Last {{count}} days",
+        "socialNote": "Current totals; not affected by the selected period",
+        "period": {
+            "label": "Period",
+            "days_one": "{{count}} day",
+            "days_other": "{{count}} days"
+        },
+        "sections": {
+            "personal": "Personal activity",
+            "received": "Engagement received",
+            "social": "Social network",
+            "insights": "Insights"
+        },
+        "metrics": {
+            "postsPublished": "Posts published",
+            "likesGiven": "Likes given",
+            "commentsMade": "Comments made",
+            "likesReceived": "Likes received",
+            "commentsReceived": "Comments received",
+            "followers": "Followers",
+            "following": "Following",
+            "friends": "Friends"
+        },
+        "chart": {
+            "personal": "Daily personal activity",
+            "received": "Daily engagement received",
+            "showTable": "Show data as a table",
+            "date": "Date (UTC)"
+        },
+        "insights": {
+            "averageLikes": "Average likes per post",
+            "averageComments": "Average comments per post",
+            "mostActiveDay": "Most active day",
+            "mostActiveDayValue_one": "{{date}} ({{count}} action)",
+            "mostActiveDayValue_other": "{{date}} ({{count}} actions)"
+        }
+    },
+    "search": {
+        "title": "Search",
+        "label": "Search users or posts",
+        "placeholder": "Search...",
+        "tabsLabel": "Result type",
+        "tab": {
+            "users": "Users",
+            "posts": "Posts"
+        },
+        "registeredFrom": "Registered from",
+        "registeredTo": "Registered until",
+        "publishedFrom": "Published from",
+        "publishedTo": "Published until",
+        "author": "Author",
+        "authorPlaceholder": "Username",
+        "sortBy": "Sort by",
+        "sortDate": "Registration date",
+        "sortUsername": "Username",
+        "order": "Order",
+        "orderNewest": "Newest first",
+        "orderOldest": "Oldest first",
+        "orderAz": "A–Z",
+        "orderZa": "Z–A",
+        "apply": "Apply",
+        "clear": "Clear",
+        "invalidRange": "The start date can't be after the end date",
+        "invalidAuthor": "The author's username is not valid",
+        "loading": "Searching...",
+        "loadError": "Couldn't complete the search",
+        "empty": "No results",
+        "authorNotFound": "There is no user called {{username}}",
+        "resultCount_one": "{{count}} result",
+        "resultCount_other": "{{count}} results"
     },
     "settings": {
         "title": "Settings",
@@ -245,6 +368,10 @@
             "conflict": "Your photo was changed from another tab or device at the same time. Please try again.",
             "network": "Couldn't connect to the server"
         }
+    },
+    "upload": {
+        "uploading": "Uploading image...",
+        "processing": "Processing image..."
     },
     "retry": "Retry",
     "cancel": "Cancel"

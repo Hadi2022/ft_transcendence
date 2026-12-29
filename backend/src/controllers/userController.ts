@@ -1,6 +1,5 @@
 import type { Request, Response } from 'express'
 import { registerUserSchema, updateUserSchema, usernameSchema } from '@transcendence/shared/schemas/user'
-import { listUsersQuerySchema } from '../schemas/user.ts'
 import { createUser, listUserProfiles, findUserOwnProfileById, updateUser, findUserProfileByUsername, saveAvatar, deleteAvatar} from '../services/userService.ts'
 import { BadRequestError, ConflictError, NotFoundError } from '../errors/HttpErrors.ts'
 import { formatZodErrors } from '../utils/zod.ts'
@@ -9,7 +8,7 @@ import type { AuthenticatedRequest } from '../types/express/Request.js'
 import { ErrorCodes } from '@transcendence/shared/errors/error-codes'
 import { ErrorDetails } from '@transcendence/shared/errors/error-details'
 import { validateImage } from '../utils/imageValidation.ts'
-import { queryParamsPaginationSchema } from '@transcendence/shared/schemas/common'
+import { queryParamsPaginationSchema, queryParamsSearchUserSchema } from '@transcendence/shared/schemas/common'
 import type { Follow } from '../types/follow.ts'
 import { AlreadyFollowingError, FollowNotFoundError } from '../errors/followError.ts'
 import { isFollowing, countFollowers, countFollowing, createFollow, deleteFollow, getFollowings as getFollowingsFromService, getFollowers as getFollowersFromService } from '../services/followService.ts'
@@ -53,7 +52,7 @@ async function registerUser(req: Request, res: Response): Promise<void> {
 }
 
 const getUsers = async (req: Request, res: Response) => {
-    const parsed = listUsersQuerySchema.safeParse(req.query)
+    const parsed = queryParamsSearchUserSchema.safeParse(req.query)
 
     if (!parsed.success) {
         throw new BadRequestError({
@@ -63,23 +62,30 @@ const getUsers = async (req: Request, res: Response) => {
         })
     }
 
-    const { order, order_by } = parsed.data
+    if (parsed.data.createdFrom && parsed.data.createdTo && parsed.data.createdFrom >= parsed.data.createdTo) {
+        throw new BadRequestError({
+            code: ErrorCodes.VALIDATION_ERROR,
+            message: 'Invalid query parameters',
+            details: {
+                createdFrom: ErrorDetails.INVALID_VALUE,
+                createdTo: ErrorDetails.INVALID_VALUE
+            }
+        })
+    }
 
     const users = await listUserProfiles({
-        order,
-        orderBy: order_by === 'created_at' ? 'createdAt' : order_by
+        ...parsed.data,
+        order_by: parsed.data.order_by === 'created_at' ? 'createdAt' : parsed.data.order_by
     })
 
-    res.status(200).json({
-        data: {
-            users: users,
-            // add pagination details here when implemented
-        }
-    })
+    res.status(200).json(users)
 
 }
 
-const getCurrentUser = async (req: AuthenticatedRequest, res: Response) => {
+const getCurrentUser = async (req: Request, res: Response) => {
+
+    if (!req.user)
+        return res.status(204).send()
 
     const user = await findUserOwnProfileById(req.user.id)
 

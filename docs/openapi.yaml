@@ -529,15 +529,34 @@ paths:
     get:
       tags:
         - Users
-      summary: Retrieve a list of users
+      summary: Retrieve a list of users with optional search and ordering
       description: >-
-        Returns a list of users, by default sorted by creation time in
-        descending order. Ties are broken by user ID. At most 100 users are
-        returned (temporary cap until pagination is implemented).
+        Returns a list of users, optionally filtered by a search term and ordered by specified fields.
+        Supports pagination through limit and offset query parameters.
       operationId: getUserList
       security: []
 
       parameters:
+        - name: q
+          in: query
+          required: false
+          description: Search term to filter users by username (case-insensitive)
+          schema:
+            type: string
+        - name: createdFrom
+          in: query
+          required: false
+          description: Filter users created after this date (ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
+        - name: createdTo
+          in: query
+          required: false
+          description: Filter users created before this date (ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
         - name: order
           in: query
           required: false
@@ -546,7 +565,6 @@ paths:
             type: string
             enum: [asc, desc]
             default: desc
-
         - name: order_by
           in: query
           required: false
@@ -555,28 +573,59 @@ paths:
             type: string
             enum: [created_at, username]
             default: created_at
-
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of users to return (default 20, max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          description: Number of users to skip for pagination (default 0)
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         '200':
           description: Successfully returned list of users
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - data
-                properties:
-                  data:
-                    type: object
-                    required:
-                      - users
-                    properties:
-                      users:
-                        type: array
-                        items:
-                          $ref: '#/components/schemas/UserProfile'
+                $ref: '#/components/schemas/UserListProfile'
+              examples:              
+                with_data:
+                  summary: Default example
+                  value:
+                    data:
+                    - id: 2c5e3619-cbed-4a02-a1e3-9807f0b2989c
+                      username: alejandro_test
+                      name: null
+                      biography: null
+                      avatarUrl: null
+                      isVerified: false
+                      createdAt: '2026-10-31T17:10:37.131Z'
+                    - id: 3f9c2b7e-5d1a-4c8b-9e2f-7a6b1d0c4e83
+                      username: hadi
+                      name: hadi
+                      biography: I hate big tech
+                      avatarUrl: /uploads/avatars/0b0f5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47.webp
+                      isVerified: false
+                      createdAt: '2026-10-31T12:00:00.000Z'
+                    pagination:
+                      total: 2
+                without_data:
+                  summary: Example without data
+                  value:
+                    data: []
+                    pagination:
+                      total: 0
         '400':
-          description: Invalid ordering query parameters
+          description: Invalid query parameters
           content:
             application/json:
               schema:
@@ -590,7 +639,7 @@ paths:
                       message: Invalid query parameters
                       details:
                         order: INVALID_ORDER
-                invalidOrderBy:
+                invalidOrder_by:
                   summary: Invalid sort field
                   value:
                     error:
@@ -598,6 +647,54 @@ paths:
                       message: Invalid query parameters
                       details:
                         order_by: INVALID_ORDER_BY
+                invalidLimit:
+                  summary: Limit exceeds maximum allowed value
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        limit: INVALID_VALUE
+                invalidOffset:
+                  summary: Offset is negative
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        offset: INVALID_VALUE
+                invalidCreatedFrom:
+                  summary: Invalid createdFrom date format
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdFrom: INVALID
+                invalidCreatedTo:
+                  summary: Invalid createdTo date format
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdTo: INVALID
+                invalidDateRange:
+                  summary: createdFrom is after createdTo
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        createdFrom: INVALID_VALUE
+                invalidq:
+                  summary: Search term is too long
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid query parameters
+                      details:
+                        q: INVALID                
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -633,8 +730,8 @@ paths:
                   avatarUrl: /uploads/avatars/0b0f5a52-3c4d-4d1e-8f6a-1d2c9e3b5a47.webp
                   isVerified: false
                   createdAt: '2026-10-31T12:00:00.000Z'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+        '204':
+          description: User is not logged in (has no session)
         '404':
           description: User not found
           content:
@@ -764,6 +861,156 @@ paths:
                   details: {}
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /users/me/analytics:
+    get:
+      tags:
+        - Users
+      summary: Get current user activity analytics
+      description: |
+        Returns private activity metrics, engagement statistics and
+        insights for the authenticated user.
+
+        The user identity is derived exclusively from the current session.
+
+        The selected period includes the current UTC calendar day and
+        the preceding calendar days. The current day may be partial.
+
+        Activity is returned in chronological order, including days
+        without activity.
+
+        Followers, following and friends represent the current social
+        network state, independently of the selected period.
+
+        Deleted records are excluded. Received interactions exclude
+        interactions performed by the authenticated user.
+
+        Unknown, repeated or invalid query parameters are rejected.
+
+        Responses include the Cache-Control: no-store header.
+      operationId: getUserAnalytics
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Number of UTC calendar days to include.
+          schema:
+            type: integer
+            enum: [7, 30, 90]
+            default: 30
+          example: 7
+
+      responses:
+        '200':
+          description: User analytics returned successfully
+          headers:
+            Cache-Control:
+              description: Prevents storage of private analytics responses.
+              schema:
+                type: string
+                enum: [no-store]
+              example: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserAnalytics'
+              example:
+                data:
+                  period: 7
+                  from: '2026-12-13T00:00:00.000Z'
+                  to: '2026-12-19T21:00:00.000Z'
+                  timezone: UTC
+                  metrics:
+                    postsPublished: 4
+                    likesGiven: 8
+                    commentsMade: 5
+                    likesReceived: 15
+                    commentsReceived: 9
+                    followers: 87
+                    following: 56
+                    friends: 18
+                  activity:
+                    - date: '2026-12-13'
+                      postsPublished: 1
+                      likesGiven: 2
+                      commentsMade: 1
+                      likesReceived: 3
+                      commentsReceived: 1
+                    - date: '2026-12-14'
+                      postsPublished: 0
+                      likesGiven: 0
+                      commentsMade: 0
+                      likesReceived: 0
+                      commentsReceived: 0
+                    - date: '2026-12-15'
+                      postsPublished: 1
+                      likesGiven: 1
+                      commentsMade: 2
+                      likesReceived: 4
+                      commentsReceived: 2
+                    - date: '2026-12-16'
+                      postsPublished: 0
+                      likesGiven: 2
+                      commentsMade: 0
+                      likesReceived: 2
+                      commentsReceived: 1
+                    - date: '2026-12-17'
+                      postsPublished: 0
+                      likesGiven: 0
+                      commentsMade: 0
+                      likesReceived: 1
+                      commentsReceived: 2
+                    - date: '2026-12-18'
+                      postsPublished: 1
+                      likesGiven: 1
+                      commentsMade: 1
+                      likesReceived: 2
+                      commentsReceived: 1
+                    - date: '2026-12-19'
+                      postsPublished: 1
+                      likesGiven: 2
+                      commentsMade: 1
+                      likesReceived: 3
+                      commentsReceived: 2
+                  insights:
+                    averageLikesPerPost: 3.25
+                    averageCommentsPerPost: 1.75
+                    mostActiveDay:
+                      date: '2026-12-19'
+                      activityCount: 4
+
+        '400':
+          description: Invalid, repeated or unknown query parameters
+          headers:
+            Cache-Control:
+              description: Prevents storage of private analytics responses.
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid analytics query parameters
+                  details:
+                    period: INVALID_VALUE
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -2018,43 +2265,82 @@ paths:
 
   /posts:
     get:
-      summary: List global posts
+      summary: Retrieves a paginated list of posts, with search and sorting options.
       description: >-
         Returns a paginated list of posts along with their pagination metadata.
         Allows for optional filtering by author using `userId`.
+        Also supports searching by caption and sorting by creation date.
+        Each query parameter may be specified only once; repeated query parameters are rejected.
       operationId: listPosts
       tags:
         - Posts
       security:
         - sessionCookie: []
       parameters:
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Search term to filter posts by caption (case-insensitive).
+            Leading and trailing whitespace is trimmed before validation and searching;
+            the maximum length is 100 characters after trimming.
+          schema:
+            type: string
+            maxLength: 100
+        - name: createdFrom
+          in: query
+          required: false
+          description: Filter posts created at or after this date (inclusive, ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
+        - name: createdTo
+          in: query
+          required: false
+          description: Filter posts created before this date (exclusive, ISO 8601 format)
+          schema:
+            type: string
+            format: date-time
+        - name: order
+          in: query
+          required: false
+          description: Sort direction
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: order_by
+          in: query
+          required: false
+          description: Field used to sort posts
+          schema:
+            type: string
+            enum: [created_at]
+            default: created_at
         - name: limit
           in: query
           required: false
-          description: Maximum number of posts to return (between 1 and 100).
+          description: Maximum number of posts to return (default 20, max 100)
           schema:
             type: integer
             minimum: 1
             maximum: 100
             default: 20
-          example: 20
         - name: offset
           in: query
           required: false
-          description: Number of posts to skip before starting to return results.
+          description: Number of posts to skip for pagination (default 0)
           schema:
             type: integer
             minimum: 0
             default: 0
-          example: 0
         - name: userId
           in: query
           required: false
-          description: Author's UUID for filtering their posts.
+          description: Filter posts by the author's user ID (UUID format)
           schema:
             type: string
             format: uuid
-          example: 550e8400-e29b-41d4-a716-446655440001
       responses:
         '200':
           description: List of publications returned successfully.
@@ -2072,6 +2358,8 @@ paths:
                         multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                         caption: Atardecer en la costa
                         thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                        originalFileName: null
+                        mediaType: IMAGE
                         createdAt: '2026-11-22T10:00:00.000Z'
                         updatedAt: '2026-11-22T10:00:00.000Z'
                         user:
@@ -2084,6 +2372,27 @@ paths:
                           createdAt: '2026-11-09T10:00:00.000Z'
                         likeCount: 1
                         likedByMe: true
+                        commentCount: 3
+                      - id: c6b2de0d-74d0-4257-85a4-e7cfe27ad675
+                        userId: 550e8400-e29b-41d4-a716-446655440001
+                        multimediaUrl: /uploads/posts/4aa8af8f-6ce7-47d4-84d7-b4333be5f020.txt
+                        caption: Atardecer en la costa
+                        thumbnailUrl:
+                        originalFileName: valid.txt
+                        mediaType: TEXT
+                        createdAt: '2026-12-22T10:00:00.000Z'
+                        updatedAt: '2026-12-22T10:00:00.000Z'
+                        user:
+                          id: 550e8400-e29b-41d4-a716-446655440001
+                          username: random_user
+                          name: Random User
+                          biography: null
+                          avatarUrl: null
+                          isVerified: true
+                          createdAt: '2026-11-09T10:00:00.000Z'
+                        likeCount: 1
+                        likedByMe: true
+                        commentCount: 1
                     pagination:
                       total: 42
                 emptyList:
@@ -2136,13 +2445,12 @@ paths:
                   details: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
-
     post:
       tags:
         - Posts
       operationId: createPost
       summary: Create a new post with an image and an optional caption
-      description: Uploads an image file and creates a new post associated with the authenticated user.
+      description: Uploads an image file or a text file and creates a new post associated with the authenticated user.
       security:
         - sessionCookie: []
       requestBody:
@@ -2151,26 +2459,34 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required:
-                - image
               properties:
                 image:
                   type: string
                   format: binary
                   description: >-
-                    Image file (JPEG, PNG or WebP).
-                    Maximum file size: 6 MiB (6291456 bytes).
-                    Maximum pixel count: 25000000.
-                    Animated and multi-page images are not supported.
+                    A single file is required. This field accepts either an image
+                    (JPEG, PNG or WebP) or a plain text file (.txt).
+
+                    Image requirements:
+                    - Maximum file size: 6 MiB (6291456 bytes).
+                    - Maximum pixel count: 25000000.
+                    - Animated and multi-page images are not supported.
+
+                    Text file requirements:
+                    - File extension: .txt.
+                    - MIME type: text/plain.
+                    - UTF-8 encoding required.
+                    - Maximum file size: 100 KiB (102400 bytes).
+
+                    Only one file is allowed per request.
                 caption:
                   type: string
                   maxLength: 400
                   description: >-
                     Optional text caption for the post.
                     Omit this field if no caption is provided.
-            encoding:
-              image:
-                contentType: image/jpeg, image/png, image/webp
+              required:
+                - image
       responses:
         '201':
           description: Post created successfully
@@ -2190,6 +2506,8 @@ paths:
                   multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
                   caption: Atardecer en la costa
                   thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  originalFileName: null
+                  mediaType: IMAGE
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -2202,23 +2520,24 @@ paths:
                       createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 0
                   likedByMe: false
+                  commentCount: 3
         '400':
           description: >-
-            The request is not valid multipart/form-data, the image file is
-            missing, the image content is invalid, or the caption fails validation.
+            The request is not valid multipart/form-data, the image or text file is
+            missing, the image or text content is invalid, or the caption fails validation.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               examples:
                 missingImage:
-                  summary: Missing image file
+                  summary: Missing image or text file
                   value:
                     error:
                       code: "VALIDATION_ERROR"
                       message: "Image is required"
                       details:
-                        image: IMAGE_REQUIRED
+                        file: IMAGE_REQUIRED
                 captionTooLong:
                   summary: Caption exceeds 400 characters
                   value:
@@ -2228,13 +2547,20 @@ paths:
                       details:
                         caption: INVALID_VALUE
                 invalidImageContent:
-                  summary: Corrupted file or invalid magic bytes
+                  summary: Corrupted file or invalid magic bytes or encoding txt file
                   value:
                     error:
                       code: "VALIDATION_ERROR"
-                      message: "Invalid image content"
+                      message: "File content is invalid"
                       details:
-                        image: "IMAGE_INVALID_CONTENT"
+                        text: "FILE_INVALID_CONTENT"
+                invalid field name:
+                  summary: Invalid field name in multipart/form-data
+                  value:
+                    error:
+                      code: "BAD_REQUEST"
+                      message: "Unexpected file field."
+                      details: {}        
                 invalidMultipart:
                   summary: Not multipart/form-data, or malformed multipart body
                   value:
@@ -2242,11 +2568,11 @@ paths:
                       code: BAD_REQUEST
                       message: Invalid multipart request
                       details:
-                        image: INVALID_MULTIPART
+                        file: INVALID_MULTIPART
         '401':
           $ref: '#/components/responses/Unauthorized'
         '413':
-          description: Image exceeds the maximum allowed size
+          description: Image or text file exceeds the maximum allowed size
           content:
             application/json:
               schema:
@@ -2254,21 +2580,33 @@ paths:
               example:
                 error:
                   code: "PAYLOAD_TOO_LARGE"
-                  message: Image exceeds the maximum allowed size
+                  message: File exceeds the maximum allowed size
                   details:
-                    image: IMAGE_TOO_LARGE
+                    text: FILE_TOO_LARGE
         '415':
-          description: Unsupported image format
+          description: Unsupported image format or the text file has an
+            invalid extension
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              example:
-                error:
-                  code: UNSUPPORTED_MEDIA_TYPE
-                  message: "Unsupported image format"
-                  details:
-                    image: IMAGE_INVALID_FORMAT
+              examples:
+                unsupportedImageFormat:
+                  summary: Unsupported image format
+                  value:
+                    error:
+                      code: UNSUPPORTED_MEDIA_TYPE
+                      message: "Unsupported file format"
+                      details: 
+                        text: FILE_INVALID_FORMAT
+                invalidTextFile:
+                  summary: Invalid text file extension
+                  value:
+                    error:
+                      code: UNSUPPORTED_MEDIA_TYPE
+                      message: "Unsupported file format"
+                      details: 
+                        text: FILE_INVALID_FORMAT
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -2278,7 +2616,7 @@ paths:
         - Posts
       operationId: deletePost
       summary: Delete a post.
-      description: Safely delete a post and its associated image.
+      description: Safely delete a post and its associated image or text.
       security:
         - sessionCookie: []
       parameters:
@@ -2347,9 +2685,11 @@ paths:
                 data:
                   id: 550e8400-e29b-41d4-a716-446655440000
                   userId: 550e8400-e29b-41d4-a716-446655440001
-                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
-                  caption: Atardecer en la costa
-                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
+                  caption: lorem ipsum
+                  thumbnailUrl: null
+                  originalFileName: valid.txt
+                  mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -2362,6 +2702,7 @@ paths:
                     createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 1
                   likedByMe: true
+                  commentCount: 3
         '400':
           description: The route parameter `id` is not a valid UUID.
           content:
@@ -2443,9 +2784,11 @@ paths:
                 data:
                   id: 550e8400-e29b-41d4-a716-446655440000
                   userId: 550e8400-e29b-41d4-a716-446655440001
-                  multimediaUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082bffa.webp
-                  caption: Atardecer en la costa
-                  thumbnailUrl: /uploads/posts/a3545fba-f703-4661-a765-3a626082brdw.webp
+                  multimediaUrl: /uploads/posts/5a685b8a-9549-4327-ac55-5ffd6450a5c8.txt
+                  caption: lorem ipsum
+                  thumbnailUrl: null
+                  originalFileName: valid.txt
+                  mediaType: TEXT
                   createdAt: '2026-11-22T10:00:00.000Z'
                   updatedAt: '2026-11-22T10:00:00.000Z'
                   user:
@@ -2458,6 +2801,7 @@ paths:
                     createdAt: '2026-11-09T10:00:00.000Z'
                   likeCount: 1
                   likedByMe: true
+                  commentCount: 3
         '400':
           description: Invalid route parameter or request body validation failed.
           content:
@@ -2647,6 +2991,193 @@ paths:
 
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /posts/{id}/comments:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID of the target post
+        schema:
+          type: string
+          format: uuid
+
+    post:
+      tags:
+        - Posts
+      summary: Create a comment
+      description: >-
+        Creates a comment on an existing post accessible to the
+        authenticated user. The author is determined exclusively
+        from the authenticated session. Duplicate content is allowed.
+        Nested replies are not supported.
+      operationId: createComment
+      security:
+        - sessionCookie: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+            example:
+              content: Great post!
+
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+
+        '400':
+          description: Invalid post ID or comment content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - Posts
+      summary: List post comments
+      description: >-
+        Returns a paginated list of comments belonging to the
+        specified post, ordered by createdAt ascending and then
+        by id ascending. The total represents all comments
+        belonging to the post, regardless of pagination.
+      operationId: getComments
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of comments to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+
+        - name: offset
+          in: query
+          required: false
+          description: Number of comments to skip
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 2147483647
+            default: 0
+
+      responses:
+        '200':
+          description: Comments retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListResponse'
+
+        '400':
+          description: Invalid post ID or pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{id}/comments/{commentId}:
+    delete:
+      tags:
+        - Posts
+      summary: Delete a comment
+      description: >-
+        Deletes a comment belonging to the specified post.
+        Only the author of the comment may delete it.
+        Ownership of the post does not grant permission to
+        delete comments written by other users.
+      operationId: deleteComment
+      security:
+        - sessionCookie: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the target post
+          schema:
+            type: string
+            format: uuid
+
+        - name: commentId
+          in: path
+          required: true
+          description: ID of the comment to delete
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '204':
+          description: Comment deleted successfully
+
+        '400':
+          description: Invalid post ID or comment ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          description: The authenticated user is not the comment author
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '404':
+          description: >-
+            Post or comment not found, or the comment does not
+            belong to the specified post.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /friends:
     get:
       tags:
@@ -2864,6 +3395,187 @@ components:
           details: {}
 
   schemas:
+    AnalyticsMetrics:
+      type: object
+      description: Activity, engagement and current social network metrics.
+      required:
+        - postsPublished
+        - likesGiven
+        - commentsMade
+        - likesReceived
+        - commentsReceived
+        - followers
+        - following
+        - friends
+      properties:
+        postsPublished:
+          type: integer
+          minimum: 0
+          description: Posts published during the selected period.
+          example: 5
+        likesGiven:
+          type: integer
+          minimum: 0
+          description: Likes given during the selected period.
+          example: 12
+        commentsMade:
+          type: integer
+          minimum: 0
+          description: Comments made during the selected period.
+          example: 8
+        likesReceived:
+          type: integer
+          minimum: 0
+          description: Likes received from other users during the selected period, regardless of the post creation date.
+          example: 20
+        commentsReceived:
+          type: integer
+          minimum: 0
+          description: Comments received from other users during the selected period, regardless of the post creation date.
+          example: 10
+        followers:
+          type: integer
+          minimum: 0
+          description: Current number of followers, independent of the selected period.
+          example: 87
+        following:
+          type: integer
+          minimum: 0
+          description: Current number of followed users, independent of the selected period.
+          example: 56
+        friends:
+          type: integer
+          minimum: 0
+          description: Current number of unique accepted friendships in either direction, excluding pending requests.
+          example: 18
+
+    DailyActivity:
+      type: object
+      description: Activity and engagement recorded on a single UTC calendar day.
+      required:
+        - date
+        - postsPublished
+        - likesGiven
+        - commentsMade
+        - likesReceived
+        - commentsReceived
+      properties:
+        date:
+          type: string
+          format: date
+          description: UTC calendar date.
+          example: '2026-12-19'
+        postsPublished:
+          type: integer
+          minimum: 0
+          example: 1
+        likesGiven:
+          type: integer
+          minimum: 0
+          example: 2
+        commentsMade:
+          type: integer
+          minimum: 0
+          example: 1
+        likesReceived:
+          type: integer
+          minimum: 0
+          example: 3
+        commentsReceived:
+          type: integer
+          minimum: 0
+          example: 1
+
+    AnalyticsInsights:
+      type: object
+      description: Insights calculated from the selected period.
+      required:
+        - averageLikesPerPost
+        - averageCommentsPerPost
+        - mostActiveDay
+      properties:
+        averageLikesPerPost:
+          type: [number, 'null']
+          minimum: 0
+          description: >
+            Average number of existing likes from other users on posts
+            published during the selected period, rounded to two decimal
+            places. Returns null when no posts were published.
+          example: 3.25
+        averageCommentsPerPost:
+          type: [number, 'null']
+          minimum: 0
+          description: >
+            Average number of existing comments from other users on posts
+            published during the selected period, rounded to two decimal
+            places. Returns null when no posts were published.
+          example: 1.75
+        mostActiveDay:
+          type: [object, 'null']
+          description: >
+            UTC day with the highest combined number of published posts,
+            likes given and comments made. Ties are resolved in favor of
+            the most recent date. Returns null when there is no personal
+            activity.
+          required:
+            - date
+            - activityCount
+          properties:
+            date:
+              type: string
+              format: date
+              example: '2026-12-19'
+            activityCount:
+              type: integer
+              minimum: 1
+              example: 4
+
+    UserAnalytics:
+      type: object
+      description: Private activity analytics for the authenticated user.
+      required:
+        - period
+        - from
+        - to
+        - timezone
+        - metrics
+        - activity
+        - insights
+      properties:
+        period:
+          type: integer
+          enum: [7, 30, 90]
+          description: Number of UTC calendar days included in the response.
+          example: 7
+        from:
+          type: string
+          format: date-time
+          description: Inclusive start of the selected period at midnight UTC.
+          example: '2026-12-13T00:00:00.000Z'
+        to:
+          type: string
+          format: date-time
+          description: Exclusive end of the selected period, captured at request time.
+          example: '2026-12-19T21:00:00.000Z'
+        timezone:
+          type: string
+          enum: [UTC]
+          example: UTC
+        metrics:
+          $ref: '#/components/schemas/AnalyticsMetrics'
+        activity:
+          type: array
+          minItems: 7
+          maxItems: 90
+          description: >
+            Exactly one entry per UTC calendar day in the selected period,
+            ordered chronologically, including days with zero activity.
+            The current day may be partial.
+          items:
+            $ref: '#/components/schemas/DailyActivity'
+        insights:
+          $ref: '#/components/schemas/AnalyticsInsights'
+
     UserProfile:
       type: object
       description: Public profile of a user. Does not include the email address.
@@ -2911,7 +3623,26 @@ components:
             email:
               type: string
               format: email
-
+    UserListProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserProfile'
+        pagination:
+            $ref: '#/components/schemas/PaginationMeta'
+    PostResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Post'
     FriendRequest:
       type: object
       description: A friend request between two users, pending or accepted
@@ -3124,13 +3855,7 @@ components:
             $ref: '#/components/schemas/Post'
         pagination:
             $ref: '#/components/schemas/PaginationMeta'
-    PostResponse:
-      type: object
-      required:
-        - data
-      properties:
-        data:
-          $ref: '#/components/schemas/Post'
+
     Post:
       type: object
       description: A post created by a user
@@ -3140,11 +3865,14 @@ components:
         - multimediaUrl
         - caption
         - thumbnailUrl
+        - originalFileName
+        - mediaType
         - createdAt
         - updatedAt
         - user
         - likeCount
         - likedByMe
+        - commentCount
       properties:
         id:
           type: string
@@ -3169,6 +3897,16 @@ components:
             - string
             - 'null'
           maxLength: 400
+        originalFileName:
+          type:
+            - string
+            - 'null'
+          maxLength: 500
+          examples:
+            - "valid.txt"
+        mediaType:
+          type: string
+          enum: [IMAGE, TEXT]
         createdAt:
           type: string
           format: date-time
@@ -3184,6 +3922,97 @@ components:
         likedByMe:
           type: [ boolean, 'null']
           description: Whether the authenticated user has liked the post. Null for unauthenticated users.
+        commentCount:
+          type: integer
+          minimum: 0
+          description: >-
+            Total number of comments belonging to the post.
+            Calculated dynamically from existing comments.
+
+    CreateCommentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: >-
+            Plain-text comment content. Leading and trailing whitespace
+            is trimmed before validation. The resulting content must
+            contain between 1 and 500 Unicode code points.
+            Null characters (U+0000) and unpaired UTF-16 surrogates
+            are rejected.
+          examples:
+            - Great post!
+
+    Comment:
+      type: object
+      additionalProperties: false
+      description: Public representation of a post comment
+      required:
+        - id
+        - postId
+        - content
+        - createdAt
+        - author
+      properties:
+        id:
+          type: string
+          format: uuid
+        postId:
+          type: string
+          format: uuid
+        content:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: >
+            Validated and trimmed plain-text comment content.
+            Contains no null characters or unpaired UTF-16 surrogates.
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          $ref: '#/components/schemas/UserProfile'
+
+    CommentResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Comment'
+
+    CommentListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - comments
+        - total
+        - limit
+        - offset
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        total:
+          type: integer
+          minimum: 0
+          description: Total number of comments before pagination
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+
     UpdatePostRequest:
       type: object
       additionalProperties: false
@@ -3304,3 +4133,7 @@ components:
         - IMAGE_INVALID_CONTENT
         - INVALID_MULTIPART
         - CANNOT_TARGET_SELF
+        - FILE_TOO_LARGE
+        - FILE_INVALID_FORMAT
+        - FILE_INVALID_CONTENT
+        - FILE_NAME_TOO_LONG

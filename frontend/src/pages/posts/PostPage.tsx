@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { getPostById, type Post } from "../../services/posts";
 import { ApiError } from "../../services/api";
 import PostMenu from "../../components/posts/PostMenu";
+import PostText from "../../components/posts/PostText";
 import type { MainLayoutContext } from "../../layouts/MainLayout";
+import LikeButton from "../../components/posts/LikeButton";
+import { usePostLikes } from "../../hooks/usePostLikes";
+import CommentsSection from "../../components/comments/CommentsSection";
+import { usePostCommentCounts } from "../../hooks/usePostCommentCounts";
 
 const DEFAULT_AVATAR = "/img/default-avatar.svg"
 
@@ -33,13 +38,41 @@ export default function PostPage() {
             navigate(location.pathname, {replace: true, state: null})
     }, [justCreated, location.pathname, navigate])
 
-    function loadPost(postId: string) {
+    const { subscribe, getVersion, withLatestLike } = usePostLikes()
+
+    useEffect(() => subscribe(event => {
+        setResult(prev => {
+            if (prev?.status !== "ready" || prev.post.id !== event.postId) return prev
+            return event.type === "updated"
+                ? { ...prev, post: { ...prev.post, ...event.like } }
+                : { id: prev.id, status: "notFound" }
+        })
+    }), [subscribe])
+
+    const {
+        subscribe: subscribeCommentCounts,
+        getVersion: getCommentCountVersion,
+        withLatestCommentCount
+    } = usePostCommentCounts()
+
+    useEffect(() => subscribeCommentCounts(event => {
+        setResult(prev => 
+            prev?.status !== "ready" || prev.post.id !== event.postId
+                || prev.post.commentCount === event.commentCount
+            ? prev
+            : { ...prev, post: { ...prev.post, commentCount: event.commentCount } }
+        )
+    }), [subscribeCommentCounts])
+
+    const loadPost = useCallback((postId: string) => {
         const requestId = ++lastRequest.current
+        const since = getVersion()
+        const commentSince = getCommentCountVersion()
         
         getPostById(postId)
             .then((post) => {
                 if (requestId !== lastRequest.current) return
-                setResult({ id: postId, status: "ready", post })
+                setResult({ id: postId, status: "ready", post: withLatestCommentCount(withLatestLike(post, since), commentSince) })
             })
             .catch((err: unknown) => {
                 if (requestId !== lastRequest.current) return
@@ -48,7 +81,7 @@ export default function PostPage() {
                 else
                     setResult({ id: postId, status: "error" })
             })
-    }
+    }, [getVersion, withLatestLike, getCommentCountVersion, withLatestCommentCount])
 
     useEffect(() => {
         if (!id) return
@@ -57,7 +90,7 @@ export default function PostPage() {
         return () => {
             lastRequest.current += 1
         }
-    }, [id])
+    }, [id, loadPost])
 
     function handleRetry() {
         if (!id) return
@@ -118,29 +151,38 @@ export default function PostPage() {
             )}
 
             <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
-                { /* Image */ }
-                <div className="flex items-center justify-center">
-                    { failedImageUrl === post.multimediaUrl ? (
-                        <div className="flex aspect-square w-full flex-col items-center
-                                        justify-center gap-3 rounded-lg bg-surface text-soft-text">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                                className="size-10" aria-hidden="true">
-                                <rect x="3" y="4" width="18" height="16" rx="2" />
-                                <circle cx="9" cy="10" r="2" />
-                                <path d="m21 16-5-5-9 9" />
-                            </svg>
-                            <p className="text-sm">{ t("posts.view.imageError") }</p>
-                        </div>
-                    ) : (
-                        <img src={post.multimediaUrl}
-                            alt={ t("posts.view.imageAlt", { username: post.user.username }) }
-                            onError={() => setFailedImageUrl(post.multimediaUrl)}
-                            className="block max-h-[80vh] w-auto max-w-full rounded-lg" />
-                    )}
-                </div>
+                { /* Post media */ }
+                { post.mediaType === "TEXT" ? (
+                    <PostText
+                        src={post.multimediaUrl}
+                        originalFileName={post.originalFileName}
+                        variant="detail"
+                    />
+                ) : (
+                    <div className="flex aspect-square w-full items-center justify-center
+                                    overflow-hidden rounded-lg bg-transcendence">
+                        { failedImageUrl === post.multimediaUrl ? (
+                            <div className="flex aspect-square w-full flex-col items-center
+                                            justify-center gap-3 rounded-lg bg-surface text-soft-text">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    strokeWidth="1.5" className="size-10" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                    <circle cx="9" cy="10" r="2" />
+                                    <path d="m21 16-5-5-9 9" />
+                                </svg>
+                                <p className="text-sm">{ t("posts.view.imageError") }</p>
+                            </div>
+                        ) : (
+                            <img src={post.multimediaUrl}
+                                alt={ t("posts.view.imageAlt", { username: post.user.username }) }
+                                onError={() => setFailedImageUrl(post.multimediaUrl)}
+                                className="block size-full object-contain" />
+                        )}
+                    </div>
+                )}
 
                 { /* Side panel */ }
-                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4">
+                <aside className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface p-4 md:max-h-[80vh]">
                     <header className="flex items-center gap-3">
                         <img src={post.user.avatarUrl ?? DEFAULT_AVATAR} alt=""
                             onError={(e) => {
@@ -159,7 +201,11 @@ export default function PostPage() {
                         </div>
                         { post.user.username === myUsername && (
                             <PostMenu postId={post.id} caption={post.caption}
-                                        onPostUpdated={(updated) => setResult(prev => prev?.status === "ready" && prev.id === updated.id ? {...prev, post: updated } : prev )}
+                                        onPostUpdated={(updated) => setResult(prev =>
+                                            prev?.status === "ready" && prev.id === updated.id
+                                            ? { ...prev, post: { ...prev.post, caption: updated.caption, updatedAt: updated.updatedAt } }
+                                            : prev
+                                        )}
                                         onDeleted={() => navigate(`/users/${post.user.username}`, { replace: true })}
                                         onRefresh={handleRetry} />
                         )}
@@ -169,13 +215,19 @@ export default function PostPage() {
                         <p className="whitespace-pre-line break-words">{ post.caption }</p>
                     )}
 
-                    { /* TODO: comments (future task) */ }
-                    <div aria-hidden="true"
-                        className="min-h-40 flex-1 rounded-lg bg-soft-text/10" />
+                    <div className="flex flex-wrap items-center gap-4">
+                        <LikeButton postId={post.id}
+                                    likeCount={post.likeCount}
+                                    likedByMe={post.likedByMe} />
+                        <p className="text-sm text-soft-text">
+                            { t("posts.comments.count", { count: post.commentCount }) }
+                        </p>
+                    </div>
 
-                    { /* TODO: likes (future task) */ }
-                    <div aria-hidden="true"
-                        className="h-10 rounded-lg bg-soft-text/10" />
+                    <CommentsSection key={post.id}
+                                        postId={post.id}
+                                        myUsername={myUsername} />
+
                 </aside>
             </article>
         </div>
