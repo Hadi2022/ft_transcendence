@@ -8,11 +8,11 @@ export type ChatMessage = {
 	from: string,
 	to: string,
 	content: string,
-	timeSent: Number,
+	timeSent: number,
 }
 
 export type ChatAck = {
 	ok: boolean,
-	timeSent?: Number,
+	timeSent?: number,
 	error?: string,
 }
