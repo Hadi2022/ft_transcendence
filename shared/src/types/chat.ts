@@ -1,3 +1,4 @@
+import type { ChatError } from "../error-codes/SocketErrors.ts"
 
 export type ChatSendPayload = {
 	to: string,
@@ -11,8 +12,12 @@ export type ChatMessage = {
 	timeSent: number,
 }
 
-export type ChatAck = {
-	ok: boolean,
-	timeSent?: number,
-	error?: string,
+export type ChatAck =
+| {
+	ok: true,
+	timeSent: number,
+}
+| {
+	ok: false,
+	error: ChatError,
 }
