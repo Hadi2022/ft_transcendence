@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router"
+import { Link, NavLink, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
 import { House, MessageCircle, ImagePlus, User, LogIn, Search } from "lucide-react"
 
@@ -19,6 +19,7 @@ export default function BottomNavigation({
                        flex-col items-center justify-start \
                        gap-1 px-1 py-2 text-xs text-center \
                        text-soft-text hover:text-text \
+                       border-t-2 border-transparent \
                        transition-colors"
 
     return (
@@ -36,7 +37,7 @@ export default function BottomNavigation({
                 <NavLink
                     to="/feed"
                     className={({ isActive }) =>
-                        `${itemClass} ${isActive ? "text-primary!" : ""}`
+                        `${itemClass} ${isActive ? "text-primary! border-primary!" : ""}`
                     }
                 >
                     <House
@@ -49,7 +50,7 @@ export default function BottomNavigation({
                 <NavLink
                     to="/search"
                     className={({ isActive }) =>
-                        `${itemClass} ${isActive ? "text-primary!" : ""}`
+                        `${itemClass} ${isActive ? "text-primary! border-primary!" : ""}`
                     }
                 >
                     <Search
@@ -59,7 +60,7 @@ export default function BottomNavigation({
                     <span className="w-full wrap-anywhere">{t("nav.search")}</span>
                 </NavLink>
 
-                <NavLink
+                <Link
                     to="#"
                     className={itemClass}
                 >
@@ -68,7 +69,7 @@ export default function BottomNavigation({
                         aria-hidden="true"
                     />
                     <span className="w-full wrap-anywhere">{t("nav.messages")}</span>
-                </NavLink>
+                </Link>
 
                 {isAuth && (
                     <NavLink
@@ -76,12 +77,15 @@ export default function BottomNavigation({
                         state={{
                             from: location.pathname + location.search
                         }}
-                        className={`${itemClass} text-primary!`}
+                        className={({isActive}) => `${itemClass} ${isActive ? "text-primary! border-primary!" : ""}`}
                     >
-                        <ImagePlus
-                            className="size-6 shrink-0"
-                            aria-hidden="true"
-                        />
+                        <span className="flex items-center justify-center rounded-full 
+                                            bg-cyan-400 px-3 py-0.5 text-transcendence">
+                            <ImagePlus
+                                className="size-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </span>
                         <span className="w-full wrap-anywhere">{t("nav.publish")}</span>
                     </NavLink>
                 )}
@@ -90,7 +94,7 @@ export default function BottomNavigation({
                     <NavLink
                         to={`/users/${myUsername}`}
                         className={({ isActive }) =>
-                            `${itemClass} ${isActive ? "text-primary!" : ""}`
+                            `${itemClass} ${isActive ? "text-primary! border-primary!" : ""}`
                         }
                     >
                         <User

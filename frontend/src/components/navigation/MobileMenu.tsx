@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Menu, X, LogOut, ChartColumn } from "lucide-react"
 import LanguageSelector from "../LanguageSelector"
-import { Link } from "react-router"
+import { NavLink } from "react-router"
 
 type MobileMenuProps = {
     isAuth: boolean
@@ -119,19 +119,24 @@ export default function MobileMenu({
 
                     {isAuth && (
                         <>
-                            <Link to="/analytics"
-                                    className="flex items-center gap-3
+                            <NavLink to="/analytics"
+                                    className={ ({ isActive}) => `flex items-center gap-3
                                                 min-h-11 px-2  py-2
-                                                rounded-md
+                                                rounded-md border-l-2
                                                 hover:bg-soft-text/10
-                                                transition-colors">
+                                                transition-colors
+                                                ${isActive
+                                                    ? "border-primary text-primary"
+                                                    : "border-transparent"
+                                                }
+                                                `}>
                                 <ChartColumn
                                     className="size-5 shrink-0"
                                     aria-hidden="true" />
                                     <span className="min-w-0 wrap-anywhere">
                                         { t("nav.analytics") }
                                     </span>
-                            </Link>
+                            </NavLink>
                             <hr className="border-soft-text/20" />
 
                             <button
