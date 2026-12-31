@@ -6,12 +6,14 @@ type NavItemProps = {
     to: string;
     label: string;
     icon: LucideIcon;
+    isPlaceholder?: boolean;
 };
 
 export default function NavItem({
     to,
     label,
-    icon: Icon //React requires this to be capitalized
+    icon: Icon, //React requires this to be capitalized
+    isPlaceholder = false
 }: NavItemProps) {
 
     return (
@@ -19,9 +21,16 @@ export default function NavItem({
             <NavLink
                 to={to}
                 aria-label={label}
-                className="navlink whitespace-nowrap
-                        inline-flex items-center justify-center
-                        min-h-11 min-w-11 lg:min-w-0"
+                aria-current={isPlaceholder ? false : "page"}
+                className={({ isActive }) =>
+                    `navlink whitespace-nowrap
+                    inline-flex items-center justify-center
+                    min-h-11 min-w-11 lg:min-w-0
+                    border-b-2
+                    ${isActive && !isPlaceholder
+                        ? "border-primary text-primary"
+                        : "border-transparent"}`
+                }
             >
                 <Icon
                     className="size-6 lg:hidden"

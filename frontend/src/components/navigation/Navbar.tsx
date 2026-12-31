@@ -74,6 +74,7 @@ export default function Navbar({
                         to="#"
                         label={t("nav.messages")}
                         icon={MessageCircle}
+                        isPlaceholder
                     />
 
                     {myUsername && (
